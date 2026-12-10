@@ -1,8 +1,8 @@
 # Backlog review - claude-strunk - 2026-12-10
 
-Verdict: NO-GO (12 Blocking open)
+Verdict: GO
 
-Mode: report-only (steps 1-7). No PRD was edited, moved or renamed. Steps 8-9 did not run.
+Mode: report-only (steps 1-7) at first. The two apply passes under "Decisions applied" then edited, merged and moved PRDs.
 
 Main cause: the backlog was written June-September 2026 and the repo moved on 2026-07-13.
 `dev/bin/release` became a 20-line shim over `../claude-plugins/scripts/release-plugin` (f592f52),
@@ -13,12 +13,12 @@ the old release script. Three PRDs also run a public release inside the unattend
 
 | # | PRD | template | lines | subsystems | depends on | verdict |
 |---|-----|----------|-------|------------|------------|---------|
-| 00003 | add-release-skill-lint-v1 | minimal | 67 | `dev/bin/` (new lint-skills, release wiring), `.github/workflows/` | none | FIX |
-| 00004 | fix-compat-table-accuracy-v1 | minimal + Appendix | 81 | `skills/check-python-compat/` (table, SKILL.md), CHANGELOG, release | none | FIX |
-| 00006 | publish-github-releases-v1 | minimal | 47 | `dev/bin/release`, GitHub Releases (external) | none stated; in fact `buvis/claude-plugins` | HOLD |
-| 00007 | add-compat-verify-script-v1 | minimal | 69 | `dev/bin/` (verify-compat, probes, release wiring), CI workflow | 00004 (stated), 00003 (CI, conditional) | FIX |
-| 00008 | raise-compat-floor-to-3.11-v1 | minimal | 71 | `skills/check-python-compat/`, README, `dev/bin/verify-compat*`, CHANGELOG, release | 00004, 00007 (conditional) | RESHAPE |
-| 00009 | absorb-ponytail-essence-v1 | standard | 230 | `hooks/` (new), 3 new skills, CHANGELOG, release, operator machine `~/.claude` | none | RESHAPE |
+| 00003 | add-release-skill-lint-v1 | minimal | 67 | `dev/bin/` (new lint-skills, release wiring), `.github/workflows/` | none | READY |
+| 00004 | fix-compat-table-accuracy-v1 | minimal + Appendix | 81 | `skills/check-python-compat/` (table, SKILL.md), CHANGELOG, release | none | READY (absorbed 00008) |
+| 00006 | publish-github-releases-v1 | minimal | 47 | `dev/bin/release`, GitHub Releases (external) | none stated; in fact `buvis/claude-plugins` | HOLD (in `hold/`) |
+| 00007 | add-compat-verify-script-v1 | minimal | 69 | `dev/bin/` (verify-compat, probes, release wiring), CI workflow | 00004 (stated), 00003 (CI, conditional) | READY |
+| 00008 | raise-compat-floor-to-3.11-v1 | minimal | 71 | `skills/check-python-compat/`, README, `dev/bin/verify-compat*`, CHANGELOG, release | 00004, 00007 (conditional) | HOLD (absorbed into 00004; in `hold/`) |
+| 00009 | absorb-ponytail-essence-v1 | standard | 230 | `hooks/` (new), 3 new skills, CHANGELOG, release, operator machine `~/.claude` | none | READY (split; cutover is an attended hand-off) |
 
 Inventory: `backlog/` holds only the six PRD files. `wip/` and `done/` exist and are empty. `hold/`,
 `discovery/` and `intake/` do not exist. Sequence numbers are unique. 00001 and 00002 were deleted
@@ -95,6 +95,27 @@ after their batch; 00005 was absorbed into 00003. No frontmatter on any PRD.
 - 00003's lint does not cover `hooks/hooks.json` or README/frontmatter parity, the defect class fixed three times on 2026-07-13.
 - No GitHub Releases exist (`gh release list` returned nothing while authenticated); with 00006 on hold nothing in this batch closes that.
 - No owner for refreshing `meta/project-capsule.md`. Run `/assess-evolution` if a wider roadmap check is wanted.
+- Post-batch follow-up (00003): the first run of `.github/workflows/lint.yml` on master must be green. The PRD checks the workflow only locally.
+- Attended release and ponytail cutover (split out of 00009 on 2026-12-10). Do it after the batch. The release comes before the cutover. One minor release also ships the 00004 floor raise.
+  1. Wait until the batch ends and PRD 00009 is in `docs/dev/project-management/prds/done/`.
+  2. Go to the repo: `cd ~/git/src/github.com/buvis/claude-strunk`.
+  3. Make sure that `../claude-plugins` is cloned and that both working trees are clean.
+  4. Release strunk as a minor version: `dev/bin/release minor`.
+  5. In Claude Code, type `/plugin update strunk@buvis-plugins`.
+  6. Restart Claude Code.
+  7. Find the new version number: `ls ~/.claude/plugins/cache/buvis-plugins/strunk`.
+  8. Test the hook: `echo '{}' | python3 ~/.claude/plugins/cache/buvis-plugins/strunk/<version>/hooks/inject_doctrine.py`. Expected result: the doctrine text.
+  9. If step 8 shows no doctrine text, stop here. Keep ponytail installed.
+  10. Uninstall ponytail: `claude plugin uninstall ponytail@ponytail`.
+  11. Remove the ponytail marketplace: `claude plugin marketplace remove ponytail`.
+  12. Warning: in the next steps, change only the two ponytail keys. Do not change `statusLine`, because it runs the herdr script.
+  13. Run `jq -e '.enabledPlugins["ponytail@ponytail"]' ~/.claude/settings.json`. Expected result: it prints `null` and exits with code 1.
+  14. If the exit code is not 1, delete the key `ponytail@ponytail` from `enabledPlugins` in `~/.claude/settings.json`. Then do step 13 again.
+  15. Run `jq -e '.extraKnownMarketplaces.ponytail' ~/.claude/settings.json`. Expected result: it prints `null` and exits with code 1.
+  16. If the exit code is not 1, delete the key `ponytail` from `extraKnownMarketplaces` in `~/.claude/settings.json`. Then do step 15 again.
+  17. Delete the ponytail marker file: `rm ~/.claude/.ponytail-active`. (link-ok: this step deletes the path.)
+  18. If `~/.claude/plugins/cache/ponytail` still exists, delete it: `rm -rf ~/.claude/plugins/cache/ponytail`. (link-ok: this step deletes the path.)
+  19. Restart Claude Code. Expected result: the session starts with the strunk doctrine and without the ponytail block.
 
 ## End state after this batch
 
@@ -137,3 +158,15 @@ Applied 2026-12-10: the 8 Blocking findings that need no author input; 7 closed,
 - [00009] Step 1 citation: applied. Line 5 cites `~/.claude/docs/dev/project-management/audit-results/2026-07-14-claude-setup-brutal-review.md` (file exists).
 
 Re-run after the edits: `ground_prd.py` reports 21 rows: the one `missing` citation above (00004:74) and 20 `unresolved` symbols: the 19 tool-noise rows from Non-blocking (two of them `head`/`tail` at 00006:15) and `on_error` at 00006:18 (00006 is HOLD, not edited). `on_error` is gone from 00003 and 00007. `check_links.py` reports no PRD row; its one remaining row is line 48 of this report, which quotes the old 00009 path.
+
+### Decision walk 2026-12-10
+
+The user and the main session decided the 12 open Blocking findings; this pass applied them. All 12 are closed. No finding was rejected.
+
+- [00004 + 00008] Merge: applied. 00008 is merged into 00004 (number and file name kept), now 79 lines. 00004 raises the compat floor to 3.11 (table 3.11-3.15, 3.10 rows and fallbacks deleted, every floor statement in the table, SKILL.md and README retargeted, "Added in 3.15" section) and fixes the rows bounded to S1-S5, S9, PEP 758, "Added in 3.13" and the 3.12-3.14 removed-API lists. Acceptance is rg counts and section hits, a `python3 -c` compile of the SKILL.md PEP 758 fix, and an S1-S9 disposition table in the commit body. Evidence is local `uv run --python 3.1x` probes; the What's New and PEP URLs go into the table header. The live web gate is now the premise "`uv run --python 3.15 python -V` prints 3.15.x; if not, stop and report" (3.15.2 on 2026-12-10). Phase 2 (release) and its Success Criteria line are deleted: minor release, attended, after the batch. The S3 Appendix row names TypeIs and ReadOnly without backticks, so its grounding row is closed. 00008 moved to `docs/dev/project-management/prds/hold/`: absorbed into 00004. Adaptations: the floor raise deletes the tomllib quick-fix (S9 closes by deletion, as do S1, S4 and S5), so the compile check runs on the new PEP 758 fix `except (ValueError, TypeError):`; 00008's conditional verify-compat task is gone, because 00007 runs after 00004 on the new matrix; a probe run on 2026-12-10 (3.11.18, 3.12.16, 3.13.18, 3.14.10, 3.15.2) named the minimum 3.15 rows and 17 missing 3.12-3.14 removals, so the acceptance can count them; the PEP 765 re-check is dropped (outside the bound).
+- [00007] Matrix: applied. 3.10-3.14 is now 3.11-3.15 in Solution, Must-have, tasks and Success Criteria. The probes that cross the 3.10 boundary (isinstance flip, int-str limit, LiteralString) are gone, because 00004 deletes those rows; the harness proof now inverts the PEP 758 boundary on 3.13. No `catchup: force`: 00007 cites no compat-table line numbers.
+- [00003] CI acceptance: applied. Phase 2 acceptance is local: `.github/workflows/lint.yml` exists and rg finds push, pull_request, `dev/bin/lint-skills`, `jq empty` and `.plugins[0].version`; the workflow's commands exit non-zero on a fixture skill with a mismatched `name:`; the version comparison exits non-zero on a fixture `plugin.json`/`marketplace.json` pair. The remote-branch and green-run steps are deleted. Post-batch follow-up (in Gaps): the first run on master is green.
+- [00006] HOLD: applied. Moved to `docs/dev/project-management/prds/hold/`, text unchanged. The code it edits lives in `../claude-plugins/scripts/release-plugin`, so the PRD must be re-created in `buvis/claude-plugins`. The backfill of GitHub Releases is an attended hand-off, and its tag list is stale: v0.1.4 and v0.2.0 also exist.
+- [00009] Split: applied. Deleted the release task, Feature "strunk minor release", Feature "ponytail removal", task "Operator cutover", the operator-machine Success Metric, the statusLine risk and the STATUSLINE nag claims. Added Capability "Documentation" (Feature "CHANGELOG and README entries", Module `docs`, `README.md` in the tree, one Phase 2 task with rg acceptance), so README and CHANGELOG stay in 00009. Now 209 lines (was 230; still over ~200, Non-blocking). The release (attended, after the batch, before the cutover) and the cutover are the hand-off in Gaps. The cutover deletes only `enabledPlugins["ponytail@ponytail"]` and `extraKnownMarketplaces.ponytail` from `~/.claude/settings.json`, each tested with `jq -e`, which must exit 1.
+
+Re-run after the walk: `ground_prd.py` reports 8 rows, all `unresolved` tool-noise from Non-blocking (`head`/`tail` at 00003:23 and 00007:19, `shellcheck` at 00003:57, `typing.TypeIs`/`typing.ReadOnly` at 00007:16, `sys.version_info` at 00007:35). No `missing` row; the text written in this pass adds no row. `check_links.py` reports no PRD row; its one row is still line 48 of this report.

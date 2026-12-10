@@ -54,9 +54,9 @@ Add a standalone `dev/bin/lint-skills` script (bash plus jq, matching the existi
 - [ ] Run `dev/bin/lint-skills` against the full current skill set - Acceptance: every directory under `skills/` passes (11 on 2026-12-10) (PRD 00001 shipped its fixes; a 2026-06-09 audit found name, description length, trigger prefix, references, and headings all clean).
 
 ### Phase 2: CI (absorbed from former PRD 00005)
-- [ ] Write `.github/workflows/lint.yml` triggered on push to master and on pull_request; it runs `dev/bin/lint-skills` and validates both manifests (`jq empty`) and that `plugin.json` `.version` equals `marketplace.json` `.plugins[0].version`. No third-party actions beyond `actions/checkout`; no secrets (depends on: Phase 0) - Acceptance: `gh workflow list` shows it after push; the run on master is green. Nice-to-have: a `shellcheck` step over `dev/bin/*`.
-- [ ] Prove the gate fails on a real defect (depends on: previous) - Acceptance: a throwaway branch with a deliberately broken skill (e.g. mismatched `name:`) gets a red run; branch deleted afterward. (Intent test, per testing.md.)
-- [ ] Prove the version-consistency check (depends on: previous) - Acceptance: a throwaway branch with `plugin.json` bumped but `marketplace.json` untouched gets a red run; branch deleted afterward.
+- [ ] Write `.github/workflows/lint.yml` triggered on push to master and on pull_request; it runs `dev/bin/lint-skills` and validates both manifests (`jq empty`) and that `plugin.json` `.version` equals `marketplace.json` `.plugins[0].version`. No third-party actions beyond `actions/checkout`; no secrets (depends on: Phase 0) - Acceptance: `.github/workflows/lint.yml` exists, and rg finds push, pull_request, `dev/bin/lint-skills`, `jq empty` and `.plugins[0].version` in it. Nice-to-have: a `shellcheck` step over `dev/bin/*`.
+- [ ] Prove the gate fails on a real defect (depends on: previous) - Acceptance: the commands the workflow runs exit non-zero against a fixture skill with a mismatched `name:` (`dev/bin/lint-skills <tmp>/skills`, where `<tmp>/skills/<dir>/SKILL.md` names a different skill). (Intent test, per testing.md.)
+- [ ] Prove the version-consistency check (depends on: previous) - Acceptance: the workflow's version comparison, pointed at a fixture `plugin.json`/`marketplace.json` pair under `<tmp>` with `plugin.json` bumped and `marketplace.json` untouched, exits non-zero.
 
 ## Success Criteria
 

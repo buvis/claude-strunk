@@ -10,9 +10,7 @@
 
 The operator's build-minimalism doctrine lives in a third-party plugin (ponytail
 4.7.0, DietrichGebert/ponytail) that injects a 4,530-byte prompt into EVERY
-session start, prepends a "STATUSLINE SETUP NEEDED" nag each session because no
-statusline is configured, and spawns a mode-tracker process on every user
-prompt. The policy is permanent (level "full", never switched), so the plugin's
+session start and spawns a mode-tracker process on every user prompt. The policy is permanent (level "full", never switched), so the plugin's
 flexibility is unused overhead. strunk is buvis's own style plugin; "omit
 needless words" is its namesake rule, and this doctrine belongs in it, terse
 and owned.
@@ -26,9 +24,6 @@ over-engineering tools.
 ### Success Metrics
 
 - strunk's injected doctrine is <= 600 bytes on disk (`wc -c` on the template).
-- Session boot on the operator machine carries neither the PONYTAIL block nor
-  the STATUSLINE nag: `rg -c ponytail ~/.claude/settings.json` exits 1,
-  `~/.claude/plugins/cache/ponytail` and `~/.claude/.ponytail-active` absent.
 - Three ported skills pass the create-skill validator.
 - `harvest-debt` reports BOTH legacy `ponytail:` and new `strunk:` markers.
 
@@ -79,27 +74,19 @@ Port ponytail's three companion skills as strunk skills.
 - **Behavior**: port of ponytail-debt; MUST match both `strunk:` (new) and
   `ponytail:` (legacy - existing repos carry these) comment markers.
 
-### Capability: Release and operator cutover
-Ship it, then remove ponytail from the operator machine.
+### Capability: Documentation
+Tell users what the new surface is and how to turn it off.
 
-#### Feature: strunk minor release
-- **Description**: release the hook + three skills as a strunk minor version.
-- **Inputs**: green validator runs; CHANGELOG entries (Added: doctrine hook,
-  three skills; note: intensity levels consciously dropped).
-- **Outputs**: published release via `dev/bin/release minor`.
-- **Behavior**: standard buvis plugin release flow.
-
-#### Feature: ponytail removal
-- **Description**: uninstall ponytail and its marketplace on the operator machine.
-- **Inputs**: Premise (re-check at execution): `ponytail@ponytail` still present
-  in `~/.claude/plugins/installed_plugins.json` and the upgraded strunk release
-  is installed locally; if either fails, skip and report.
-- **Outputs**: `claude plugin uninstall ponytail@ponytail`;
-  `claude plugin marketplace remove ponytail`; `~/.claude/plugins/cache/ponytail`
-  and `~/.claude/.ponytail-active` removed; settings.json carries no ponytail
-  entries.
-- **Behavior**: removal only after the strunk release is installed and its
-  SessionStart hook verified (never a window with neither doctrine source).
+#### Feature: CHANGELOG and README entries
+- **Description**: record the doctrine hook, its kill-switch and the three skills.
+- **Inputs**: the doctrine hook and the three skills from Phases 0 and 1.
+- **Outputs**: CHANGELOG `[Unreleased]` Added entries (doctrine hook, three
+  skills, `STRUNK_NO_DOCTRINE=1` kill-switch; note: intensity levels consciously
+  dropped); one README skill-table row per new skill; the kill-switch named in
+  the README.
+- **Behavior**: docs only. The strunk release (minor, attended, after the
+  batch) and the ponytail cutover on the operator machine are not part of
+  this PRD.
 
 ## Structural Decomposition
 
@@ -115,7 +102,8 @@ claude-strunk/
 │   ├── review-overengineering/SKILL.md  # Maps to: review-overengineering skill
 │   ├── audit-overengineering/SKILL.md   # Maps to: audit-overengineering skill
 │   └── harvest-debt/SKILL.md            # Maps to: harvest-debt skill
-└── CHANGELOG.md                         # Maps to: strunk minor release
+├── CHANGELOG.md                         # Maps to: CHANGELOG and README entries
+└── README.md                            # Maps to: CHANGELOG and README entries
 ```
 
 ### Module: doctrine hook
@@ -130,10 +118,10 @@ claude-strunk/
 - **Exports**: skill entries `review-overengineering`, `audit-overengineering`,
   `harvest-debt`
 
-### Module: release + cutover
-- **Maps to capability**: Release and operator cutover
-- **Responsibility**: CHANGELOG, version bump, publish, operator-machine removal
-- **Exports**: released strunk minor; ponytail-free operator settings
+### Module: docs
+- **Maps to capability**: Documentation
+- **Responsibility**: CHANGELOG `[Unreleased]` entries and README skill-table rows
+- **Exports**: user-facing notes for the hook, the kill-switch and the three skills
 
 ## Dependency Graph
 
@@ -147,7 +135,7 @@ No dependencies - built first.
   the hook so validator fixes land once]
 
 ### Integration Layer (Phase 2)
-- **release + cutover**: Depends on [doctrine hook, over-engineering skills]
+- **docs**: Depends on [doctrine hook, over-engineering skills]
 
 ## Implementation Phases
 
@@ -179,17 +167,14 @@ No dependencies - built first.
 **Exit Criteria**: three validator-green skills in the repo.
 
 ### Phase 2: Integration
-**Goal**: Shipped, and ponytail gone from the operator machine.
+**Goal**: Documented: users can find the hook, the kill-switch and the three skills.
 
 **Tasks**:
-- [ ] Release strunk minor (depends on: Phase 1) - Acceptance: `dev/bin/release
-  minor` succeeds; CHANGELOG lists the hook, three skills, and the dropped
-  intensity levels.
-- [ ] Operator cutover (depends on: release; premise re-checks per Feature) -
-  Acceptance: upgraded strunk installed locally and hook verified via pipe-test;
-  then `rg -c ponytail ~/.claude/settings.json` exits 1;
-  `~/.claude/plugins/cache/ponytail` and `~/.claude/.ponytail-active` absent;
-  `~/.claude/plugins/installed_plugins.json` has no ponytail entry.
+- [ ] Write the CHANGELOG `[Unreleased]` Added entries and the README rows
+  (depends on: Phase 1) - Acceptance: `rg -c "review-overengineering|audit-overengineering|harvest-debt" README.md`
+  prints 3 or more; `rg -c "STRUNK_NO_DOCTRINE" README.md CHANGELOG.md` prints
+  1 or more for each file; `rg -n "intensity" CHANGELOG.md` hits above the
+  `## [0.2.0]` line.
 
 **Exit Criteria**: Success Metrics all verifiably true.
 
@@ -197,7 +182,7 @@ No dependencies - built first.
 
 ### Critical Scenarios
 - **Happy path**: fresh session on a strunk-enabled machine → Expected: <= 600-byte
-  doctrine in context, no PONYTAIL block, no statusline nag.
+  doctrine in context.
 - **Edge case**: `STRUNK_NO_DOCTRINE=1` set → Expected: hook prints nothing,
   exits 0, session boots clean.
 - **Error case**: doctrine.txt missing from the installed plugin → Expected:
@@ -210,16 +195,11 @@ No dependencies - built first.
   if drift appears, grow the budget deliberately (it is a gate, not a law).
 - **Public strunk users get an unwanted doctrine**: `STRUNK_NO_DOCTRINE=1`
   kill-switch, named in the README and CHANGELOG.
-- **Removal window with neither doctrine source**: cutover task orders strunk
-  install + pipe-test verification BEFORE ponytail uninstall.
+- **Removal window with neither doctrine source**: the attended cutover hand-off
+  (backlog review 2026-12-10, Gaps) installs and verifies strunk BEFORE it
+  uninstalls ponytail.
 - **Legacy `ponytail:` markers orphaned**: harvest-debt matches both markers
   permanently; the fixture test pins it.
-- **Premise drift (noted 2026-09-05)**: `~/.claude/settings.json` now carries a
-  `statusLine` block that runs the ponytail badge script (buvis `a99cdf8a`), so
-  the STATUSLINE nag no longer fires and the Problem Statement's "no statusline
-  is configured" is stale. Mitigation: the cutover deletes that block together
-  with `enabledPlugins["ponytail@ponytail"]` and `extraKnownMarketplaces.ponytail`,
-  otherwise the status line errors once the plugin is gone.
 - **Unattributed doctrine gets refused (noted 2026-09-05)**: measured 2026-08
   (memory `project-hook-injected-context-is-obeyed`), attributed hook context is
   obeyed and unattributed injections are refused. Mitigation: open the doctrine

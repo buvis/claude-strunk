@@ -1,67 +1,66 @@
-# Fix remaining compat-table correctness findings
+# Raise the compat floor to 3.11 and fix the compat-table rows
 
 ## Problem
 
-PRD 00002's doubt review surfaced 9 FIX correctness findings on `skills/check-python-compat/references/compat-table.md` and deferred them to batch end (>5 findings). The batch closed without that review. Some were fixed since (a87a921 deduped the `UnionType` row and corrected the `annotationlib` alternative; a PEP 765 row exists), but PEP 758 is confirmed absent as of 2026-06-09 (`grep 758` returns nothing), and the rest of the findings (mischaracterized rows, alternatives that do not actually work on the stated floor version, incomplete removed-API list) were never verified. The original findings report was lost when autopilot state was cleaned; only the capsule summary survives. This table is the plugin's one lookup-table artifact and the skill instructs Claude to treat it as ground truth, so every wrong row propagates directly into user codebases.
+`skills/check-python-compat/references/compat-table.md` is the plugin's one lookup table, and the skill tells Claude to treat it as ground truth, so every wrong row reaches user code. Its floor has expired: the header (`skills/check-python-compat/references/compat-table.md:3`) says Python 3.10 "remains the correct floor until" its October 2026 end-of-life. That date has passed, and Python 3.15.0 final has shipped (`uv run --python 3.15 python -V` printed 3.15.2 on 2026-12-10). So the table teaches an EOL floor and stops at 3.14, and the 3.10 floor leaks into the SKILL.md frontmatter description, its scope line, its quick-ref "Fix for 3.10" column and the README trigger row. The table also still carries the correctness defects that PRD 00002's doubt review found: that report was lost, a 2026-07-08 live audit rebuilt the list (Appendix), and none of it was fixed. On 2026-12-10 the table still has no PEP 758 row and no "Added in 3.13" section, and local probes found 17 removals missing from the 3.12-3.14 lists.
 
 ## Solution
 
-Re-verify the table row by row against the official CPython "What's New" pages for 3.10-3.14 and the cited PEPs, instead of hunting for the lost findings report. Start from the reconstructed findings list in the Appendix (a 2026-07-08 live audit against CPython 3.10.20-3.14.4): verify each finding rather than re-deriving it, then sweep the remaining rows. Fix every wrong or missing row. Scope stays 3.10-3.14; Python 3.15 is pre-release and out of scope.
+One compat pass to the new span. Raise the floor to 3.11: retitle the table to 3.11-3.15, delete every row whose version boundary sits at or below 3.11 (its fallback column has no reader anymore), add an "Added in 3.15" section, and retarget every 3.10 surface (SKILL.md, README). In the same pass, fix the rows the audit found, bounded to Appendix S1-S5 and S9, the PEP 758 row, a new "Added in 3.13" section and the 3.12-3.14 removed-API lists. No other row is re-audited. The evidence is local `uv run --python 3.1x` probes (3.11 to 3.15 are available through uv), recorded per finding in the commit body; the What's New and PEP URLs go into the table header as the checkable source list. There is no web fetch. Keep the self-expiry pattern: the header names the next trigger (3.11 EOL, October 2027). Release: minor release, attended, after the batch; it is not a task here.
 
 ## Requirements
 
 ### Must have
-- A PEP 758 row: unparenthesized multi-exception `except ValueError, TypeError:` is legal on 3.14+, `SyntaxError` on <= 3.13 - the trap is code written on 3.14 breaking older targets.
-- Every existing row checked against the official What's New page for its version (and the PEP text where one is cited); wrong claims corrected, not softened.
-- Every entry in an "alternative"/fallback column actually works on the table's floor version (3.10). Remove or fix any that import a module or use syntax newer than the row claims to support.
-- Removed-API coverage verified complete for 3.12-3.14 against the What's New "Removed" sections (including the PEP 594 dead-battery removals); missing removals added.
-- The PEP 765 row's characterization verified against PEP 765 / the 3.14 What's New; reworded if the doubt review's "mischaracterized" call still holds.
-- An "Added in 3.13" section (currently absent - the table jumps 3.12 straight to 3.14): `typing.TypeIs`, `typing.ReadOnly`, PEP 696 TypeVar defaults, `copy.replace()`. These pass the check today while breaking on <=3.12.
-- `skills/check-python-compat/SKILL.md` corrected in the same pass: the quick-reference row (line 39) attributing the `isinstance(list[X], type)` flip to 3.12+ (the flip is 3.11: True on 3.10, False on 3.11+), and the `tomllib` quick-fix (line 36) `try: import tomllib except: import tomli` (invalid one-line syntax plus bare except; replace with the table's own correct guarded-import pattern).
-- Freshness stamp updated to the audit date.
-- CHANGELOG `[Unreleased]` Fixed entry in the same commit.
+- Floor raised to 3.11 on every surface: table title "Python 3.11–3.15 Compatibility Table"; section labels and column headers that name 3.10 name 3.11 only; SKILL.md frontmatter description retargeted to 3.11+ (triggers "python 3.11 compatible" and "does this work on 3.11"), scope line 3.11–3.15, quick-ref column "Fix for 3.11"; README trigger row "python 3.11 compatible". No line under `skills/check-python-compat/` or in `README.md` names 3.10.
+- Rows at or below the floor deleted, not relabeled. In the table: the whole "Added in 3.11" section (closes S4 and S5), the "Pydantic-specific (3.10)" block, the isinstance(list[int], type) row of the 3.12 behavior table (closes S1: the flip is at 3.11; a probe printed False on 3.11.18), and the "Safe patterns across 3.10–3.14" block (each pattern in it guards a 3.10 boundary). In the SKILL.md quick-ref: the rows for tomllib (closes S9), datetime.UTC, fromisoformat "+0530", isinstance(list[X], type), Self, ExceptionGroup, TaskGroup and Pydantic locally-defined models.
+- PEP 758 row in "Added in 3.14", "New syntax" (S2): unparenthesized `except A, B:` (no `as` clause) compiles on 3.14+ and is a SyntaxError on 3.13 and below; the trap is code written on 3.14 that breaks older targets. The SKILL.md quick-ref gains the matching row; its fix cell is exactly `except (ValueError, TypeError):`.
+- A "## Added in 3.13" section between the 3.12 and 3.14 sections (S3): typing.TypeIs (PEP 742), typing.ReadOnly (PEP 705), PEP 696 TypeVar defaults, copy.replace(). Probed 2026-12-10: absent on 3.12.16, present on 3.13.18. The pre-3.13 alternative for TypeIs and ReadOnly is the typing_extensions backport, which imports on 3.11.
+- Removed-API lists completed with the removals a 2026-12-10 probe found missing (present on the previous version, absent on the named one). 3.12: the unittest TestCase alias methods (assertEquals and the rest), configparser.SafeConfigParser, ssl.wrap_socket, ssl.match_hostname, locale.format, pkgutil.ImpImporter, pathlib.Path.link_to. 3.13: tkinter.tix, unittest.makeSuite, configparser.LegacyInterpolation, locale.resetlocale, re.template, typing.io. 3.14: urllib.request.URLopener, sqlite3.version, pty.master_open, importlib.abc.ResourceReader.
+- A "## Added in 3.15" section with at least what a 2026-12-10 probe found on 3.15.2 and not on 3.14.10: module profiling; builtins frozendict and sentinel; typing.TypeForm; syntax lazy import and unpacking in comprehensions (`[*x for x in xs]`); removed typing.no_type_check_decorator, ctypes.SetPointerType, http.server.CGIHTTPRequestHandler, platform.java_ver. Add a further row only with a probe.
+- Header renewed: freshness stamp "Verified against Python 3.15, <date>"; a self-expiry note that names 3.11 EOL, October 2027; a source list with one URL per line: the What's New pages for 3.12 to 3.15 (docs.python.org/3/whatsnew/3.1N.html) and PEPs 594, 696, 705, 742 and 758 (peps.python.org/pep-0NNN/).
+- CHANGELOG `[Unreleased]`: a Changed entry for the floor raise and the 3.15 coverage, and a Fixed entry for the corrected rows, in the same commit as the last table change.
+- The body of that commit holds a disposition table: one row per Appendix finding S1-S9 (fixed, deleted by the floor raise, or out of scope), with the probe command and output that back it.
 
 ### Nice to have
-- A one-line note in the table header naming the sources checked, so the next audit knows the baseline.
+- A short "raising the floor" procedure note in the table header (it must not name the old floor), so the 2027 repeat follows the same steps.
 
 ## Implementation
 
 ### Module: compat-table
 - **Location**: `skills/check-python-compat/references/compat-table.md`
-- **Responsibility**: Version-compatibility ground truth for Python 3.10-3.14; consulted by the `check-python-compat` skill.
+- **Responsibility**: Version-compatibility ground truth for Python 3.11-3.15, consulted by the `check-python-compat` skill. Floor raised, 3.11 section deleted, 3.13 and 3.15 sections added, removed-API lists completed, header renewed.
 - **Exports**: Markdown reference table (no code).
 
-### Module: skill quick-reference
-- **Location**: `skills/check-python-compat/SKILL.md`
-- **Responsibility**: The skill's "Quick reference - most common traps" table and quick-fix column; repeats two of the table's errors (isinstance version at line 39, invalid tomllib fallback at line 36) and must stay consistent with the corrected table.
-- **Exports**: Markdown skill file (no code).
+### Module: skill surfaces
+- **Location**: `skills/check-python-compat/SKILL.md`, `README.md`, `CHANGELOG.md`
+- **Responsibility**: Every place the floor leaks out of the table (frontmatter description, scope line, quick-ref table, README trigger row), plus the CHANGELOG entries. Must stay consistent with the corrected table.
+- **Exports**: Markdown (no code).
 
 ### Dependencies
 - compat-table: No dependencies (foundation). Docs-only change.
-- skill quick-reference: Depends on [compat-table] - quick-ref rows must match the corrected table.
+- skill surfaces: Depends on [compat-table] - quick-ref rows must match the corrected table.
+- PRD 00007 runs after this PRD and builds `dev/bin/verify-compat` on the 3.11-3.15 matrix from the corrected table. This PRD changes no file under `dev/bin/`.
 
 ## Tasks
 
 ### Phase 0: Foundation
-- [ ] Gather sources: official What's New for 3.10, 3.11, 3.12, 3.13, 3.14, plus PEP 758, PEP 765, PEP 696, PEP 594 - Acceptance: each source fetched and indexed, not recalled from memory.
+- [ ] Premise: Python 3.15.0 final has shipped; `uv run --python 3.15 python -V` prints 3.15.x; if not, stop and report - Acceptance: the command prints `Python 3.15.` plus a patch number (3.15.2 on 2026-12-10); on any other output the PRD stops, changes no file, and reports.
+- [ ] Probe each claim this PRD adds, deletes or relabels with `uv run --python 3.1x` (3.11 to 3.15) on both sides of its boundary; no web fetch (depends on: premise) - Acceptance: a draft disposition table holds the probe command and its output for each of S1-S5 and S9 and for each name listed under Must have.
 
 ### Phase 1: Core
-- [ ] Verify and fix every row against the sources, starting from the Appendix findings; add the PEP 758 row; add the "Added in 3.13" section; complete the removed-API list (depends on: Phase 0) - Acceptance: a diff where every changed row can be traced to a specific source section; `grep 758` hits the table; the table no longer jumps 3.12 to 3.14.
-- [ ] Fix the SKILL.md quick-reference: isinstance flip version (3.11, not 3.12) and the tomllib fallback snippet (depends on: row fixes) - Acceptance: no SKILL.md claim contradicts the corrected table; the tomllib fix is valid Python with no bare except.
-- [ ] Update the freshness stamp and add the CHANGELOG Fixed entry (depends on: Phase 1 row fixes) - Acceptance: stamp shows the audit date; CHANGELOG entry is in the same commit.
-
-### Phase 2: Release
-- [ ] Run `dev/bin/release patch` (depends on: Phase 1) - Acceptance: v0.1.4 tagged and pushed, CHANGELOG `[Unreleased]` stamped (this fix plus the two batch entries already waiting there), central marketplace bumped by the script. Do NOT skip or defer: the 00001/00002 batch work is sitting unreleased and this PRD is the trigger to ship it. Preflight needs a clean tree and `../claude-plugins` cloned.
+- [ ] Raise the table floor: retitle, relabel the 3.10 headers, delete the rows and blocks at or below the floor, renew the header (depends on: Phase 0) - Acceptance: `rg -n "3\.10|Added in 3\.11|isinstance\(list|LiteralString|4300|tomli|Safe patterns" skills/check-python-compat/references/compat-table.md` exits 1; on the table, `rg -c "October 2027"` and `rg -c "Verified against Python 3\.15"` each print 1 or more, `rg -c "docs\.python\.org/3/whatsnew/3\.1[2-5]\.html"` prints 4 or more, and `rg -c "peps\.python\.org/pep-0(594|696|705|742|758)"` prints 5 or more.
+- [ ] Add the PEP 758 row, the "## Added in 3.13" section and the missing removals (depends on: floor raise) - Acceptance: on the table, `rg -c "PEP 758"` prints 1 or more; `rg -n "^## "` lists "Added in 3.13" after the 3.12 heading and before the 3.14 heading; `rg -F` finds each 3.13 name and each removal name listed under Must have.
+- [ ] Add the "## Added in 3.15" section (depends on: floor raise) - Acceptance: `rg "^## Added in 3\.15" skills/check-python-compat/references/compat-table.md` hits; `rg -F` finds each 3.15 name listed under Must have.
+- [ ] Update SKILL.md (frontmatter description, scope line, quick-ref) and the README trigger row (depends on: table tasks) - Acceptance: `rg -n "3\.10" skills/check-python-compat README.md` exits 1; `rg -n "tomli|datetime\.UTC|fromisoformat|isinstance\(list|Self|ExceptionGroup|TaskGroup|Pydantic" skills/check-python-compat/SKILL.md` exits 1; `rg -F "Fix for 3.11" skills/check-python-compat/SKILL.md` hits; `rg -F "python 3.11 compatible" README.md skills/check-python-compat/SKILL.md` hits in both files; `rg -F "except (ValueError, TypeError):" skills/check-python-compat/SKILL.md` hits, and `python3 -c "compile('try: pass\nexcept (ValueError, TypeError): pass', 'fix', 'exec')"` exits 0.
+- [ ] Add the CHANGELOG entries and commit with the disposition table (depends on: all Phase 1 tasks) - Acceptance: `rg -n "check-python-compat" CHANGELOG.md` shows a Changed and a Fixed entry above the `## [0.2.0]` line; `git log -1 --format=%B` holds one disposition row for each of S1-S9.
 
 ## Success Criteria
 
-- PEP 758 is in the table with the correct version boundary and trap direction.
-- No row contradicts the official What's New pages for 3.10-3.14.
-- Every alternative/fallback runs on the stated floor version.
-- The removed-API list matches the What's New "Removed" sections for 3.12-3.14.
-- An "Added in 3.13" section exists covering `typing.TypeIs`, `typing.ReadOnly`, PEP 696 defaults, and `copy.replace()`.
-- The SKILL.md quick-reference contradicts nothing in the corrected table; its tomllib fallback is valid Python.
-- v0.1.4 is released via `dev/bin/release` - corrected table live in the marketplace, not just committed.
+- The table covers 3.11-3.15, and nothing under `skills/check-python-compat/` or in `README.md` names 3.10.
+- PEP 758 is in the table with the right boundary and trap direction, and the SKILL.md quick-ref carries its parenthesized fix, which compiles.
+- The "Added in 3.13" and "Added in 3.15" sections exist; each of their rows and each added removal is backed by a probe in the commit-body disposition table.
+- Appendix S1-S5 and S9 each have a disposition (fixed, or deleted by the floor raise) in that table.
+- The header names its sources, one URL per line, and its next expiry (3.11 EOL, October 2027).
 
 ## Appendix: Reconstructed findings (2026-07-08 audit)
 
@@ -71,7 +70,7 @@ The lost 00002 findings were reconstructed by a live audit against CPython 3.10.
 |---|-----|---------|----------|----------|
 | S1 | HIGH | `isinstance(x, list[int])` flip attributed to 3.12; the flip is actually 3.11 (3.10 True, 3.11 False). Skill tells Claude a 3.11 break won't bite until 3.12. | live 3.10.20/3.11.15; `skills/check-python-compat/references/compat-table.md:85-87`, `skills/check-python-compat/SKILL.md:39` | yes |
 | S2 | HIGH | PEP 758 row missing: unparenthesized `except A, B:` compiles on 3.14, SyntaxError on 3.13. Exact trap class the skill exists for. | live 3.13.13/3.14.4 | yes |
-| S3 | HIGH | No "Added in 3.13" section at all - table jumps 3.12 to 3.14. `typing.TypeIs`/`ReadOnly`, PEP 696 defaults, `copy.replace()` pass the check while breaking on <=3.12. | live 3.12/3.13; `skills/check-python-compat/references/compat-table.md:100,141` | yes |
+| S3 | HIGH | No "Added in 3.13" section at all - table jumps 3.12 to 3.14. typing.TypeIs/ReadOnly, PEP 696 defaults, `copy.replace()` pass the check while breaking on <=3.12. | live 3.12/3.13; `skills/check-python-compat/references/compat-table.md:100,141` | yes |
 | S4 | MED | Int-str digit-limit row claims 3.10 "works"; 3.10.20 raises (backported since 3.10.7, 2022). Actively inverted. | live 3.10.20; `skills/check-python-compat/references/compat-table.md:43` | yes |
 | S5 | MED | `LiteralString` 3.10 alternative says "not available"; `typing_extensions.LiteralString` imports fine on 3.10. | live; `skills/check-python-compat/references/compat-table.md:34` | yes |
 | S6 | MED | pytest async-no-marker described as "silently not collected"; pytest >=8.4 (2025-06) fails it instead. | pytest 8.4.0 changelog; `skills/python-testing/SKILL.md:35` | no - python-testing skill, separate work |
