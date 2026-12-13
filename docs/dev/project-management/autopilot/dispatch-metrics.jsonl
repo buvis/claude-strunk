@@ -18,3 +18,5 @@
 {"kind":"handoff","site":"review","edge":"leave","at":1797154403,"phase":"done","prd":"00003-add-release-skill-lint-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1797154428,"phase":"done","prd":"00003-add-release-skill-lint-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1797154491,"phase":"build","prd":"00003-add-release-skill-lint-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797154499,"phase":"build","prd":"00004-fix-compat-table-accuracy-v1.md"}
+{"kind":"handoff","site":"build","edge":"leave","at":1797156094,"phase":"review","prd":"00004-fix-compat-table-accuracy-v1.md"}
