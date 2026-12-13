@@ -1,11 +1,11 @@
 ---
 name: check-python-compat
-description: Use when checking Python code for version-compatibility issues targeting 3.10+. Triggers on "check python compat", "python version issues", "python 3.10 compatible", "does this work on 3.10".
+description: Use when checking Python code for version-compatibility issues targeting 3.11+. Triggers on "check python compat", "python version issues", "python 3.11 compatible", "does this work on 3.11".
 ---
 
 # Check Python Version Compatibility
 
-Reference for writing Python code that works across 3.10–3.14. Consult `references/compat-table.md` for the full list.
+Reference for writing Python code that works across 3.11–3.15. Consult `references/compat-table.md` for the full list.
 
 ## Workflow
 
@@ -31,17 +31,10 @@ For each issue found:
 
 ## Quick reference — most common traps
 
-| Trap | Requires | Fix for 3.10 |
+| Trap | Requires | Fix for 3.11 |
 |------|----------|-------------|
-| `tomllib` | 3.11+ | `try: import tomllib except: import tomli` |
-| `datetime.UTC` | 3.11+ | `datetime.timezone.utc` |
-| `datetime.fromisoformat("...+0530")` | 3.11+ | `strptime` with `%z` |
-| `isinstance(list[X], type)` returns False | 3.12+ | check `get_origin()` first |
-| `Self` type | 3.11+ | `from __future__ import annotations` + `TypeVar` |
 | `type X = ...` statement | 3.12+ | `TypeAlias` annotation |
-| `ExceptionGroup` | 3.11+ | `exceptiongroup` backport |
-| `TaskGroup` | 3.11+ | `taskgroup` backport or `anyio` |
 | `f"{x:{"y"}}"` nested quotes | 3.12+ | avoid quote reuse in f-strings |
 | `distutils` | removed 3.12 | `setuptools` |
-| Pydantic locally-defined models | 3.10 | define models at module level |
+| `except A, B:` (no parens, no `as`) (PEP 758) | 3.14+ | `except (ValueError, TypeError):` |
 | `t"..."` template strings (PEP 750) | 3.14+ | use f-strings or explicit string building |
