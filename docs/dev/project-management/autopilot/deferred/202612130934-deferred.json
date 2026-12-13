@@ -1,0 +1,41 @@
+{
+  "batch_id": "202612130934",
+  "items": [
+    {
+      "type": "cap-overflow",
+      "issue": "R4: CI accepts a lowercase-only skill.md but dev/bin/release-checks still requires SKILL.md, so a case-only rename can pass CI on Linux and fail release (.github/workflows/lint.yml:12)",
+      "severity": "high",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00003-add-release-skill-lint-v1.md"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "R1: resolve_skill_md pipes find | sort | head -n 1, which the PRD and the script convention forbid (dev/bin/lint-skills:71)",
+      "severity": "medium",
+      "consensus": "2/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00003-add-release-skill-lint-v1.md"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "R2: the release-checks tests pass with or without the dev/bin/lint-skills call, so PRD task 4 acceptance is not pinned (dev/tests/lint-skills.test.sh:125)",
+      "severity": "medium",
+      "consensus": "2/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00003-add-release-skill-lint-v1.md"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "R3: the manifest-version test re-implements the workflow jq comparison instead of executing it, so breaking the CI step cannot fail the test (dev/tests/lint-skills.test.sh:137)",
+      "severity": "medium",
+      "consensus": "2/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00003-add-release-skill-lint-v1.md"
+    }
+  ]
+}

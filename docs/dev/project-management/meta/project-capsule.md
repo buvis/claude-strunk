@@ -21,9 +21,14 @@ Generated: 2026-12-13
 
 ## Active Work
 
-- PRD 00003 (add release skill-lint + CI) selected for this batch (202612130934), in `wip/`, Phase 0 of this build session — catchup only so far, no tasks planned yet.
-- Backlog: 00004 (compat-table accuracy pass), 00007 (compat-verify script, depends conceptually on 00003's preflight pattern), 00009 (absorb ponytail essence).
-- Hold: 00006 (publish GitHub Releases from release script), 00008 (raise compat floor to 3.11).
+### Batch 202612130934
+- [x] 00003-add-release-skill-lint-v1 (2 cycles)
+- [ ] 00004-fix-compat-table-accuracy-v1 (backlog)
+- [ ] 00007-add-compat-verify-script-v1 (backlog, depends conceptually on 00003's preflight pattern)
+- [ ] 00009-absorb-ponytail-essence-v1 (backlog)
+
+Observations: PRD 00003 converged at the rework cap (cycle 2/2) with 1 HIGH + 3 MEDIUM findings deferred as cap-overflow; the HIGH (CI accepts lowercase-only skill.md while release-checks still requires SKILL.md) minted hold stub 00010-triage-r4-ci-accepts-a-lowercase-only-skill-md-v1 for triage; the 3 mediums were skipped (already covered or lower priority) — see `docs/dev/project-management/reports/202612130934-report.md` and the deferred JSON for detail.
+- Hold: 00006 (publish GitHub Releases from release script), 00008 (raise compat floor to 3.11), 00010 (triage stub, new this batch).
 - Since 2026-06-09: v0.2.0 released (8098d05); language rules absorbed from `.claude` rules tree (28e378a); several doc-sync fixes for web-patterns/rust/design-system trigger lists and README parity (f4f2ec3, d413dd3, 1837514, 380f14c); PRD backlog review decisions applied (aea5baa, 0683ae7); project-management meta now tracked and docs/dev/tmp gitignored (e6dd440).
 
 Observations: repo is a pure markdown-skills plugin — zero executable code except the two dev/bin scripts, no test framework. The doubt-review coverage gate (`review_coverage.py --run-tests`) fails `EMPTY_TESTS` when changed files are marked `reviewed`, because it expects test counts for any reviewed file. For docs-only diffs here, mark changed files `n/a:<reason>` in the coverage block's `files` section (no test surface) so the gate passes honestly. Expect every PRD in this repo to hit the same gate behavior (memory `docs-only-coverage-gate`).
