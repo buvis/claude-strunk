@@ -1,0 +1,235 @@
+#!/usr/bin/env bash
+# Validate every skill under <skills-root>/*/ against structural and
+# frontmatter rules. Exits non-zero on any violation, printing one line
+# per violation to stdout.
+set -euo pipefail
+
+skills_root="${1:-skills}"
+total=0
+
+# --- frontmatter extraction -------------------------------------------
+# Reads the value for $2 (a frontmatter key, e.g. "name") from the YAML
+# frontmatter block of $1 (a SKILL.md path): the text between the first
+# two lines that are exactly "---". Splits on the FIRST colon only, so a
+# value containing its own colon stays intact.
+frontmatter_value() {
+  local file="$1" key="$2"
+  awk -v key="$key" '
+    /^---$/ { delim++; next }
+    delim == 1 {
+      if ($0 ~ "^" key ":") {
+        line = $0
+        sub("^" key ":[ ]?", "", line)
+        print line
+        found = 1
+        exit
+      }
+    }
+    delim >= 2 { exit }
+    END { if (!found) exit 1 }
+  ' "$file" 2>/dev/null || true
+}
+
+# --- check: name matches directory -------------------------------------
+check_name_matches_dir() {
+  local skill_dir="$1" dirname n=0
+  dirname=$(basename "$skill_dir")
+  local name
+  if ! name=$(frontmatter_value "$skill_dir/SKILL.md" "name"); then
+    echo "$skill_dir/SKILL.md: missing frontmatter or name: key"
+    return 1
+  fi
+  if [ -z "$name" ]; then
+    echo "$skill_dir/SKILL.md: missing frontmatter or name: key"
+    return 1
+  fi
+  if [ "$name" != "$dirname" ]; then
+    echo "$skill_dir/SKILL.md: name: '$name' does not match directory '$dirname'"
+    n=1
+  fi
+  return "$n"
+}
+
+# --- check: exactly one SKILL.md ----------------------------------------
+# Counts files matching SKILL.md case-insensitively, so a stray
+# skill.md/Skill.MD typo-duplicate (invisible on case-insensitive macOS,
+# real on Linux CI) is caught.
+count_skill_md() {
+  local skill_dir="$1"
+  find "$skill_dir" -maxdepth 1 -iname 'SKILL.md' | wc -l | tr -d ' '
+}
+
+# --- check: description -------------------------------------------------
+strip_quotes() {
+  local value="$1" first="${1:0:1}" last="${1: -1}"
+  if [ "${#value}" -ge 2 ] && [ "$first" = "$last" ] && { [ "$first" = '"' ] || [ "$first" = "'" ]; }; then
+    value="${value:1:${#value}-2}"
+  fi
+  printf '%s' "$value"
+}
+
+check_description() {
+  local skill_dir="$1" n=0
+  local raw
+  if ! raw=$(frontmatter_value "$skill_dir/SKILL.md" "description"); then
+    echo "$skill_dir/SKILL.md: description missing"
+    return 1
+  fi
+  if [ -z "$raw" ]; then
+    echo "$skill_dir/SKILL.md: description missing"
+    return 1
+  fi
+  local value
+  value=$(strip_quotes "$raw")
+  if [ "${value:0:8}" != "Use when" ]; then
+    echo "$skill_dir/SKILL.md: description does not start with a trigger-led phrase (\"Use when\")"
+    n=1
+  fi
+  local len=${#value}
+  if [ "$len" -gt 250 ]; then
+    echo "$skill_dir/SKILL.md: description is $len chars, exceeds 250"
+    n=1
+  fi
+  return "$n"
+}
+
+# --- check: heading hierarchy --------------------------------------------
+# Fence-aware scan: headings inside ```-fenced blocks are never counted.
+# Rule (a): no skipped levels. Rule (b): numbered siblings (prefix-token
+# or bare-digit, bare-digit grouped by contiguous run) share one level.
+check_headings() {
+  local skill_dir="$1" n=0
+  local file="$skill_dir/SKILL.md"
+  local in_fence=0 lineno=0
+  local prev_level=""
+  local -a group_prefix=() group_level=() group_text=() group_line=()
+  local run_active=0
+
+  while IFS= read -r line || [ -n "$line" ]; do
+    lineno=$((lineno + 1))
+    if [[ "$line" =~ ^\`\`\` ]]; then
+      if [ "$in_fence" -eq 0 ]; then in_fence=1; else in_fence=0; fi
+      continue
+    fi
+    [ "$in_fence" -eq 1 ] && continue
+    if [[ "$line" =~ ^(#{1,6})\ (.*)$ ]]; then
+      local level=${#BASH_REMATCH[1]} text="${BASH_REMATCH[2]}"
+
+      # rule (a): no skipped levels
+      if [ -n "$prev_level" ] && [ "$level" -gt "$((prev_level + 1))" ]; then
+        echo "$file: heading level skips from $prev_level to $level at line $lineno (\"$text\")"
+        n=1
+      fi
+      prev_level="$level"
+
+      # rule (b): numbered siblings
+      local prefix=""
+      if [[ "$text" =~ ^([A-Za-z][A-Za-z0-9_-]*)[[:space:]]+([0-9]+) ]]; then
+        prefix="${BASH_REMATCH[1]}"
+        run_active=0
+      elif [[ "$text" =~ ^([0-9]+)\.[[:space:]] ]]; then
+        prefix="__bare_digit_run__"
+        if [ "$run_active" -ne 1 ]; then
+          group_prefix=()
+          group_level=()
+          group_text=()
+          group_line=()
+          run_active=1
+        fi
+      else
+        run_active=0
+      fi
+
+      if [ -n "$prefix" ]; then
+        local idx=-1 i
+        for i in "${!group_prefix[@]}"; do
+          if [ "${group_prefix[$i]}" = "$prefix" ]; then idx=$i; break; fi
+        done
+        if [ "$idx" -ge 0 ]; then
+          if [ "${group_level[$idx]}" != "$level" ]; then
+            echo "$file: numbered heading \"$text\" at line $lineno is level $level, sibling \"${group_text[$idx]}\" at line ${group_line[$idx]} is level ${group_level[$idx]}"
+            n=1
+          fi
+        fi
+        group_prefix+=("$prefix")
+        group_level+=("$level")
+        group_text+=("$text")
+        group_line+=("$lineno")
+      fi
+    fi
+  done < "$file"
+  return "$n"
+}
+
+# --- check: references ----------------------------------------------------
+check_references() {
+  local skill_dir="$1" n=0
+  local file="$skill_dir/SKILL.md"
+  local matches
+  # shellcheck disable=SC2016
+  matches=$(grep -oE '`(references|scripts|assets)/[^`]*`|\]\((references|scripts|assets)/[^)]*\)' "$file" 2>/dev/null || true)
+  [ -z "$matches" ] && return 0
+  while IFS= read -r m; do
+    [ -z "$m" ] && continue
+    local path="$m"
+    path="${path#\`}"
+    path="${path%\`}"
+    path="${path#*(}"
+    path="${path%)}"
+    path="${path%%#*}"
+    path="${path%%\?*}"
+    if [ ! -e "$skill_dir/$path" ]; then
+      echo "$file: reference '$path' does not resolve (expected $skill_dir/$path)"
+      n=1
+    fi
+  done <<< "$matches"
+  return "$n"
+}
+
+# --- check: slash-command invocation (nice-to-have) -------------------------
+check_slash_command() {
+  local skill_dir="$1" n=0
+  local file="$skill_dir/SKILL.md"
+  local matches
+  # shellcheck disable=SC2016
+  matches=$(grep -oE '`/[a-z][a-z0-9-]+`' "$file" 2>/dev/null || true)
+  [ -z "$matches" ] && return 0
+  while IFS= read -r m; do
+    [ -z "$m" ] && continue
+    local token="${m//\`/}"
+    echo "$file: found slash-command invocation '$token' - this plugin ships no commands/"
+    n=1
+  done <<< "$matches"
+  return "$n"
+}
+
+# --- main loop ---------------------------------------------------------
+skill_count=0
+for skill_dir in "${skills_root}"/*/; do
+  skill_dir="${skill_dir%/}"
+  [ -d "$skill_dir" ] || continue
+  skill_count=$((skill_count + 1))
+
+  count=$(count_skill_md "$skill_dir")
+  if [ "$count" -eq 0 ]; then
+    echo "$skill_dir/SKILL.md: expected exactly one SKILL.md, found $count"
+    total=$((total + 1))
+    continue
+  fi
+  if [ "$count" -ne 1 ]; then
+    echo "$skill_dir/SKILL.md: expected exactly one SKILL.md, found $count"
+    total=$((total + 1))
+  fi
+
+  check_name_matches_dir "$skill_dir" || total=$((total + 1))
+  check_description "$skill_dir" || total=$((total + 1))
+  check_headings "$skill_dir" || total=$((total + 1))
+  check_references "$skill_dir" || total=$((total + 1))
+  check_slash_command "$skill_dir" || total=$((total + 1))
+done
+
+if [ "$total" -eq 0 ]; then
+  echo "lint-skills: $skill_count skills, 0 violations"
+  exit 0
+fi
+exit 1
