@@ -1,0 +1,194 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The FAIL-shape invariant check uses the regex `expected .+, got .+`, but nearly every real probe failure reads \"expected X absent, found present\". Only the SyntaxError probes use \", got\". On a green run the check matches nothing, so it passes whatever the probes print.",
+    "file": "dev/tests/verify-compat-probes.test.sh:713",
+    "reason": "single-voice; the R9 fix task rewrites the same failure-path assertions and will align the diagnostic shape"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The test at line 629 (py3.12 \"clean run\") is weak and redundant. Its own comment says it asserts only \"exit 0, no FAIL\", and test 4 at line 684 already covers exit 0 on every interpreter.",
+    "file": "dev/tests/verify-compat-probes.test.sh:629",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The coverage test sums successes across all five interpreters, so four distinct claims can satisfy the 20-assertion floor. Count distinct claim IDs on each interpreter and require at least 20 on each.",
+    "file": "dev/tests/verify-compat-probes.test.sh:133",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The missing-backport test relies on the author's environment and accepts any nonzero exit without the success marker. An unrelated launch error passes it.",
+    "file": "dev/tests/verify-compat-probes.test.sh:98",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Suppress expected deprecation warnings during probe execution to avoid noisy stderr pollution across all 5 interpreters",
+    "file": "dev/bin/verify_compat_probes.py:8",
+    "reason": "single-voice; deliberate, a probe that warns is still a true observation of the interpreter"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The summary string hardcodes \"5 interpreters\". Use `${#versions[@]}` so adding 3.16 to `versions` keeps the message correct.",
+    "file": "dev/bin/verify-compat:63",
+    "reason": "single-voice; the R15 fix task rewrites the same summary line"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The `release-checks` header comment still says \"every skill ships a SKILL.md\". It now also runs lint-skills and verify-compat, so update the comment. CI shellchecks only `dev/bin/lint-skills`.",
+    "file": "dev/bin/release-checks:2",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The scratch \"green\" case in the existing lint test now runs the full five-interpreter `verify-compat` inside `release-checks`. This makes `lint-skills.test.sh` slow and dependent on uv and the network.",
+    "file": "dev/tests/lint-skills.test.sh:129",
+    "reason": "single-voice; the reviewer himself calls it an accepted tradeoff for integration coverage"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Assertion count is 34, above the \"~20-30\" in the PRD. Not harmful, but over the stated range.",
+    "file": "dev/bin/verify_compat_probes.py:237",
+    "reason": "single-voice; the PRD states ~20-30 as an estimate, not a cap, and more coverage is not a defect"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Failure line prints the claim id, interpreter and an \"expected X, found Y\" message. It does not print the table row, and \"expected\" and \"actual\" are not separate fields.",
+    "file": "dev/bin/verify_compat_probes.py:467",
+    "reason": "single-voice; the reviewer confirms the required fields are present"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Driver uses repo-relative `dev/bin/verify_compat_probes.py`, so it only works from the repo root. `release-checks` is documented to run from the root, but a direct run from another directory fails.",
+    "file": "dev/bin/verify-compat:14",
+    "reason": "single-voice; every dev/bin script in this repo is documented to run from the root"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The nice-to-have \"list table rows with no probe\" is not implemented. The summary line on success is implemented.",
+    "file": "dev/bin/verify-compat:29",
+    "reason": "single-voice; the PRD marks it nice-to-have, not required"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The 3.15 probes (frozendict, sentinel, TypeForm, profiling) pass today but assert pre-release interpreter facts. They may churn as 3.15 changes.",
+    "file": "dev/bin/verify_compat_probes.py:425",
+    "reason": "single-voice; churning when 3.15 changes is exactly what this harness exists to surface"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Task 5 requires a passing GitHub Actions run. The supplied result covers local release preflight. Check the `lint` workflow run for `1b6f88f` and confirm that `verify compat table` passed.",
+    "file": ".github/workflows/lint.yml:31",
+    "reason": "single-voice; commits are unpushed in loop mode, so no workflow run exists for this sha yet - CI acceptance resolves at push time"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The regression suite checks successful PEP 758 output on both sides and checks failure formatting only if a failure happens to appear. A probe that always succeeds passes both checks.",
+    "file": "dev/tests/verify-compat-probes.test.sh:145",
+    "reason": "merged into R5 (same defect: no automated falsified-claim test); R5 carries the fix"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Neither CI nor release preflight invokes the new regression suite. Add a CI invocation for the regression suite.",
+    "file": ".github/workflows/lint.yml:31",
+    "reason": "merged into R1 (same defect: regression suite has no gate entry point); R1 carries the fix"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Newly added test script dev/tests/verify-compat-probes.test.sh is not executed in CI lint workflow",
+    "file": ".github/workflows/lint.yml:28",
+    "reason": "merged into R1 (same defect: regression suite has no gate entry point); R1 carries the fix"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The added and removed probe factories duplicate the same attribute and import checks, with the expected side reversed.",
+    "file": "dev/bin/verify_compat_probes.py:69",
+    "reason": "merged into R7 (same duplication defect in the same file); R7 carries the fix"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The success summary labels the matrix-wide total as the number of assertions per interpreter, so 33 claims produce `165 assertions x 5 interpreters`. Report the per-interpreter count and remove the unused `total_fail` counter.",
+    "file": "dev/bin/verify-compat:29",
+    "reason": "merged into R8 (same driver defect: unused counter plus the miscounted summary); R8 carries the fix"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The probes `_probe_typing_extensions_typeis_backport` and `_probe_typing_extensions_readonly_backport` accept `side` but never use it.",
+    "file": "dev/bin/verify_compat_probes.py:223",
+    "reason": "merged into R11 (same defect: backport probes ignore the selected side); R11 carries the fix"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Driver passes `--with typing_extensions` on all five interpreters, not only on the probes that need it. The `mktemp` file is not removed if the run is interrupted (no trap).",
+    "file": "dev/bin/verify-compat:13",
+    "reason": "merged into R19 (same defect: per-iteration mktemp with no EXIT trap); R19 carries the fix"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The import probes treat every `ImportError` as proof that the target is absent. A module that exists but fails to import a dependency can therefore pass a removal check.",
+    "file": "dev/bin/verify_compat_probes.py:83",
+    "reason": "single-voice; the R2 fix (claim-level diagnostics for every non-AssertionError) covers the same code path"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Replace 11 single-caller getter functions (_get_typing, _get_copy, etc.) with direct module references to eliminate 65 lines of indirection",
+    "file": "dev/bin/verify_compat_probes.py:171",
+    "reason": "single-voice; the R7 factory consolidation touches the same indirection"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Rename probe helper factories to start with an action verb per project naming conventions",
+    "file": "dev/bin/verify_compat_probes.py:83",
+    "reason": "single-voice; the R7 factory consolidation renames the same helpers"
+  }
+]
