@@ -1,10 +1,6 @@
 ---
 name: review-overengineering
-description: >
-  Code review for over-engineering only - reinvented stdlib,
-  unneeded deps, speculative abstractions. One line per finding: cut +
-  replacement. Use when the user says "review for over-engineering", "what
-  can we delete", "is this over-engineered".
+description: Use when the user says "review for over-engineering", "what can we delete", "is this over-engineered". Reviews a diff for reinvented stdlib, unneeded deps, speculative abstractions.
 ---
 
 Review diffs for unnecessary complexity. One line per finding: location, what

@@ -1,10 +1,6 @@
 ---
 name: audit-overengineering
-description: >
-  Whole-repo over-engineering audit - ranked delete/simplify/
-  replace-with-stdlib list, no fixes applied. Use when the user says "audit
-  this codebase", "audit for over-engineering", "what can I delete from
-  this repo", "find bloat".
+description: Use when the user says "audit this codebase", "audit for over-engineering", "what can I delete from this repo", "find bloat". Whole-repo ranked delete/simplify list, no fixes applied.
 ---
 
 review-overengineering, repo-wide. Scan the whole tree instead of a diff. Rank

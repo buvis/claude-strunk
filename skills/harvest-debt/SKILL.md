@@ -1,10 +1,6 @@
 ---
 name: harvest-debt
-description: >
-  Harvest `strunk:` and legacy `ponytail:` shortcut comments into
-  a debt ledger so deferrals don't rot silently. Use when the user says
-  "harvest debt", "what did strunk defer", "list the shortcuts", "debt
-  ledger". One-shot, changes nothing.
+description: Use when the user says "harvest debt", "what did strunk defer", "list the shortcuts", "debt ledger". Harvests strunk and legacy ponytail shortcut-comment markers into a debt ledger.
 ---
 
 Every deliberate strunk shortcut is marked with a `strunk:` comment naming
