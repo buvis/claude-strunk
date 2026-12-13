@@ -129,6 +129,11 @@ cp "$release_checks" "$scratch/dev/bin/release-checks"
 cp "$repo_root/dev/bin/verify-compat" "$scratch/dev/bin/verify-compat"
 cp "$repo_root/dev/bin/verify_compat_probes.py" "$scratch/dev/bin/verify_compat_probes.py"
 chmod +x "$scratch/dev/bin/lint-skills" "$scratch/dev/bin/release-checks" "$scratch/dev/bin/verify-compat"
+# verify_compat_probes.py cross-checks against the real compat-table.md by
+# default; point it at the real one via the env override rather than
+# copying it under $scratch/skills/, which would need its own SKILL.md to
+# satisfy release-checks' "every skill has a SKILL.md" scan.
+export VERIFY_COMPAT_TABLE_PATH="$repo_root/skills/check-python-compat/references/compat-table.md"
 
 mkdir -p "$scratch/skills/missing-skill-md"
 actual=0
