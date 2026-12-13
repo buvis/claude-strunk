@@ -20,12 +20,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **web-security**, **web-performance**: added a file-edit trigger (`.css`/`.svelte`/`.ts`/`.tsx`/`.jsx`/`.html`/`.vue`) — previously fired only on explicit acronyms, unlike the path-scoped rules they absorbed.
 - **apply-design-system**: replaced the vague "frontend file edits" trigger with an explicit extension list, and restored the mode keywords ("design tokens", "UI scoring") the char cap had squeezed out.
 - **rust-patterns**: restored two rulings thinned in migration — never clone to satisfy the borrow checker without understanding the root cause; reserve `unwrap()`/`expect()` for tests and truly unreachable states.
+- **check-python-compat**: fixed the compat table's wrong `isinstance(list[int], type)` version boundary (was attributed to 3.12, actually 3.11 — probed live), the invalid `tomllib`/`tomli` quick-fix snippet in SKILL.md's Quick reference (was a `SyntaxError` as written), and the wrong int-string digit-limit and `LiteralString` claims against the old 3.10 floor (both now moot — the rows left the table with the floor raise below).
 
 ### Changed
 
 - **web-patterns**: added `.jsx` to the trigger extension list — every source `rules/web/*.md` globbed `**/*.jsx`, so a plain-JSX React repo now has a successor lane.
 - **plugin.json**, **marketplace.json**: description now says "Python, Rust, and the web" instead of "Python, Rust, and Svelte", reflecting the v0.2.0 web lane.
 - **python-testing**: collapsed the three overlapping Config bullets on `--strict-markers` and marker registration into two.
+- **check-python-compat**: raised the compat table's floor from the expired Python 3.10 to 3.11 (EOL October 2027) and extended coverage through 3.15, with new "Added in 3.13" and "Added in 3.15" sections and completed removed-API lists for 3.12–3.14.
 
 ## [0.2.0] - 2026-07-13
 
