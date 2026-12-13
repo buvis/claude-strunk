@@ -1,30 +1,35 @@
 #!/usr/bin/env bash
 # Run dev/bin/verify_compat_probes.py across all supported interpreters.
 set -euo pipefail
+CDPATH='' cd -- "$(dirname -- "$0")/../.."
+
+command -v uv >/dev/null || {
+  echo "Error: verify-compat needs uv on PATH (it runs the probes on Python 3.11 to 3.15)" >&2
+  exit 1
+}
 
 versions=(3.11 3.12 3.13 3.14 3.15)
-total_ok=0
+count=0
 fail=0
+
+# The table cross-check does not depend on the interpreter. Run it once and
+# first, so a mismatch prints once and names its claim.
+uv run --python "${versions[0]}" --no-project \
+  dev/bin/verify_compat_probes.py --check-table-only
 
 tmp=$(mktemp)
 trap 'rm -f "$tmp"' EXIT
 
 for v in "${versions[@]}"; do
-  fail_exit=0
   uv run --python "$v" --no-project --with typing_extensions \
-    dev/bin/verify_compat_probes.py > "$tmp" || fail_exit=$?
+    dev/bin/verify_compat_probes.py > "$tmp" || fail=1
 
   grep '^FAIL ' "$tmp" || true
-  ok_count=$(grep -c ': ok$' "$tmp" || true)
-
-  total_ok=$((total_ok + ok_count))
-  if [ "$fail_exit" -ne 0 ]; then
-    fail=1
-  fi
+  count=$(grep -c ': ok$' "$tmp" || true)
 done
 
 if [ "$fail" -eq 0 ]; then
-  echo "verify-compat: $total_ok assertions x 5 interpreters, 0 failures"
+  echo "verify-compat: $count assertions x ${#versions[@]} interpreters, 0 failures"
   exit 0
 fi
 exit 1

@@ -21,7 +21,7 @@ peps.python.org/pep-0758/
 | `type X = int` (PEP 695) | `X: TypeAlias = int` |
 | `def foo[T](x: T)` (PEP 695) | explicit `TypeVar` |
 | `class Foo[T]:` (PEP 695) | explicit `TypeVar` + `Generic[T]` |
-| f-string quote reuse: `f"{','.join(x)}"` | use different quotes or variables |
+| f-string quote reuse: `f"{",".join(x)}"` | use different quotes (`f"{','.join(x)}"`) or variables |
 | f-string backslashes: `f"{'\n'.join(x)}"` | assign to variable first |
 | f-string nesting: `f"{f"{x}"}"` | avoid nesting |
 | f-string comments in multiline | not allowed |
@@ -38,28 +38,32 @@ peps.python.org/pep-0758/
 ### Removed APIs (individual symbols, not whole modules)
 | Removed | Alternative |
 |---------|------------|
-| `unittest.TestCase.assertEquals` (and the other deprecated `assert*` aliases) | use `assertEqual` and the other canonical names |
+| `unittest.TestCase.assertEquals` and the other deprecated aliases: `assert_`, `assertNotEquals`, `assertAlmostEquals`, `assertNotAlmostEquals`, `assertRegexpMatches`, `assertNotRegexpMatches`, `assertRaisesRegexp`, and the `failUnless*`/`failIf*` family | use `assertEqual`, `assertTrue`, `assertFalse`, `assertRegex`, `assertRaisesRegex` and the other canonical names |
 | `configparser.SafeConfigParser` | `configparser.ConfigParser` |
 | `ssl.wrap_socket` | `ssl.SSLContext.wrap_socket` |
 | `ssl.match_hostname` | handled automatically by `SSLContext` when `check_hostname=True` |
 | `locale.format` | `locale.format_string` |
-| `pkgutil.ImpImporter` | `importlib.util.find_spec()` |
+| `pkgutil.ImpImporter` | `importlib.machinery.PathFinder.find_spec(name, [directory])` to search one directory; `importlib.util.find_spec(name)` for an ordinary lookup |
+| `importlib.abc.Finder` | `importlib.abc.MetaPathFinder` or `importlib.abc.PathEntryFinder` |
 | `pathlib.Path.link_to` | `pathlib.Path.hardlink_to` (receiver and argument are reversed: `existing.link_to(new)` becomes `new.hardlink_to(existing)`, called on the new path with the existing file as the argument) |
 
 ### Deprecated in 3.12 (still works but warns)
+
+An alternative marked "3.12+ only" does not exist on 3.11: keep the old form there, or gate on `sys.version_info >= (3, 12)`.
+
 | Feature | Alternative |
 |---------|------------|
 | `datetime.utcnow()` | `datetime.now(tz=UTC)` |
-| `datetime.utcfromtimestamp()` | `datetime.fromtimestamp(tz=UTC)` |
+| `datetime.utcfromtimestamp(ts)` | `datetime.fromtimestamp(ts, tz=UTC)` |
 | `typing.Hashable` | `collections.abc.Hashable` |
 | `typing.Sized` | `collections.abc.Sized` |
 | `typing.ByteString` | `bytes \| bytearray` |
-| `sys.last_type/value/traceback` | `sys.last_exc` |
-| `calendar.January/February` | `calendar.JANUARY/FEBRUARY` |
+| `sys.last_type/value/traceback` | `sys.last_exc` (3.12+ only; on 3.11 read `sys.last_value`) |
+| `calendar.January/February` | `calendar.JANUARY/FEBRUARY` (3.12+ only; on 3.11 use the numbers `1` and `2`) |
 | `~True` (bitwise invert bool) | `not True` |
 | `gen.throw(typ, val, tb)` 3-arg | `gen.throw(exception)` |
-| `shutil.rmtree(onerror=...)` | `shutil.rmtree(onexc=...)` |
-| `tarfile.extract()` without filter | specify `filter='data'` |
+| `shutil.rmtree(onerror=...)` | `shutil.rmtree(onexc=...)` (3.12+ only; on 3.11 keep `onerror=`) |
+| `tarfile.extract()` without filter | specify `filter='data'` (needs 3.11.4 or later: 3.11.0 to 3.11.3 have no `filter` argument) |
 
 ### Behavioral differences
 | Behavior | 3.11 | 3.12 |
@@ -105,10 +109,10 @@ peps.python.org/pep-0758/
 | `ast.Constant.n`, `ast.Constant.s` | 3.12 | `ast.Constant.value` |
 | `asyncio` child watcher API (`AbstractChildWatcher`, `FastChildWatcher`, `PidfdChildWatcher`, `SafeChildWatcher`, `ThreadedChildWatcher`, `get_child_watcher()`, `set_child_watcher()`) | 3.12 | Child watcher concept removed; no direct replacement |
 | `pkgutil.get_loader()`, `pkgutil.find_loader()` | 3.12 | `importlib.util.find_spec()` |
-| `urllib.request.URLopener` | 3.3 | `urllib.request.urlopen` |
-| `sqlite3.version` | 3.13 | no replacement needed (was the pysqlite package version, not the SQLite library version) |
+| `urllib.request.URLopener`, `urllib.request.FancyURLopener` | 3.3 | `urllib.request.urlopen` |
+| `sqlite3.version` | 3.12 | no replacement needed (was the pysqlite package version, not the SQLite library version) |
 | `pty.master_open` | not warned before removal | `pty.openpty` returns `(master_fd, slave_fd)`, not a slave path; use `os.ttyname(slave_fd)` to get the path and close `slave_fd` if only the path is needed |
-| `importlib.abc.ResourceReader` | 3.13 | `importlib.resources.abc.TraversableResources` |
+| `importlib.abc.ResourceReader` | 3.12 | `importlib.resources.abc.TraversableResources` |
 
 ### Behavioral changes
 | Behavior | Before 3.14 | In 3.14 | Safe fallback |
@@ -126,7 +130,7 @@ peps.python.org/pep-0758/
 |---------|----------------------|
 | `annotationlib` with `Format.VALUE`, `Format.FORWARDREF`, `Format.STRING` for controlled annotation evaluation | `typing.get_type_hints()` |
 
-## Removed in 3.13 (work on 3.11/3.12 but emit warnings there)
+## Removed in 3.13 (work on 3.11/3.12; most emit warnings there)
 
 PEP 594 "dead battery" modules: `aifc`, `audioop`, `cgi`, `cgitb`, `chunk`, `crypt`, `imghdr`, `mailcap`, `msilib`, `nis`, `nntplib`, `ossaudiodev`, `pipes`, `sndhdr`, `spwd`, `sunau`, `telnetlib`, `uu`, `xdrlib`.
 
@@ -137,8 +141,10 @@ Also removed in 3.13: `lib2to3` / `2to3` (deprecated 3.11) — manual migration.
 |---------|------------|
 | `tkinter.tix` | no replacement; use `tkinter.ttk` |
 | `unittest.makeSuite` | `unittest.TestLoader().loadTestsFromTestCase()` |
+| `unittest.findTestCases` | `unittest.TestLoader().loadTestsFromModule()` |
+| `unittest.getTestCaseNames` | `unittest.TestLoader().getTestCaseNames()` |
 | `configparser.LegacyInterpolation` | `configparser.BasicInterpolation` or `ExtendedInterpolation` |
-| `locale.resetlocale` | `locale.setlocale(locale.LC_ALL, '')` |
+| `locale.resetlocale` | `locale.setlocale(category, '')` with the same category (`resetlocale()` defaulted to `locale.LC_ALL`) |
 | `re.template` | no replacement; use `re.compile` |
 | `typing.io` | import the names directly from `typing` (e.g. `typing.IO`) |
 
@@ -152,7 +158,7 @@ Also removed in 3.13: `lib2to3` / `2to3` (deprecated 3.11) — manual migration.
 ### New builtins
 | Feature | pre-3.15 alternative |
 |---------|----------------------|
-| `frozendict` (immutable dict) | `types.MappingProxyType` |
+| `frozendict` (immutable dict) | `types.MappingProxyType(dict(mapping))` for a read-only snapshot (a proxy over the original dict shows its later changes); nothing hashable replaces it |
 | `sentinel` (unique placeholder objects) | `object()` as a sentinel |
 
 ### Typing additions
@@ -170,6 +176,7 @@ Also removed in 3.13: `lib2to3` / `2to3` (deprecated 3.11) — manual migration.
 | Removed | Alternative |
 |---------|------------|
 | `typing.no_type_check_decorator` | no replacement (manual type-check suppression) |
-| `ctypes.SetPointerType` | no replacement needed (the function was a no-op since Python 3.1) |
+| `ctypes.SetPointerType` | deprecated since 3.13; declare the class first, then assign `_fields_` with `POINTER(cls)` (the documented pattern for incomplete types) |
+| `sre_compile`, `sre_constants`, `sre_parse` (modules, deprecated since 3.11) | no public replacement; they were internals of `re` |
 | `http.server.CGIHTTPRequestHandler` | no replacement; use a proper WSGI app or static file server |
 | `platform.java_ver` | no replacement (Jython-specific, not applicable to CPython) |

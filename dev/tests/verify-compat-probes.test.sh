@@ -4,7 +4,7 @@
 # probe/assertion manifest invoked as:
 #   uv run --python <ver> [--with typing_extensions] \
 #     dev/bin/verify_compat_probes.py
-# with no CLI args. Exercises a representative subset of the claim ids
+# (one case adds `--table`). Exercises a representative subset of the claim ids
 # (pep758-except-syntax, typing-typeis, typing-readonly,
 # typevar-pep696-default, copy-replace, typing-extensions-typeis-backport,
 # typing-extensions-readonly-backport) as real `uv run` invocations against
@@ -128,6 +128,17 @@ else
   printf '%s\n' "$te_missing_out" >&2
 fi
 
+# A probe that raises (here an ImportError, not an AssertionError) becomes a
+# FAIL line for its own claim, and the run goes on to the claims after it.
+if [[ "$te_missing_out" == *"FAIL typing-extensions-typeis-backport (py3.11):"* ]] \
+  && [[ "$te_missing_out" == *"removed-pep594-aifc: ok"* ]] \
+  && [[ "$te_missing_out" != *"Traceback (most recent call last)"* ]]; then
+  pass=$((pass + 1))
+else
+  fail_test "a probe that raises prints a FAIL line for its claim, with no traceback, and later claims still run"
+  printf '%s\n' "$te_missing_out" >&2
+fi
+
 # --- 4. full run across every tested interpreter exits 0 cleanly -----------
 matrix_all_green=1
 for i in "${!matrix_versions[@]}"; do
@@ -235,7 +246,7 @@ PYEOF
 
 real_table="$repo_root/skills/check-python-compat/references/compat-table.md"
 falsified_exit=0
-falsified_out=$(VERIFY_COMPAT_TABLE_PATH="$real_table" uv run --python 3.13 --no-project --with typing_extensions "$scratch_probes" 2>&1) || falsified_exit=$?
+falsified_out=$(uv run --python 3.13 --no-project --with typing_extensions "$scratch_probes" --table "$real_table" 2>&1) || falsified_exit=$?
 rm -rf "$scratch_dir"
 
 if [ "$falsified_exit" -ne 0 ] \
@@ -244,6 +255,17 @@ if [ "$falsified_exit" -ne 0 ] \
 else
   fail_test "inverting the pep758-except-syntax boundary to 3.12 makes the py3.13 run exit non-zero with the exact FAIL line"
   printf '%s\n' "$falsified_out" >&2
+fi
+
+# --- 7. a green run prints nothing on stderr -------------------------------
+# Probes of deprecated names (ast.Bytes, sqlite3.version) warn on 3.12 and
+# 3.13; the runner must not pass that noise on.
+quiet_err=$(uv run --python 3.12 --no-project --with typing_extensions "$probes" 2>&1 >/dev/null) || true
+if [[ "$quiet_err" != *"DeprecationWarning"* ]]; then
+  pass=$((pass + 1))
+else
+  fail_test "a green py3.12 run prints no DeprecationWarning on stderr"
+  printf '%s\n' "$quiet_err" >&2
 fi
 
 echo "verify-compat-probes.test.sh: $pass passed, $fail failed"

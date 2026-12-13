@@ -58,7 +58,7 @@ check_name_matches_dir() {
 # --- check: exactly one SKILL.md ----------------------------------------
 # Counts files matching SKILL.md case-insensitively, so a stray
 # skill.md/Skill.MD typo-duplicate (invisible on case-insensitive macOS,
-# real on Linux CI) is caught.
+# real on Linux CI) is caught. The main loop then requires the exact name.
 count_skill_md() {
   local skill_dir="$1"
   find "$skill_dir" -maxdepth 1 -iname 'SKILL.md' | wc -l | tr -d ' '
@@ -67,8 +67,27 @@ count_skill_md() {
 # Resolves the actual on-disk path of the skill's SKILL.md, case-insensitive,
 # lexically-first match when more than one candidate exists.
 resolve_skill_md() {
-  local skill_dir="$1"
-  find "$skill_dir" -maxdepth 1 -iname 'SKILL.md' | sort | head -n 1
+  local skill_dir="$1" first=""
+  IFS= read -r first < <(find "$skill_dir" -maxdepth 1 -iname 'SKILL.md' | LC_ALL=C sort) || true
+  printf '%s\n' "$first"
+}
+
+# --- check: frontmatter block is opened on line 1 and closed ---------------
+# Without the closing "---" the loader finds no frontmatter block, so the
+# skill ships with no name and no description. The block may hold only YAML
+# lines (key, continuation, comment, list item, blank), so a "---" rule
+# further down in the prose does not count as the close.
+check_frontmatter_closed() {
+  local skill_md="$1"
+  if ! awk '
+    NR == 1 { if ($0 != "---") { bad = 1; exit } next }
+    /^---$/ { closed = 1; exit }
+    !/^([A-Za-z0-9_-]+:|[ \t]|#|- |$)/ { bad = 1; exit }
+    END { exit (bad || !closed) ? 1 : 0 }
+  ' "$skill_md"; then
+    echo "$skill_md: frontmatter must open with '---' on line 1 and close with a second '---'"
+    return 1
+  fi
 }
 
 # --- check: description -------------------------------------------------
@@ -256,7 +275,13 @@ for skill_dir in "${skills_root}"/*/; do
     total=$((total + 1))
   fi
   skill_md=$(resolve_skill_md "$skill_dir")
+  # The loader on a case-sensitive host finds only the exact name.
+  if [ "$(basename "$skill_md")" != "SKILL.md" ]; then
+    echo "$skill_md: the skill file must be named exactly SKILL.md"
+    total=$((total + 1))
+  fi
 
+  check_frontmatter_closed "$skill_md" || total=$((total + 1))
   check_name_matches_dir "$skill_dir" "$skill_md" || total=$((total + 1))
   check_description "$skill_dir" "$skill_md" || total=$((total + 1))
   check_headings "$skill_dir" "$skill_md" || total=$((total + 1))

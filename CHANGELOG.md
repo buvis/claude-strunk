@@ -9,33 +9,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **release**: new `dev/bin/lint-skills` validates every skill's frontmatter, heading hierarchy, and reference links; wired into the release preflight so a broken skill aborts a release before it ships.
-- **ci**: every push to master and every pull request now runs `dev/bin/lint-skills` and checks that `plugin.json` and `marketplace.json` parse and agree on version, so a broken skill or a drifted manifest turns the run red even outside a release.
+- **release**: new `dev/bin/lint-skills` validates every skill's frontmatter (opened, closed, name, description), the exact file name `SKILL.md`, heading hierarchy, and reference links; wired into the release preflight so a broken skill aborts a release before it ships.
+- **release**: new `dev/bin/verify-compat` probes the version claims of the `check-python-compat` table on Python 3.11 to 3.15 and cross-checks them against the table; wired into the release preflight. The preflight also checks that `plugin.json` and `marketplace.json` parse and agree on version. A release now needs `jq` and `uv` on PATH.
+- **ci**: every push to master and every pull request now runs the release preflight (`dev/bin/release-checks`) and the regression tests, so a broken skill, a drifted manifest or a wrong compat claim turns the run red even outside a release.
 - **strunk**: SessionStart hook injects a <= 600-byte build-minimalism
   doctrine (the ladder, YAGNI, deletion-over-addition, `strunk:` shortcut
-  markers) into every session. Opt out with `STRUNK_NO_DOCTRINE=1`.
+  markers) into every session. Opt out with `STRUNK_NO_DOCTRINE=1`. The hook
+  runs Python in isolated mode, so it imports nothing from the working
+  directory.
 - **strunk**: `review-overengineering`, `audit-overengineering`, and
   `harvest-debt` skills - over-engineering review, whole-repo audit, and
   shortcut-marker ledger (matches both `strunk:` and legacy `ponytail:`
-  markers). Ported from the ponytail plugin; intensity levels (lite/full/
+  markers in `#`, `//`, `/*`, `<!--` and `--` comments, hidden directories
+  included). Ported from the ponytail plugin; intensity levels (lite/full/
   ultra) are dropped - the doctrine runs at one fixed level.
 
 ### Fixed
 
-- **CHANGELOG**: corrected the v0.2.0 claim that the language rulings now have "exactly one home" — the `~/.claude/rules/{python,rust,web}/` deletion was cancelled after a live probe showed rules files always attach while skills self-invoke only 1 time in 30; the rules tree remains the delivering surface until hook-based delivery lands, and strunk carries a released, portable copy.
+- **CHANGELOG**: corrected the v0.2.0 note on where the language rulings live — the `~/.claude/rules/{python,rust,web}/` tree they were absorbed from was removed on 2026-07-17, so the strunk skills are the rulings' one home.
 - **README**: stopped promising the skills "auto-trigger from file extensions" — skills are model-invoked and firing is not guaranteed; softened to describe trigger phrases honestly.
-- **README**: the skill table's file-edit extension lists now match each skill's frontmatter (`web-patterns`, `web-security`, `web-performance`, `apply-design-system`). The rows still abbreviate the keyword triggers; the frontmatter is authoritative.
+- **README**: the skill table's file-edit extension lists now match each skill's frontmatter (`web-patterns`, `web-security`, `web-performance`, `apply-design-system`), and the `rust-patterns` and `python-testing` rows no longer list phrases that the skills do not declare. The rows still abbreviate the keyword triggers; the frontmatter is authoritative.
+- **web-security**: the example CSP no longer allowlists a shared CDN host in `script-src` (it let any file on that CDN run); it uses the nonce with `'strict-dynamic'`, and the skill says to give CDN scripts the nonce and an SRI hash.
 - **web-security**, **web-performance**: added a file-edit trigger (`.css`/`.svelte`/`.ts`/`.tsx`/`.jsx`/`.html`/`.vue`) — previously fired only on explicit acronyms, unlike the path-scoped rules they absorbed.
 - **apply-design-system**: replaced the vague "frontend file edits" trigger with an explicit extension list, and restored the mode keywords ("design tokens", "UI scoring") the char cap had squeezed out.
-- **rust-patterns**: restored two rulings thinned in migration — never clone to satisfy the borrow checker without understanding the root cause; reserve `unwrap()`/`expect()` for tests and truly unreachable states.
-- **check-python-compat**: fixed the compat table's wrong `isinstance(list[int], type)` version boundary (was attributed to 3.12, actually 3.11 — probed live), the invalid `tomllib`/`tomli` quick-fix snippet in SKILL.md's Quick reference (was a `SyntaxError` as written), and the wrong int-string digit-limit and `LiteralString` claims against the old 3.10 floor (both now moot — the rows left the table with the floor raise below).
+- **rust-patterns**: restored three rulings thinned in migration — never clone to satisfy the borrow checker without understanding the root cause; reserve `unwrap()`/`expect()` for tests and truly unreachable states; iterator chains for transformations, loops for complex control flow.
+- **check-python-compat**: removed four wrong claims about the old 3.10 floor: the `isinstance(list[int], type)` version boundary, the `tomllib`/`tomli` quick-fix snippet (a `SyntaxError` as written), the int-string digit limit, and `LiteralString`. All four left the table and SKILL.md with the floor raise below.
+- **check-python-compat**: corrected compat-table entries that were wrong on the 3.11 floor or wrong in fact. `shutil.rmtree(onexc=)`, `calendar.JANUARY` and `sys.last_exc` are marked 3.12+ only; `datetime.fromtimestamp` shows its timestamp argument; the f-string quote-reuse example now is one that fails on 3.11; `sqlite3.version` and `importlib.abc.ResourceReader` are deprecated since 3.12, not 3.13; `ctypes.SetPointerType` was not a no-op, and its row now gives the documented incomplete-type pattern; `tarfile` `filter='data'` needs 3.11.4; the `pkgutil.ImpImporter`, `locale.resetlocale` and `frozendict` alternatives keep the original behavior; the `unittest` row names both removed alias families. Added the removed `importlib.abc.Finder` (3.12), `unittest.findTestCases` and `unittest.getTestCaseNames` (3.13), `urllib.request.FancyURLopener` (3.14) and the `sre_*` modules (3.15).
 
 ### Changed
 
 - **web-patterns**: added `.jsx` to the trigger extension list — every source `rules/web/*.md` globbed `**/*.jsx`, so a plain-JSX React repo now has a successor lane.
 - **plugin.json**, **marketplace.json**: description now says "Python, Rust, and the web" instead of "Python, Rust, and Svelte", reflecting the v0.2.0 web lane.
 - **python-testing**: collapsed the three overlapping Config bullets on `--strict-markers` and marker registration into two.
-- **check-python-compat**: raised the compat table's floor from the expired Python 3.10 to 3.11 (EOL October 2027) and extended coverage through 3.15, with new "Added in 3.13" and "Added in 3.15" sections and completed removed-API lists for 3.12–3.14.
+- **check-python-compat**: raised the compat table's floor from the expired Python 3.10 to 3.11 (EOL October 2027) and extended coverage through 3.15, with new "Added in 3.13" and "Added in 3.15" sections and longer removed-API lists for 3.12–3.15.
 
 ## [0.2.0] - 2026-07-13
 
@@ -47,7 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **python-patterns**, **python-testing**, **rust-patterns**, **rust-testing**, **e2e-testing**, **apply-design-system**, **frontend-patterns**: absorbed the language guidance also carried in the `~/.claude/rules/{python,rust,web}/` tree, so strunk now ships a released, portable copy of the rulings. That rules tree remains the delivering surface until hook-based delivery lands — the two are not yet a single home. New ground includes the Python toolchain and security rulings, the Rust naming table, module layout, `&str`/`&[T]` parameter and `Send + Sync` repository rulings, the cargo command reference, the macOS/maturin codesign trap, the "what to test, in priority order" list, and the design quality gate (4 of 10 required qualities). `apply-design-system` and `e2e-testing` gained triggers so the absorbed lanes are reachable.
+- **python-patterns**, **python-testing**, **rust-patterns**, **rust-testing**, **e2e-testing**, **apply-design-system**, **frontend-patterns**: absorbed the language guidance also carried in the `~/.claude/rules/{python,rust,web}/` tree, so strunk now ships a released, portable copy of the rulings. That rules tree was removed on 2026-07-17; the strunk skills are now the rulings' one home. New ground includes the Python toolchain and security rulings, the Rust naming table, module layout, `&str`/`&[T]` parameter and `Send + Sync` repository rulings, the cargo command reference, the macOS/maturin codesign trap, the "what to test, in priority order" list, and the design quality gate (4 of 10 required qualities). `apply-design-system` and `e2e-testing` gained triggers so the absorbed lanes are reachable.
 
 ## [0.1.4] - 2026-07-13
 

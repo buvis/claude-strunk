@@ -11,8 +11,8 @@ Code-craft skills for [Claude Code](https://claude.ai/code). Idiomatic patterns 
 | Skill | When it fires |
 |-------|---------------|
 | `python-patterns` | Editing Python; "pythonic", "PEP 8", "python best practices" |
-| `python-testing` | "pytest", "python test", "fixture", "mock", "parametrize", "TDD" |
-| `rust-patterns` | Editing Rust; "idiomatic rust", "rust best practices" |
+| `python-testing` | "pytest", "python test", "conftest", "parametrize", "pytest fixture", "python mock" |
+| `rust-patterns` | Editing Rust; "idiomatic rust", "cargo audit", "unsafe", "maturin" |
 | `rust-testing` | "cargo test", "rust test", "#[test]", "proptest", "mockall" |
 | `frontend-patterns` | Editing `.svelte`; "svelte", "sveltekit", "runes" |
 | `web-patterns` | Editing `.css`/`.svelte`/`.ts`/`.tsx`/`.jsx`/`.html`/`.vue`; "css units", "component composition", "url state" — the framework-agnostic web lane |
@@ -69,7 +69,10 @@ therefore needs that repo cloned beside this one:
 git clone git@github.com:buvis/claude-plugins.git ../claude-plugins
 ```
 
-Repo-specific pre-release checks live in `dev/bin/release-checks`.
+Repo-specific pre-release checks live in `dev/bin/release-checks`; CI runs
+the same script. They need `jq` and [`uv`](https://docs.astral.sh/uv/): the
+compat-table probes run on Python 3.11 to 3.15, and `uv` downloads those
+interpreters on first use.
 
 ## License
 

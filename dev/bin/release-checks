@@ -1,7 +1,22 @@
 #!/usr/bin/env bash
-# Pre-release checks for strunk: every skill ships a SKILL.md.
-# Run by claude-plugins/scripts/release-plugin with CWD = repo root.
+# Pre-release checks for strunk: the manifests parse and agree on the version,
+# every skill ships a SKILL.md and lints clean, and the compat table agrees
+# with its probes. Run by claude-plugins/scripts/release-plugin and by CI.
+# Needs jq and uv.
 set -euo pipefail
+CDPATH='' cd -- "$(dirname -- "$0")/../.."
+
+for manifest in .claude-plugin/plugin.json .claude-plugin/marketplace.json; do
+  jq empty "$manifest" || { echo "Error: $manifest does not parse" >&2; exit 1; }
+done
+plugin_version=$(jq -er '.version' .claude-plugin/plugin.json) \
+  || { echo "Error: no version in plugin.json" >&2; exit 1; }
+marketplace_version=$(jq -er '.plugins[0].version' .claude-plugin/marketplace.json) \
+  || { echo "Error: no version in marketplace.json" >&2; exit 1; }
+if [ "$plugin_version" != "$marketplace_version" ]; then
+  echo "Error: version drift: plugin.json=$plugin_version marketplace.json=$marketplace_version" >&2
+  exit 1
+fi
 
 for skill_dir in skills/*/; do
   [ -f "$skill_dir/SKILL.md" ] || { echo "Error: $skill_dir missing SKILL.md" >&2; exit 1; }

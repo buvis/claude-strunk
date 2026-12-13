@@ -14,7 +14,7 @@ Always ship a production CSP, and use a **per-request nonce** for scripts — ne
 ```text
 Content-Security-Policy:
   default-src 'self';
-  script-src 'self' 'nonce-{RANDOM}' https://cdn.jsdelivr.net;
+  script-src 'self' 'nonce-{RANDOM}' 'strict-dynamic';
   style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
   img-src 'self' data: https:;
   font-src 'self' https://fonts.gstatic.com;
@@ -24,7 +24,7 @@ Content-Security-Policy:
   base-uri 'self';
 ```
 
-Adjust the origins to the project. **Do not cargo-cult this block unchanged.**
+Adjust the origins to the project. **Do not cargo-cult this block unchanged.** With `'strict-dynamic'`, browsers ignore `'self'` and host entries in `script-src` (they stay only as a fallback for old browsers), so every `<script>` in the HTML needs the nonce. Never allowlist a shared CDN host (`cdn.jsdelivr.net`, `unpkg.com`) in `script-src`: it lets any file on that CDN run. Give the CDN `<script>` tag the nonce and an SRI hash instead.
 
 ## Headers
 

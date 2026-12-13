@@ -5,15 +5,18 @@ Usage: uv run --python <ver> [--with typing_extensions] \
     dev/bin/verify_compat_probes.py
 Reads sys.version_info to decide which assertions apply.
 
-The one optional flag, `--check-table-only`, skips the probe matrix and runs
-only the compat-table cross-check below (fast, no `uv`, no interpreter
-matrix) - used by the regression tests to prove a table-only edit is caught.
+Two optional flags. `--check-table-only` skips the probe matrix and runs only
+the compat-table cross-check below (it does not depend on the interpreter).
+`--table PATH` cross-checks another table file; the regression tests use it.
+The release gate never passes `--table`, and no environment variable is read,
+so nothing can point the gate at another table.
 """
 
+import argparse
 import importlib
-import os
 import re
 import sys
+import warnings
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -32,13 +35,12 @@ def _compile_probe(src, label):
             except SyntaxError:
                 return
             raise AssertionError(f"expected SyntaxError compiling {label}, got none")
-        else:
-            try:
-                compile(src, "<probe>", "exec")
-            except SyntaxError as e:
-                raise AssertionError(
-                    f"expected compile() to succeed, got SyntaxError: {e}"
-                )
+        try:
+            compile(src, "<probe>", "exec")
+        except SyntaxError as e:
+            raise AssertionError(
+                f"expected compile() to succeed, got SyntaxError: {e}",
+            )
 
     return _probe
 
@@ -62,8 +64,8 @@ def _hasattr_probe(dotted_path, attr, added=True):
         expected_present = (side == "after") == added
         if present != expected_present:
             state = "present" if expected_present else "absent"
-            found = "present" if present else "absent"
-            raise AssertionError(f"expected {attr} {state}, found {found}")
+            got = "present" if present else "absent"
+            raise AssertionError(f"expected {attr} {state}, got {got}")
 
     return _probe
 
@@ -80,8 +82,8 @@ def _importable_probe(module_name, added=True):
         expected_present = (side == "after") == added
         if present != expected_present:
             state = "present" if expected_present else "absent"
-            found = "present" if present else "absent"
-            raise AssertionError(f"expected {module_name} {state}, found {found}")
+            got = "present" if present else "absent"
+            raise AssertionError(f"expected {module_name} {state}, got {got}")
 
     return _probe
 
@@ -97,36 +99,12 @@ def _probe_typevar_pep696_default(side):
     if side == "before":
         if works:
             raise AssertionError(
-                "expected TypeVar(default=...) to raise TypeError, got none"
+                "expected TypeVar(default=...) to raise TypeError, got none",
             )
-    else:
-        if not works:
-            raise AssertionError(
-                "expected TypeVar(default=...) to work, got TypeError"
-            )
-
-
-def _backport_probe(attr):
-    """typing_extensions backport probes honor `side` like any other probe:
-    if a boundary edit moves the floor past an interpreter where the
-    attribute is actually present, that now surfaces as a failure instead of
-    staying silently green (the backport exists on every interpreter this
-    script targets, so `side == "before"` only triggers on a misconfigured
-    boundary)."""
-
-    def _probe(side):
-        import typing_extensions
-
-        present = hasattr(typing_extensions, attr)
-        expected_present = side == "after"
-        if present != expected_present:
-            state = "present" if expected_present else "absent"
-            found = "present" if present else "absent"
-            raise AssertionError(
-                f"expected typing_extensions.{attr} {state}, found {found}"
-            )
-
-    return _probe
+    elif not works:
+        raise AssertionError(
+            "expected TypeVar(default=...) to work, got TypeError",
+        )
 
 
 ASSERTIONS = [
@@ -153,8 +131,30 @@ ASSERTIONS = [
         "boundary": (3, 12),
         "subject": "def foo[T](x: T)",
         "probe": _compile_probe(
-            "def foo[T](x: T):\n    pass\n", "'def foo[T](x: T)'"
+            "def foo[T](x: T):\n    pass\n",
+            "'def foo[T](x: T)'",
         ),
+    },
+    {
+        "id": "fstring-quote-reuse-syntax",
+        "row": "Added in 3.12 > New syntax > f-string quote reuse",
+        "boundary": (3, 12),
+        "subject": 'f"{",".join(x)}"',
+        "probe": _compile_probe('f"{",".join(x)}"\n', "f-string quote reuse"),
+    },
+    {
+        "id": "calendar-month-constants",
+        "row": "Added in 3.12 > Deprecated in 3.12 > calendar.JANUARY/FEBRUARY",
+        "boundary": (3, 12),
+        "subject": "calendar.JANUARY/FEBRUARY",
+        "probe": _hasattr_probe("calendar", "JANUARY", added=True),
+    },
+    {
+        "id": "removed-api-importlib-abc-finder",
+        "row": "Removed APIs 3.12 > importlib.abc.Finder",
+        "boundary": (3, 12),
+        "subject": "importlib.abc.Finder",
+        "probe": _hasattr_probe("importlib.abc", "Finder", added=False),
     },
     {
         "id": "removed-module-distutils",
@@ -230,7 +230,7 @@ ASSERTIONS = [
         "id": "copy-replace",
         "row": "Added in 3.13 > Typing additions > copy.replace()",
         "boundary": (3, 13),
-        "subject": "copy.replace",
+        "subject": "copy.replace()",
         "probe": _hasattr_probe("copy", "replace", added=True),
     },
     {
@@ -241,7 +241,7 @@ ASSERTIONS = [
         ),
         "boundary": (3, 11),
         "subject": "typing_extensions.TypeIs",
-        "probe": _backport_probe("TypeIs"),
+        "probe": _hasattr_probe("typing_extensions", "TypeIs", added=True),
     },
     {
         "id": "typing-extensions-readonly-backport",
@@ -251,32 +251,25 @@ ASSERTIONS = [
         ),
         "boundary": (3, 11),
         "subject": "typing_extensions.ReadOnly",
-        "probe": _backport_probe("ReadOnly"),
+        "probe": _hasattr_probe("typing_extensions", "ReadOnly", added=True),
     },
     {
         "id": "removed-pep594-aifc",
-        "row": (
-            "Removed in 3.13: PEP 594 \"dead battery\" modules, including aifc"
-        ),
+        "row": ('Removed in 3.13: PEP 594 "dead battery" modules, including aifc'),
         "boundary": (3, 13),
         "subject": "aifc",
         "probe": _importable_probe("aifc", added=False),
     },
     {
         "id": "removed-pep594-telnetlib",
-        "row": (
-            "Removed in 3.13: PEP 594 \"dead battery\" modules, including "
-            "telnetlib"
-        ),
+        "row": ('Removed in 3.13: PEP 594 "dead battery" modules, including telnetlib'),
         "boundary": (3, 13),
         "subject": "telnetlib",
         "probe": _importable_probe("telnetlib", added=False),
     },
     {
         "id": "removed-pep594-crypt",
-        "row": (
-            "Removed in 3.13: PEP 594 \"dead battery\" modules, including crypt"
-        ),
+        "row": ('Removed in 3.13: PEP 594 "dead battery" modules, including crypt'),
         "boundary": (3, 13),
         "subject": "crypt",
         "probe": _importable_probe("crypt", added=False),
@@ -308,6 +301,20 @@ ASSERTIONS = [
         "boundary": (3, 13),
         "subject": "typing.io",
         "probe": _hasattr_probe("typing", "io", added=False),
+    },
+    {
+        "id": "removed-unittest-findtestcases",
+        "row": "Removed in 3.13 > Additional removals > unittest.findTestCases",
+        "boundary": (3, 13),
+        "subject": "unittest.findTestCases",
+        "probe": _hasattr_probe("unittest", "findTestCases", added=False),
+    },
+    {
+        "id": "removed-unittest-gettestcasenames",
+        "row": "Removed in 3.13 > Additional removals > unittest.getTestCaseNames",
+        "boundary": (3, 13),
+        "subject": "unittest.getTestCaseNames",
+        "probe": _hasattr_probe("unittest", "getTestCaseNames", added=False),
     },
     {
         "id": "new-module-annotationlib",
@@ -352,6 +359,20 @@ ASSERTIONS = [
         "probe": _hasattr_probe("sqlite3", "version", added=False),
     },
     {
+        "id": "removed-urllib-fancyurlopener",
+        "row": "Added in 3.14 > Removed APIs > urllib.request.FancyURLopener",
+        "boundary": (3, 14),
+        "subject": "urllib.request.FancyURLopener",
+        "probe": _hasattr_probe("urllib.request", "FancyURLopener", added=False),
+    },
+    {
+        "id": "removed-importlib-abc-resourcereader",
+        "row": "Added in 3.14 > Removed APIs > importlib.abc.ResourceReader",
+        "boundary": (3, 14),
+        "subject": "importlib.abc.ResourceReader",
+        "probe": _hasattr_probe("importlib.abc", "ResourceReader", added=False),
+    },
+    {
         "id": "new-module-profiling",
         "row": "Added in 3.15 > New modules > profiling",
         "boundary": (3, 15),
@@ -386,14 +407,28 @@ ASSERTIONS = [
         "subject": "typing.no_type_check_decorator",
         "probe": _hasattr_probe("typing", "no_type_check_decorator", added=False),
     },
+    {
+        "id": "removed-ctypes-setpointertype",
+        "row": "Added in 3.15 > Removed APIs > ctypes.SetPointerType",
+        "boundary": (3, 15),
+        "subject": "ctypes.SetPointerType",
+        "probe": _hasattr_probe("ctypes", "SetPointerType", added=False),
+    },
+    {
+        "id": "removed-module-sre-compile",
+        "row": "Added in 3.15 > Removed APIs > sre_compile",
+        "boundary": (3, 15),
+        "subject": "sre_compile",
+        "probe": _importable_probe("sre_compile", added=False),
+    },
 ]
 
-# Backport claims are intentionally excluded from the strict boundary check:
-# their `boundary` is the pre-stdlib floor (3.11, via typing_extensions), but
-# the compat table documents them as the "pre-3.X alternative" column of the
+# Backport claims are intentionally excluded from the boundary check: their
+# `boundary` is the pre-stdlib floor (3.11, via typing_extensions), but the
+# compat table documents them as the "pre-3.X alternative" column of the
 # stdlib feature's own section, so the table's heading boundary is the
-# stdlib feature's boundary, not the backport's. A weaker existence-only
-# check still applies (see `validate_against_compat_table`).
+# stdlib feature's boundary, not the backport's. The existence check still
+# applies (see `validate_against_compat_table`).
 _BACKPORT_IDS = {
     "typing-extensions-typeis-backport",
     "typing-extensions-readonly-backport",
@@ -422,61 +457,52 @@ def validate_against_compat_table(assertions, table_path):
     """Catch the failure mode this script exists to prevent: a compat-table
     edit (e.g. moving a row to a different version boundary) that the probe
     matrix never notices because nothing cross-checks the two. Returns a
-    list of human-readable mismatch descriptions; empty means consistent."""
-    table_text = table_path.read_text()
-    rows = _parse_compat_table_boundaries(table_text)
+    list of human-readable mismatch descriptions; empty means consistent.
+
+    The subject must appear in the table as an exact backticked token, and
+    every section that holds it must carry the probe's boundary: a row that
+    moved fails even when a note elsewhere still names the subject."""
+    rows = _parse_compat_table_boundaries(table_path.read_text())
     errors = []
     for entry in assertions:
-        subject = entry["subject"]
-        exact = f"`{subject}`"
-        boundaries = {b for b, text in rows if exact in text}
+        token = f"`{entry['subject']}`"
+        boundaries = {b for b, text in rows if token in text}
+        expected = entry["boundary"][1]
         if not boundaries:
-            boundaries = {b for b, text in rows if subject in text}
-        if entry["id"] in _BACKPORT_IDS:
-            if not boundaries:
-                errors.append(
-                    f"{entry['id']}: {subject!r} not found anywhere in "
-                    f"{table_path}"
-                )
-            continue
-        if not boundaries:
+            errors.append(f"{entry['id']}: {token} not found in {table_path}")
+        elif entry["id"] not in _BACKPORT_IDS and boundaries != {expected}:
+            stated = ", ".join(f"3.{b}" for b in sorted(boundaries))
             errors.append(
-                f"{entry['id']}: {subject!r} not found in {table_path}"
-            )
-        elif entry["boundary"][1] not in boundaries:
-            errors.append(
-                f"{entry['id']}: compat table states boundary(es) "
-                f"3.{sorted(boundaries)} for {subject!r}, probe claims "
-                f"3.{entry['boundary'][1]}"
+                f"{entry['id']}: compat table states {stated} for {token}, "
+                f"probe claims 3.{expected}",
             )
     return errors
 
 
-def _compat_table_path():
-    override = os.environ.get("VERIFY_COMPAT_TABLE_PATH")
-    return Path(override) if override else DEFAULT_COMPAT_TABLE
-
-
 if __name__ == "__main__":
-    table_errors = validate_against_compat_table(ASSERTIONS, _compat_table_path())
+    parser = argparse.ArgumentParser(description="Compat-table probes and table cross-check.")
+    parser.add_argument("--check-table-only", action="store_true")
+    parser.add_argument("--table", type=Path, default=DEFAULT_COMPAT_TABLE)
+    args = parser.parse_args()
+    table_errors = validate_against_compat_table(ASSERTIONS, args.table)
     for line in table_errors:
         print(f"TABLE MISMATCH: {line}")
 
-    if "--check-table-only" in sys.argv[1:]:
+    if args.check_table_only:
         sys.exit(1 if table_errors else 0)
 
     major_minor = sys.version_info[:2]
-    failures = list(table_errors)
+    failed = bool(table_errors)
     for entry in ASSERTIONS:
         side = "after" if major_minor >= entry["boundary"] else "before"
         try:
-            entry["probe"](side)
+            # A probe of a deprecated name warns on the versions that still
+            # have it; the warning is not the claim under test.
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                entry["probe"](side)
             print(f"{entry['id']}: ok")
         except Exception as e:
-            failures.append(
-                f"FAIL {entry['id']} (py{major_minor[0]}.{major_minor[1]}): {e}"
-            )
-    for line in failures:
-        if not line.startswith("TABLE MISMATCH"):
-            print(line)
-    sys.exit(1 if failures else 0)
+            failed = True
+            print(f"FAIL {entry['id']} (py{major_minor[0]}.{major_minor[1]}): {e}")
+    sys.exit(1 if failed else 0)

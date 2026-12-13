@@ -13,15 +13,18 @@ deferral can't quietly become permanent.
 Grep the repo for either comment marker. Switched from ponytail's `grep -rnE`
 to `rg -n` (ripgrep): same regex semantics, but `rg` also skips
 `.gitignore`d paths by default, which is what satisfies "skipping
-`node_modules`, `.git`, and build output" here - unlike plain `grep`, no
-separate exclude flags are needed as long as those paths are gitignored:
+`node_modules` and build output" here, as long as those paths are
+gitignored. `--hidden` keeps dot-directories such as `.github/` in the scan;
+the glob then leaves `.git` out:
 
-`rg -n '(#|//) ?(strunk|ponytail):' .`
+`rg -n --hidden -g '!.git' '(#|//|/\*|--) ?(strunk|ponytail):' .`
 
 Each hit is one ledger row, tagged with which marker it used (`strunk` or
 `ponytail` - a `ponytail:` hit is legacy debt from before the cutover, still
-real debt, still worth a row). The comment prefix keeps prose that merely
-mentions either convention out of the ledger.
+real debt, still worth a row). The comment prefix (`#`, `//`, `/*` or `--`,
+which also matches inside `<!--`) keeps prose that merely mentions either
+convention out of the ledger. A marker in another comment style is not
+found: say so when the repo uses one.
 
 ## Output
 

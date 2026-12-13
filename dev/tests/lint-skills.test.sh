@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Regression tests for dev/bin/lint-skills (the R1-R5 review findings),
-# dev/bin/release-checks exit status, and the plugin/marketplace manifest
-# version comparison from .github/workflows/lint.yml. These previously
+# Regression tests for dev/bin/lint-skills (the R1-R9 review findings) and
+# for each gate of dev/bin/release-checks: SKILL.md present, lint-skills,
+# manifests parse and agree on the version, verify-compat. These previously
 # existed only as one-off fixture runs during review (see PRD
 # 00003-add-release-skill-lint-v1, review finding R13).
 set -euo pipefail
@@ -118,77 +118,105 @@ else
   fail_test "check_headings is $heading_lines lines, exceeds the 50-line limit"
 fi
 
+# --- R6: the skill file must be named exactly SKILL.md ----------------------
+# A lowercase-only skill.md loads on case-insensitive macOS and not on a
+# case-sensitive host (batch 202612130934, deferred finding R4).
+r6_root="$tmp_dir/r6"
+make_skill "$r6_root/lower" "lower" "" "skill.md"
+assert_exit "a lowercase-only skill.md fails the lint" 1 "$lint_skills" "$r6_root"
+assert_output_contains "a lowercase-only skill.md is named in the violation" \
+  "lower/skill.md: the skill file must be named exactly SKILL.md" "$lint_skills" "$r6_root"
+
+# --- R7: an unclosed frontmatter block is a violation -----------------------
+r7_root="$tmp_dir/r7"
+mkdir -p "$r7_root/open"
+printf -- '---\nname: open\ndescription: Use when testing.\n\n# Body\n' >"$r7_root/open/SKILL.md"
+assert_exit "an unclosed frontmatter block fails the lint" 1 "$lint_skills" "$r7_root"
+assert_output_contains "an unclosed frontmatter block is named in the violation" \
+  "open/SKILL.md: frontmatter must open" "$lint_skills" "$r7_root"
+
+# A "---" rule in the prose must not count as the closing line.
+r8_root="$tmp_dir/r8"
+mkdir -p "$r8_root/ruled"
+printf -- '---\nname: ruled\ndescription: Use when testing.\n\nProse starts here.\n\n---\n\nMore prose.\n' \
+  >"$r8_root/ruled/SKILL.md"
+assert_exit "a rule in the prose does not close the frontmatter block" 1 "$lint_skills" "$r8_root"
+
+# The block must open on line 1.
+r9_root="$tmp_dir/r9"
+mkdir -p "$r9_root/late"
+printf -- '\n---\nname: late\ndescription: Use when testing.\n---\n' >"$r9_root/late/SKILL.md"
+assert_output_contains "a frontmatter block that opens after line 1 is a violation" \
+  "late/SKILL.md: frontmatter must open" "$lint_skills" "$r9_root"
+
 # --- the repo's own skills/ still lints clean ------------------------------
 assert_exit "the repo's real skills/ directory lints clean" 0 "$lint_skills" "$repo_root/skills"
 
-# --- release-checks exit status --------------------------------------------
+# --- release-checks: each of its gates fails the run -----------------------
+# The scratch repo carries the real scripts, manifests and compat table.
+# verify_compat_probes.py reads the table under its own repo root, so the
+# copy sits at the same path, inside a valid skill.
 scratch="$tmp_dir/scratch-repo"
-mkdir -p "$scratch/dev/bin" "$scratch/skills"
-cp "$lint_skills" "$scratch/dev/bin/lint-skills"
-cp "$release_checks" "$scratch/dev/bin/release-checks"
-cp "$repo_root/dev/bin/verify-compat" "$scratch/dev/bin/verify-compat"
-cp "$repo_root/dev/bin/verify_compat_probes.py" "$scratch/dev/bin/verify_compat_probes.py"
+mkdir -p "$scratch/dev/bin" "$scratch/.claude-plugin" \
+  "$scratch/skills/check-python-compat/references"
+cp "$lint_skills" "$release_checks" "$repo_root/dev/bin/verify-compat" \
+  "$repo_root/dev/bin/verify_compat_probes.py" "$scratch/dev/bin/"
 chmod +x "$scratch/dev/bin/lint-skills" "$scratch/dev/bin/release-checks" "$scratch/dev/bin/verify-compat"
-# verify_compat_probes.py cross-checks against the real compat-table.md by
-# default; point it at the real one via the env override rather than
-# copying it under $scratch/skills/, which would need its own SKILL.md to
-# satisfy release-checks' "every skill has a SKILL.md" scan.
-export VERIFY_COMPAT_TABLE_PATH="$repo_root/skills/check-python-compat/references/compat-table.md"
+cp "$repo_root/.claude-plugin/plugin.json" "$repo_root/.claude-plugin/marketplace.json" \
+  "$scratch/.claude-plugin/"
+cp "$repo_root/skills/check-python-compat/references/compat-table.md" \
+  "$scratch/skills/check-python-compat/references/"
+make_skill "$scratch/skills/check-python-compat" "check-python-compat"
 
-mkdir -p "$scratch/skills/missing-skill-md"
-actual=0
-out=$(cd "$scratch" && ./dev/bin/release-checks 2>&1) || actual=$?
-if [ "$actual" -eq 1 ] && [[ "$out" == *"missing SKILL.md"* ]]; then
-  pass=$((pass + 1))
-else
-  fail_test "release-checks exits 1 when a skill has no SKILL.md (got exit $actual)"
-  printf '%s\n' "$out" >&2
-fi
-
-rm -rf "$scratch/skills/missing-skill-md"
-make_skill "$scratch/skills/ok" "ok"
-actual=0
-out=$(cd "$scratch" && ./dev/bin/release-checks 2>&1) || actual=$?
-if [ "$actual" -eq 0 ]; then
-  pass=$((pass + 1))
-else
-  fail_test "release-checks exits 0 when every skill has a valid SKILL.md (got exit $actual)"
-  printf '%s\n' "$out" >&2
-fi
-
-# --- manifest version comparison (.github/workflows/lint.yml step) --------
-check_manifest_versions() {
-  local plugin_json="$1" marketplace_json="$2"
-  local plugin_version marketplace_version
-  plugin_version=$(jq -r '.version' "$plugin_json")
-  marketplace_version=$(jq -r '.plugins[0].version' "$marketplace_json")
-  [ "$plugin_version" = "$marketplace_version" ]
+# Runs the scratch release-checks from this directory, not from the scratch
+# root: the script must change to its own repo root. $2 is "pass" or "fail";
+# $3 is text that a failing run must print.
+assert_release_checks() {
+  local desc="$1" want="$2" needle="${3:-}" actual=0 out
+  out=$("$scratch/dev/bin/release-checks" 2>&1) || actual=$?
+  if { [ "$want" = pass ] && [ "$actual" -eq 0 ]; } \
+    || { [ "$want" = fail ] && [ "$actual" -ne 0 ] && [[ "$out" == *"$needle"* ]]; }; then
+    pass=$((pass + 1))
+  else
+    fail_test "$desc (got exit $actual)"
+    printf '%s\n' "$out" >&2
+  fi
 }
 
-manifest_dir="$tmp_dir/manifests"
-mkdir -p "$manifest_dir"
-printf '{"version": "1.2.3"}' >"$manifest_dir/plugin.json"
-printf '{"plugins": [{"version": "1.2.3"}]}' >"$manifest_dir/marketplace-match.json"
-printf '{"plugins": [{"version": "9.9.9"}]}' >"$manifest_dir/marketplace-drift.json"
+mkdir -p "$scratch/skills/missing-skill-md"
+assert_release_checks "release-checks fails when a skill has no SKILL.md" fail "missing SKILL.md"
+rm -rf "$scratch/skills/missing-skill-md"
 
-if check_manifest_versions "$manifest_dir/plugin.json" "$manifest_dir/marketplace-match.json"; then
-  pass=$((pass + 1))
-else
-  fail_test "matching plugin/marketplace versions are accepted"
-fi
+make_skill "$scratch/skills/bad-name" "other-name"
+assert_release_checks "release-checks fails on a lint-skills violation" fail \
+  "does not match directory 'bad-name'"
+rm -rf "$scratch/skills/bad-name"
 
-if ! check_manifest_versions "$manifest_dir/plugin.json" "$manifest_dir/marketplace-drift.json"; then
-  pass=$((pass + 1))
-else
-  fail_test "a plugin/marketplace version drift is detected"
-fi
+printf '{"plugins": [{"version": "9.9.9"}]}' >"$scratch/.claude-plugin/marketplace.json"
+assert_release_checks "release-checks fails on a plugin/marketplace version drift" fail \
+  "version drift"
 
-# --- the real repo manifests agree today ------------------------------------
-if check_manifest_versions "$repo_root/.claude-plugin/plugin.json" "$repo_root/.claude-plugin/marketplace.json"; then
-  pass=$((pass + 1))
-else
-  fail_test "the repo's own plugin.json and marketplace.json versions agree"
-fi
+printf '{"plugins": [' >"$scratch/.claude-plugin/marketplace.json"
+assert_release_checks "release-checks fails on a manifest that does not parse" fail \
+  "marketplace.json does not parse"
+
+# Two missing versions are equal as text ("null"); they must not pass.
+printf '{"plugins": [{}]}' >"$scratch/.claude-plugin/marketplace.json"
+printf '{}' >"$scratch/.claude-plugin/plugin.json"
+assert_release_checks "release-checks fails when the manifests carry no version" fail \
+  "no version in plugin.json"
+cp "$repo_root/.claude-plugin/plugin.json" "$repo_root/.claude-plugin/marketplace.json" \
+  "$scratch/.claude-plugin/"
+
+# The compat table disagrees with a probe: the verify-compat gate must fail.
+scratch_table="$scratch/skills/check-python-compat/references/compat-table.md"
+sed 's/^## Added in 3\.14 (unavailable on 3\.11, 3\.12, 3\.13)$/## Added in 3.13 (unavailable on 3.11, 3.12)/' \
+  "$repo_root/skills/check-python-compat/references/compat-table.md" >"$scratch_table"
+assert_release_checks "release-checks fails when the compat table disagrees with a probe" fail \
+  "TABLE MISMATCH: pep758-except-syntax:"
+cp "$repo_root/skills/check-python-compat/references/compat-table.md" "$scratch_table"
+
+assert_release_checks "release-checks passes when every gate is clean" pass
 
 echo "lint-skills.test.sh: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

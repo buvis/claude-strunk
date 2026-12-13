@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+# Regression tests for the SessionStart doctrine hook (hooks/hooks.json,
+# hooks/inject_doctrine.py) and for the scan command of the harvest-debt
+# skill (PRD 00009-absorb-ponytail-essence-v1; batch 202612130934 deferred
+# these tests). Both commands are read from the shipped files, so the tests
+# run what a user gets. Needs jq, python3 and rg.
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "$0")/../.." && pwd)"
+doctrine="$repo_root/hooks/doctrine.txt"
+
+tmp_dir=$(mktemp -d)
+trap 'rm -rf "$tmp_dir"' EXIT
+
+pass=0
+fail=0
+
+fail_test() {
+  fail=$((fail + 1))
+  echo "FAIL: $1" >&2
+}
+
+check() {
+  local desc="$1"
+  shift
+  if "$@"; then
+    pass=$((pass + 1))
+  else
+    fail_test "$desc"
+  fi
+}
+
+contains() { [[ "$1" == *"$2"* ]]; }
+lacks() { [[ "$1" != *"$2"* ]]; }
+
+# --- the hook command, as Claude Code runs it -------------------------------
+hook_command=$(jq -r --arg root "$repo_root" \
+  '.hooks.SessionStart[0].hooks[0].command | sub("[$][{]CLAUDE_PLUGIN_ROOT[}]"; $root)' \
+  "$repo_root/hooks/hooks.json")
+
+hook_out=$(bash -c "$hook_command" </dev/null)
+check "the hook prints the doctrine text" [ "$hook_out" = "$(cat "$doctrine")" ]
+
+optout_out=$(STRUNK_NO_DOCTRINE=1 bash -c "$hook_command" </dev/null)
+check "STRUNK_NO_DOCTRINE=1 prints nothing" [ -z "$optout_out" ]
+
+doctrine_bytes=$(wc -c <"$doctrine")
+check "the doctrine stays within its 600-byte budget (is $doctrine_bytes)" [ "$doctrine_bytes" -le 600 ]
+
+# An empty PYTHONPATH entry means the working directory. Without `-I`, Python
+# imports a sitecustomize.py from there at session start.
+planted="$tmp_dir/planted"
+mkdir -p "$planted"
+printf 'print("PLANTED")\n' >"$planted/sitecustomize.py"
+planted_out=$(cd "$planted" && PYTHONPATH="/nonexistent:" bash -c "$hook_command" </dev/null)
+check "the hook does not import Python files from the working directory" \
+  [ "$planted_out" = "$(cat "$doctrine")" ]
+
+# The hook fails open: without the doctrine file it prints nothing, exit 0.
+mkdir -p "$tmp_dir/no-doctrine"
+cp "$repo_root/hooks/inject_doctrine.py" "$tmp_dir/no-doctrine/"
+missing_exit=0
+missing_out=$(python3 -I "$tmp_dir/no-doctrine/inject_doctrine.py" 2>&1) || missing_exit=$?
+check "a missing doctrine file gives exit 0 and no output" [ "$missing_exit:$missing_out" = "0:" ]
+
+# --- the harvest-debt scan command, as the skill states it -------------------
+scan_command=$(sed -n 's/^`\(rg -n .*\)`$/\1/p' "$repo_root/skills/harvest-debt/SKILL.md")
+scan_lines=$(printf '%s\n' "$scan_command" | grep -c . || true)
+check "harvest-debt states exactly one scan command" [ "$scan_lines" -eq 1 ]
+
+fixture="$tmp_dir/harvest"
+mkdir -p "$fixture/src" "$fixture/.github/workflows" "$fixture/.git"
+# The marker words come from variables, so that a harvest-debt scan of this
+# repo does not report the fixture lines below as debt.
+s=strunk
+p=ponytail
+printf 'x = 1  # %s: global lock, per-account locks if throughput matters\n' "$s" >"$fixture/src/a.py"
+printf '// %s: naive scan, index when slow\n' "$p" >"$fixture/src/b.js"
+printf '/* %s: fixed width, fluid when mobile ships */\n' "$s" >"$fixture/src/c.css"
+printf '<!-- %s: inline styles, extract when a second page exists -->\n' "$s" >"$fixture/src/d.html"
+printf -- '-- %s: full scan, add an index past 10k rows\n' "$s" >"$fixture/src/e.sql"
+printf '# %s: single job, split when it passes 10 minutes\n' "$s" >"$fixture/.github/workflows/ci.yml"
+printf 'The %s: convention marks a shortcut. So does %s: in old repos.\n' "$s" "$p" >"$fixture/README.md"
+printf '# %s: inside the git directory, never a ledger row\n' "$s" >"$fixture/.git/hook.py"
+
+hits=$(cd "$fixture" && eval "$scan_command") || true
+for marked in src/a.py src/b.js src/c.css src/d.html src/e.sql .github/workflows/ci.yml; do
+  check "the scan finds the marker in $marked" contains "$hits" "$marked:1:"
+done
+check "the scan leaves out prose that only names the convention" lacks "$hits" "README.md"
+check "the scan leaves out the .git directory" lacks "$hits" ".git/hook.py"
+
+echo "hooks.test.sh: $pass passed, $fail failed"
+[ "$fail" -eq 0 ]
