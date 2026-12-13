@@ -21,8 +21,13 @@ Code-craft skills for [Claude Code](https://claude.ai/code). Idiomatic patterns 
 | `e2e-testing` | "playwright", "e2e test", "visual regression" |
 | `check-python-compat` | "check python compat", "python 3.11 compatible" |
 | `apply-design-system` | Editing `.css`/`.svelte`/`.ts`/`.tsx`/`.jsx`/`.html`/`.vue`; "design system", "visual audit", "slop check" — framework-agnostic counterpart to `frontend-patterns` |
+| `review-overengineering` | "review for over-engineering", "what can we delete", "is this over-engineered" |
+| `audit-overengineering` | "audit this codebase", "audit for over-engineering", "what can I delete from this repo", "find bloat" |
+| `harvest-debt` | "harvest debt", "what did strunk defer", "list the shortcuts", "debt ledger" |
 
 Each skill is one tight file: an opinion table plus the handful of rules that override a model default or flag a real trap. No textbook restatement of things Claude already does. (`check-python-compat` keeps a version-compatibility reference table, the one place a lookup table earns its keep.)
+
+A SessionStart hook also injects a build-minimalism doctrine (the ladder, YAGNI, deletion-over-addition, `strunk:` shortcut markers) into every session. Opt out with `STRUNK_NO_DOCTRINE=1`.
 
 ## Install
 

@@ -11,6 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **release**: new `dev/bin/lint-skills` validates every skill's frontmatter, heading hierarchy, and reference links; wired into the release preflight so a broken skill aborts a release before it ships.
 - **ci**: every push to master and every pull request now runs `dev/bin/lint-skills` and checks that `plugin.json` and `marketplace.json` parse and agree on version, so a broken skill or a drifted manifest turns the run red even outside a release.
+- **strunk**: SessionStart hook injects a <= 600-byte build-minimalism
+  doctrine (the ladder, YAGNI, deletion-over-addition, `strunk:` shortcut
+  markers) into every session. Opt out with `STRUNK_NO_DOCTRINE=1`.
+- **strunk**: `review-overengineering`, `audit-overengineering`, and
+  `harvest-debt` skills - over-engineering review, whole-repo audit, and
+  shortcut-marker ledger (matches both `strunk:` and legacy `ponytail:`
+  markers). Ported from the ponytail plugin; intensity levels (lite/full/
+  ultra) are dropped - the doctrine runs at one fixed level.
 
 ### Fixed
 
