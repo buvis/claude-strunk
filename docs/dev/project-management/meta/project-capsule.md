@@ -1,6 +1,6 @@
 # Project Capsule: claude-strunk
 
-Generated: 2026-06-09
+Generated: 2026-12-13
 
 ## Key Invariants
 
@@ -16,23 +16,29 @@ Generated: 2026-06-09
 
 ## Component Boundaries
 
-- 8 skills under `skills/`: python-patterns, python-testing, rust-patterns, rust-testing, frontend-patterns, e2e-testing, check-python-compat, apply-design-system. Each self-contained.
+- Skills live under `skills/`, each self-contained (now includes apply-design-system, check-python-compat, e2e-testing, frontend-patterns, python-patterns, python-testing, rust-patterns, rust-testing, web-patterns, web-performance, web-security — grew past the 8 recorded 2026-06-09; absorbed language rules via 28e378a).
+- `dev/bin/release` and `dev/bin/release-checks` are the only executable surface; `dev/bin/lint-skills` (PRD 00003, in progress) will be the second.
 
 ## Active Work
 
-- Batch 202606091451 closed: 00001 (apply-design-system rewrite) and 00002 (compat-table 3.14 refresh) shipped; their PRD files were cleaned up. Both changes sit in CHANGELOG `[Unreleased]` — v0.1.4 is due but not released.
-- Backlog (2026-06-09): 00003 (release skill-lint; refreshed — heading check re-specified as numbered-sibling consistency plus fence-aware scanning, stale PRD-00001 references removed), 00004 (compat-table accuracy pass), 00005 (CI lint workflow, depends on 00003), 00006 (publish GitHub Releases from release script).
-- 00002's doubt review surfaced 9 FIX findings on compat-table.md, deferred to batch end. Partially addressed since (a87a921 deduped the UnionType row, fixed the annotationlib alternative; a PEP 765 row exists). PEP 758 confirmed still missing on 2026-06-09; the other findings (unsafe fallbacks, incomplete removed-API list) remain unverified. Tracked by PRD 00004.
+- PRD 00003 (add release skill-lint + CI) selected for this batch (202612130934), in `wip/`, Phase 0 of this build session — catchup only so far, no tasks planned yet.
+- Backlog: 00004 (compat-table accuracy pass), 00007 (compat-verify script, depends conceptually on 00003's preflight pattern), 00009 (absorb ponytail essence).
+- Hold: 00006 (publish GitHub Releases from release script), 00008 (raise compat floor to 3.11).
+- Since 2026-06-09: v0.2.0 released (8098d05); language rules absorbed from `.claude` rules tree (28e378a); several doc-sync fixes for web-patterns/rust/design-system trigger lists and README parity (f4f2ec3, d413dd3, 1837514, 380f14c); PRD backlog review decisions applied (aea5baa, 0683ae7); project-management meta now tracked and docs/dev/tmp gitignored (e6dd440).
 
-Observations: repo is a pure markdown-skills plugin — zero executable code, no test framework. The doubt-review coverage gate (`review_coverage.py --run-tests`) fails `EMPTY_TESTS` when changed files are marked `reviewed`, because it expects test counts for any reviewed file. For docs-only diffs here, mark changed files `n/a:<reason>` in the coverage block's `files` section (no test surface) so the gate passes honestly. Expect every PRD in this repo to hit the same gate behavior.
+Observations: repo is a pure markdown-skills plugin — zero executable code except the two dev/bin scripts, no test framework. The doubt-review coverage gate (`review_coverage.py --run-tests`) fails `EMPTY_TESTS` when changed files are marked `reviewed`, because it expects test counts for any reviewed file. For docs-only diffs here, mark changed files `n/a:<reason>` in the coverage block's `files` section (no test surface) so the gate passes honestly. Expect every PRD in this repo to hit the same gate behavior (memory `docs-only-coverage-gate`).
+
+## Related context
+
+- Repo and portfolio engram hits for "add a skill-lint to the release preflight and CI" return only PRD 00003 itself (this session's own PRD) and PRD 00007 (compat-verify script, same repo, unrelated preflight) — no prior art elsewhere in the portfolio. Topic queried 2026-12-13; `engram status --scope portfolio` exits 1 (stale=264/131/18/7 rows across code/prd/memory/transcripts scopes) — portfolio index is stale but the hit set is small enough that staleness doesn't change the conclusion.
 
 ## GitHub State
 
-- 0 open issues, 0 open PRs. No GitHub releases published (tags exist locally: v0.1.0–v0.1.3). Remote last active 2026-05-31. No CI failures; no workflow runs visible.
+- 0 open issues, 0 open PRs. No GitHub releases published via GitHub (tags exist locally through at least v0.2.0). No failing workflow runs; none visible (no CI configured yet — PRD 00003 Phase 2 adds the first workflow).
 
 ## Project Health
 
-- Clean. No open issues/PRs, no failing CI. Latest local release v0.1.3.
+- Clean. No open issues/PRs, no failing CI (none exists yet). Latest local release v0.2.0.
 
 ## Project Memories
 
