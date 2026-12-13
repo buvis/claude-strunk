@@ -3,6 +3,7 @@
     "source": "bob",
     "finding": "The supplied release check exited 0. Check `git log -1 --format=%B 390441e8413c3ea5d821d14fcb49002bcd321bcc` for all nine S1-S9 dispositions and the exact boundary commands and outputs for each new feature and removal.",
     "file": "N/A",
-    "command": "git log -1 --format=%B 390441e8413c3ea5d821d14fcb49002bcd321bcc"
+    "command": "git log -1 --format=%B 390441e8413c3ea5d821d14fcb49002bcd321bcc",
+    "result": {"exit": 0}
   }
 ]
