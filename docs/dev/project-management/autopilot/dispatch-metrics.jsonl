@@ -1,2 +1,10 @@
 {"kind":"handoff","site":"build","edge":"resume","at":1797150848,"phase":"build","prd":"00003-add-release-skill-lint-v1.md"}
 {"kind":"handoff","site":"build","edge":"leave","at":1797152303,"phase":"review","prd":"00003-add-release-skill-lint-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1797152576,"phase":"review","prd":"00003-add-release-skill-lint-v1.md"}
+{"id":"c43e271e","kind":"bob","task":"review-202612131000","queued_at":1797152611,"prompt_bytes":13498}
+{"id":"1016ec78","kind":"carl","task":"review-202612131000","queued_at":1797152611,"prompt_bytes":6615}
+{"id":"c43e271e","ended_at":1797153040,"elapsed_s":429,"outcome":"ok","detail":null}
+{"id":"1016ec78","ended_at":1797153043,"elapsed_s":432,"outcome":"ok","detail":null}
+{"id":"c43e271e","ended_at":1797153236,"elapsed_s":625,"outcome":"ok","detail":null}
+{"id":"1016ec78","ended_at":1797153236,"elapsed_s":625,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1797153277,"phase":"review","prd":"00003-add-release-skill-lint-v1.md"}
