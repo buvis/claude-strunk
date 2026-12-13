@@ -16,7 +16,7 @@ def main() -> int:
         doctrine_path = pathlib.Path(__file__).parent / "doctrine.txt"
         sys.stdout.write(doctrine_path.read_text())
     except Exception:
-        return 0
+        pass
     return 0
 
 
