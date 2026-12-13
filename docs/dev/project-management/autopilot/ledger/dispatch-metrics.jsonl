@@ -28,3 +28,11 @@
 {"kind":"handoff","site":"review","edge":"leave","at":1797156928,"phase":"review","prd":"00004-fix-compat-table-accuracy-v1.md"}
 {"kind":"handoff","site":"build","edge":"resume","at":1797156948,"phase":"build","prd":"00004-fix-compat-table-accuracy-v1.md"}
 {"kind":"handoff","site":"review","edge":"leave","at":1797157184,"phase":"review","prd":"00004-fix-compat-table-accuracy-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1797157202,"phase":"review","prd":"00004-fix-compat-table-accuracy-v1.md"}
+{"id":"c9870ebc","kind":"bob","task":"review-20261213-c2","queued_at":1797157253,"prompt_bytes":28015}
+{"id":"5c3f0ec7","kind":"carl","task":"review-20261213-c2","queued_at":1797157253,"prompt_bytes":21249}
+{"id":"fb467ffe","kind":"bob","task":"review-20261213-c2","queued_at":1797157330,"detail":"retry of c9870ebc"}
+{"id":"fb467ffe","ended_at":1797157437,"elapsed_s":107,"outcome":"ok","detail":"retry"}
+{"id":"5c3f0ec7","ended_at":1797157439,"elapsed_s":186,"outcome":"ok","detail":null}
+{"id":"c9870ebc","ended_at":1797157586,"elapsed_s":null,"outcome":"lost","detail":"open at review/leave handoff"}
+{"kind":"handoff","site":"review","edge":"leave","at":1797157586,"phase":"done","prd":"00004-fix-compat-table-accuracy-v1.md"}
