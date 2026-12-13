@@ -24,8 +24,10 @@ Generated: 2026-12-13
 ### Batch 202612130934
 - [x] 00003-add-release-skill-lint-v1 (2 cycles)
 - [x] 00004-fix-compat-table-accuracy-v1 (2 cycles)
-- [ ] 00009-absorb-ponytail-essence-v1 (wip, in progress)
+- [x] 00009-absorb-ponytail-essence-v1 (2 cycles)
 - Hold (parked, not in active batch flow): 00006, 00007 (add-compat-verify-script, parked since last session), 00008, 00010, 00011, 00012, 00013, 00014
+
+PRD 00009 converged at review cycle 2/2 with no unresolved CRITICAL/HIGH (3 findings, all single-voice, all discarded to the ledger) and one MEDIUM deferred: the diff ships no regression tests for the registered hook or dual-marker harvest, deferred for triage at batch end.
 
 00004 raised `skills/check-python-compat/references/compat-table.md`'s floor from the expired 3.10 to 3.11, spanned it through 3.15 (Python 3.15.0 final shipped), and fixed the correctness defects a 2026-07-08 live audit found after PRD 00002's own doubt review was lost (Appendix S1-S5, S9 in the PRD body). Held sibling 00008 (raise compat floor to 3.11, same topic, pre-dates 00004) still needs a manual read for overlap/supersession — engram's own repo+portfolio query returned only these two PRDs for this topic, no other prior art.
 

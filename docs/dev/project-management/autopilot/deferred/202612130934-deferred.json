@@ -283,6 +283,16 @@
       "file": "N/A",
       "reason": "all four reviewers raised the theme but each consolidated row is single-voice, so no row can become a rework task",
       "prd": "00009-absorb-ponytail-essence-v1.md"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "issue": "The diff ships no regression tests for the registered hook or dual-marker harvest. The design specifies manual acceptance checks, while the repository requires new behavior to ship with tests. Add a repeatable hook check and a harvest fixture that covers both markers and rejects examples.",
+      "severity": "\ud83d\udfe1",
+      "file": "N/A",
+      "action": "deferred",
+      "reason": "deferred by review-close",
+      "prd": "00009-absorb-ponytail-essence-v1.md"
     }
   ]
 }
