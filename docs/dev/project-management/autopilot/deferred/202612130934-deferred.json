@@ -274,6 +274,15 @@
       "cycle": 2,
       "prd": "00007-add-compat-verify-script-v1.md",
       "op_id": "41657a8f6501-dd14"
+    },
+    {
+      "type": "review-finding",
+      "cycle": 1,
+      "issue": "The diff ships no regression tests for the registered hook or dual-marker harvest. Add a repeatable hook check and a harvest fixture that covers both markers and rejects examples.",
+      "severity": "medium",
+      "file": "N/A",
+      "reason": "all four reviewers raised the theme but each consolidated row is single-voice, so no row can become a rework task",
+      "prd": "00009-absorb-ponytail-essence-v1.md"
     }
   ]
 }
