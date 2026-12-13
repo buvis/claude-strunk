@@ -23,14 +23,16 @@ Generated: 2026-12-13
 
 ### Batch 202612130934
 - [x] 00003-add-release-skill-lint-v1 (2 cycles)
-- [ ] 00004-fix-compat-table-accuracy-v1 (wip, in progress — build gate, catchup/design running)
+- [x] 00004-fix-compat-table-accuracy-v1 (2 cycles)
 - [ ] 00007-add-compat-verify-script-v1 (backlog, depends conceptually on 00003's preflight pattern; also depends on 00004's corrected table)
 - [ ] 00009-absorb-ponytail-essence-v1 (backlog)
 
-00004 raises `skills/check-python-compat/references/compat-table.md`'s floor from the expired 3.10 to 3.11, spans it through 3.15 (Python 3.15.0 final shipped), and fixes the correctness defects a 2026-07-08 live audit found after PRD 00002's own doubt review was lost (Appendix S1-S5, S9 in the PRD body). Held sibling 00008 (raise compat floor to 3.11, same topic, pre-dates 00004) should be checked for overlap/supersession at 00004's close — engram's own repo+portfolio query returned only these two PRDs for this topic, no other prior art.
+00004 raised `skills/check-python-compat/references/compat-table.md`'s floor from the expired 3.10 to 3.11, spanned it through 3.15 (Python 3.15.0 final shipped), and fixed the correctness defects a 2026-07-08 live audit found after PRD 00002's own doubt review was lost (Appendix S1-S5, S9 in the PRD body). Held sibling 00008 (raise compat floor to 3.11, same topic, pre-dates 00004) still needs a manual read for overlap/supersession — engram's own repo+portfolio query returned only these two PRDs for this topic, no other prior art.
 
 Observations: PRD 00003 converged at the rework cap (cycle 2/2) with 1 HIGH + 3 MEDIUM findings deferred as cap-overflow; the HIGH (CI accepts lowercase-only skill.md while release-checks still requires SKILL.md) minted hold stub 00010-triage-r4-ci-accepts-a-lowercase-only-skill-md-v1 for triage; the 3 mediums were skipped (already covered or lower priority) — see `docs/dev/project-management/reports/202612130934-report.md` and the deferred JSON for detail.
-- Hold: 00006 (publish GitHub Releases from release script), 00008 (raise compat floor to 3.11 — likely superseded/overlapping with 00004, verify at close), 00010 (triage stub, new this batch).
+
+PRD 00004 also converged at the rework cap (cycle 2/2): cycle 1 fixed 2 HIGH probe-confirmed defects (pathlib.Path.link_to/hardlink_to receiver-argument order; pty.master_open/openpty return shape) and deferred 9 single-voice content-accuracy findings to batch end; cycle 2 raised 1 HIGH (CHANGELOG/disposition table not in the same commit as the last table edit) that the rework cap recorded as a cap-overflow deferral and minted hold stub 00011-triage-the-changelog-entries-and-disposition-ta-v1 for triage.
+- Hold: 00006 (publish GitHub Releases from release script), 00008 (raise compat floor to 3.11 — likely superseded/overlapping with 00004, verify now that 00004 is done), 00010 (triage stub, batch 202612130934), 00011 (triage stub, batch 202612130934).
 - Since 2026-06-09: v0.2.0 released (8098d05); language rules absorbed from `.claude` rules tree (28e378a); several doc-sync fixes for web-patterns/rust/design-system trigger lists and README parity (f4f2ec3, d413dd3, 1837514, 380f14c); PRD backlog review decisions applied (aea5baa, 0683ae7); project-management meta now tracked and docs/dev/tmp gitignored (e6dd440).
 
 Observations: repo is a pure markdown-skills plugin — zero executable code except the two dev/bin scripts, no test framework. The doubt-review coverage gate (`review_coverage.py --run-tests`) fails `EMPTY_TESTS` when changed files are marked `reviewed`, because it expects test counts for any reviewed file. For docs-only diffs here, mark changed files `n/a:<reason>` in the coverage block's `files` section (no test surface) so the gate passes honestly. Expect every PRD in this repo to hit the same gate behavior (memory `docs-only-coverage-gate`).

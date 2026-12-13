@@ -36,6 +36,87 @@
       "reason": "rework cap reached with this finding unresolved",
       "cycle": 2,
       "prd": "00003-add-release-skill-lint-v1.md"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "issue": "ctypes.SetPointerType row says the function was a no-op since Python 3.1 and no replacement needed. A 3.14 probe shows the source is warnings._deprecated(ctypes.SetPointerType, remove=(3,15)); pointer.set_type(cls), so it does real work. Fix: state it was deprecated and removed in 3.15, and point to pointer.set_type(cls).",
+      "severity": "medium",
+      "file": "skills/check-python-compat/references/compat-table.md:173",
+      "prd": "00004-fix-compat-table-accuracy-v1.md"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "issue": "The Deprecated since column gives 3.13 for sqlite3.version; on 3.12 with -W error it raises a DeprecationWarning, so it was deprecated in 3.12.",
+      "severity": "medium",
+      "file": "skills/check-python-compat/references/compat-table.md:109",
+      "prd": "00004-fix-compat-table-accuracy-v1.md"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "issue": "Same wrong Deprecated since 3.13 value for importlib.abc.ResourceReader; the 3.12 probe shows the warning.",
+      "severity": "medium",
+      "file": "skills/check-python-compat/references/compat-table.md:111",
+      "prd": "00004-fix-compat-table-accuracy-v1.md"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "issue": "The ImpImporter alternative drops the original search directory. Use importlib.machinery.PathFinder.find_spec(name, [directory]) for directory-scoped searches and keep importlib.util.find_spec(name) for ordinary lookup.",
+      "severity": "medium",
+      "file": "skills/check-python-compat/references/compat-table.md:46",
+      "prd": "00004-fix-compat-table-accuracy-v1.md"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "issue": "The unittest row describes only deprecated assert* aliases, leaving out failUnless, failIf, and related aliases. Include both families so the skill catches those removed calls.",
+      "severity": "medium",
+      "file": "skills/check-python-compat/references/compat-table.md:41",
+      "prd": "00004-fix-compat-table-accuracy-v1.md"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "issue": "The locale.resetlocale replacement hard-codes LC_ALL. Preserve the caller's category so a call that resets only LC_NUMERIC does not change all locale settings.",
+      "severity": "medium",
+      "file": "skills/check-python-compat/references/compat-table.md:141",
+      "prd": "00004-fix-compat-table-accuracy-v1.md"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "issue": "MappingProxyType reflects later mutations to its backing dict. Show MappingProxyType(dict(mapping)) for a read-only snapshot and note that it provides no hashable replacement.",
+      "severity": "medium",
+      "file": "skills/check-python-compat/references/compat-table.md:155",
+      "prd": "00004-fix-compat-table-accuracy-v1.md"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "issue": "The heading Removed in 3.13 (work on 3.11/3.12 but emit warnings there) now also covers the new rows. typing.io raised no warning on 3.12 with -W error, so the emit warnings claim does not hold for every row.",
+      "severity": "low",
+      "file": "skills/check-python-compat/references/compat-table.md:129",
+      "prd": "00004-fix-compat-table-accuracy-v1.md"
+    },
+    {
+      "type": "deferred_decision",
+      "cycle": 1,
+      "issue": "CHANGELOG entry claims the isinstance(list[int], type) boundary was fixed in the table when the row was deleted as sub-floor.",
+      "severity": "low",
+      "file": "CHANGELOG.md:23",
+      "prd": "00004-fix-compat-table-accuracy-v1.md"
+    },
+    {
+      "type": "cap-overflow",
+      "cycle": 2,
+      "issue": "The CHANGELOG entries and disposition table are not in the same commit as the last table change. The CHANGELOG commit is 244eee2. Commit 609108f changed compat-table.md afterwards (link_to/hardlink_to argument order and pty.master_open return shape). The probe evidence for those two rows was not updated and the commit body is empty. HEAD is now a chore(autopilot) commit, so a literal git log -1 --format=%B does not hold the S1-S9 rows.",
+      "severity": "high",
+      "file": "CHANGELOG.md",
+      "consensus": "1/4",
+      "prd": "00004-fix-compat-table-accuracy-v1.md"
     }
   ]
 }
