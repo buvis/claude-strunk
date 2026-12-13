@@ -117,6 +117,163 @@
       "file": "CHANGELOG.md",
       "consensus": "1/4",
       "prd": "00004-fix-compat-table-accuracy-v1.md"
+    },
+    {
+      "type": "stall",
+      "site": "cap_regression",
+      "detail": "R5 03b40ed",
+      "op_id": "41657a8f6501",
+      "prd": "00007-add-compat-verify-script-v1.md"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "R1 (dev/bin/verify-compat:17): table cross-check failures are invisible through the driver - the probe prints TABLE MISMATCH lines but the driver surfaces only ^FAIL lines, so a table-only edit exits 1 with no output naming the claim",
+      "severity": "high",
+      "consensus": "3/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00007-add-compat-verify-script-v1.md",
+      "op_id": "41657a8f6501-dd0"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "R2 (dev/bin/verify-compat:27): the success summary multiplies the matrix-wide total again - total_ok already sums across five runs, so the line reads 170 assertions x 5 interpreters",
+      "severity": "medium",
+      "consensus": "3/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00007-add-compat-verify-script-v1.md",
+      "op_id": "41657a8f6501-dd1"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "R3 (dev/tests/verify-compat-probes.test.sh:121): three reworked behaviors have no test that fails without them - the claim-level FAIL line on exception, _backport_probe honoring side, and the table cross-check on the real run path and the driver",
+      "severity": "medium",
+      "consensus": "2/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00007-add-compat-verify-script-v1.md",
+      "op_id": "41657a8f6501-dd2"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "R4 (dev/tests/verify-compat-table-crosscheck.test.sh:22): the cross-check test writes to a fixed /tmp/vc-crosscheck-clean.out instead of its own mktemp -d scratch dir, so concurrent runs collide and a pre-created symlink would be followed",
+      "severity": "medium",
+      "consensus": "2/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00007-add-compat-verify-script-v1.md",
+      "op_id": "41657a8f6501-dd3"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "R5 (dev/bin/verify_compat_probes.py:432): the table checker accepts any matching line under the expected version, including prose or a comment, so a moved row still passes when a note elsewhere mentions the same syntax",
+      "severity": "high",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00007-add-compat-verify-script-v1.md",
+      "op_id": "41657a8f6501-dd4"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "R6 (dev/bin/verify_compat_probes.py:480): the mismatch output filter in the runner is dead code and mismatches print twice - failures holds unprefixed text, so the startswith TABLE MISMATCH check never matches",
+      "severity": "medium",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00007-add-compat-verify-script-v1.md",
+      "op_id": "41657a8f6501-dd5"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "R7 (dev/bin/verify_compat_probes.py:24): the table cross-check is not in the PRD - it adds validate_against_compat_table, --check-table-only, the VERIFY_COMPAT_TABLE_PATH override, _BACKPORT_IDS special-casing, a table parser and a second test file",
+      "severity": "medium",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00007-add-compat-verify-script-v1.md",
+      "op_id": "41657a8f6501-dd6"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "R8 (dev/bin/verify_compat_probes.py:455): the new flag and env var go beyond the no-args interface the spec defines for the probe file and the driver",
+      "severity": "medium",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00007-add-compat-verify-script-v1.md",
+      "op_id": "41657a8f6501-dd7"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "R9 (dev/bin/verify_compat_probes.py:66): failure message wording is inconsistent (found vs got), so the regression shape check expected .+, got .+ would fail on a real hasattr-style failure",
+      "severity": "medium",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00007-add-compat-verify-script-v1.md",
+      "op_id": "41657a8f6501-dd8"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "R10 (dev/bin/verify_compat_probes.py:455): the release gate inherits VERIFY_COMPAT_TABLE_PATH, so a stale override can validate a different table while the table in the checkout is wrong",
+      "severity": "medium",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00007-add-compat-verify-script-v1.md",
+      "op_id": "41657a8f6501-dd9"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "R11 (dev/tests/verify-compat-table-crosscheck.test.sh:22): the new cross-check test and mutation helper invoke bare python3, adding a system-Python dependency to the CI regression steps",
+      "severity": "medium",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00007-add-compat-verify-script-v1.md",
+      "op_id": "41657a8f6501-dd10"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "R12 (dev/bin/verify_compat_probes.py:109): the backport factory repeats the generic attribute probe side and presence checks instead of reusing the generic factory",
+      "severity": "medium",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00007-add-compat-verify-script-v1.md",
+      "op_id": "41657a8f6501-dd11"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "R13 (dev/bin/verify_compat_probes.py:432): the cross-check is lenient - any section mentioning the subject satisfies it, and the fallback is a bare substring match, so short names such as imp or crypt can match unrelated rows",
+      "severity": "low",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00007-add-compat-verify-script-v1.md",
+      "op_id": "41657a8f6501-dd12"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "R14 (dev/bin/verify_compat_probes.py:61): two probes (ast.Bytes and sqlite3.version) emit DeprecationWarnings to stderr on a green run",
+      "severity": "low",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00007-add-compat-verify-script-v1.md",
+      "op_id": "41657a8f6501-dd13"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "R15 (docs/dev/project-management/autopilot/dispatch-metrics.jsonl:54): both dispatch logs record two terminal events each for Bob and Carl, with conflicting elapsed times for the same dispatch IDs",
+      "severity": "low",
+      "consensus": "1/4",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00007-add-compat-verify-script-v1.md",
+      "op_id": "41657a8f6501-dd14"
     }
   ]
 }
