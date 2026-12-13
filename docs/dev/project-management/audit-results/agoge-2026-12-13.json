@@ -1,0 +1,29 @@
+{
+  "fixture": "claude-strunk",
+  "authorization": {"route": "invocation", "source": "autoclaude-drain"},
+  "target_integrity": {"status": "unchanged", "violations": [], "touched": []},
+  "findings": [
+    {"domain": "journey", "severity": "HIGH", "status": "verified", "lanes": ["walter"], "paths": ["skills/check-python-compat/references/compat-table.md"], "title": "check-python-compat suggests replacements that fail on Python 3.11"},
+    {"domain": "journey", "severity": "MEDIUM", "status": "mocked", "lanes": ["walter", "heidi", "wendy"], "paths": ["skills/harvest-debt/SKILL.md"], "title": "harvest-debt can report a clean ledger while debt markers exist"},
+    {"domain": "integration", "severity": "MEDIUM", "status": "verified", "lanes": ["walter", "heidi"], "paths": ["dev/bin/lint-skills"], "title": "A skill with unclosed frontmatter passes the linter"},
+    {"domain": "integration", "severity": "MEDIUM", "status": "verified", "lanes": ["heidi"], "paths": ["dev/bin/lint-skills", "dev/bin/release-checks", ".github/workflows/lint.yml"], "title": "A skill file named skill.md passes the linter and release check"},
+    {"domain": "integration", "severity": "MEDIUM", "status": "verified", "lanes": ["heidi"], "paths": ["dev/bin/verify-compat", "dev/bin/verify_compat_probes.py"], "title": "verify-compat fails with no message when table and probes disagree"},
+    {"domain": "integration", "severity": "MEDIUM", "status": "unverified", "downgraded": "claimed verified; quoted a count but no command", "lanes": ["heidi"], "paths": ["dev/bin/verify_compat_probes.py", "skills/check-python-compat/references/compat-table.md"], "title": "Most compat table edits go unnoticed by the check that guards it"},
+    {"domain": "integration", "severity": "MEDIUM", "status": "verified", "lanes": ["heidi"], "paths": ["dev/bin/release-checks", ".github/workflows/lint.yml"], "title": "Release check accepts broken manifest JSON and mismatched versions"},
+    {"domain": "release", "severity": "MEDIUM", "status": "verified", "lanes": ["wendy"], "paths": ["CHANGELOG.md"], "title": "Unreleased notes say the deleted language rules still exist"},
+    {"domain": "release", "severity": "MEDIUM", "status": "verified", "lanes": ["wendy"], "paths": [".claude-plugin/plugin.json", ".claude-plugin/marketplace.json", "CHANGELOG.md"], "title": "Version 0.2.0 names two different plugin contents"},
+    {"domain": "release", "severity": "MEDIUM", "status": "verified", "lanes": ["walter", "wendy"], "paths": ["skills/check-python-compat/references/compat-table.md", "dev/bin/verify_compat_probes.py"], "title": "Compat table says a valid Python 3.11 f-string needs 3.12"},
+    {"domain": "release", "severity": "MEDIUM", "status": "unverified", "downgraded": "claimed verified; named hasattr runs but quoted no command or output", "lanes": ["wendy"], "paths": ["skills/check-python-compat/references/compat-table.md", "CHANGELOG.md"], "title": "Completed removed-API lists are missing removals"},
+    {"domain": "security", "severity": "MEDIUM", "status": "unverified", "lanes": ["trudy"], "paths": ["skills/web-security/SKILL.md"], "title": "Example CSP lets any jsDelivr script run without the nonce"},
+    {"domain": "release", "severity": "LOW", "status": "verified", "lanes": ["heidi", "wendy"], "paths": [".claude-plugin/marketplace.json", ".claude-plugin/plugin.json"], "title": "Central marketplace still describes strunk as Python, Rust, and Svelte"},
+    {"domain": "release", "severity": "LOW", "status": "verified", "lanes": ["wendy"], "paths": ["dev/bin/release-checks", "dev/bin/verify-compat", "README.md", "CHANGELOG.md"], "title": "Releasing needs uv and Python 3.11-3.15 and nothing says so"},
+    {"domain": "release", "severity": "LOW", "status": "verified", "lanes": ["wendy"], "paths": ["skills/rust-patterns/SKILL.md", "CHANGELOG.md"], "title": "A changed Rust ruling is not in the changelog"},
+    {"domain": "release", "severity": "LOW", "status": "unverified", "downgraded": "claimed verified; quoted no search command", "lanes": ["wendy"], "paths": ["CHANGELOG.md", "skills/check-python-compat/SKILL.md"], "title": "Fixed notes point at compat rows that no longer exist"},
+    {"domain": "release", "severity": "LOW", "status": "unverified", "lanes": ["wendy"], "paths": ["README.md", "skills/rust-patterns/SKILL.md", "skills/python-testing/SKILL.md"], "title": "README lists trigger phrases the skills do not declare"},
+    {"domain": "security", "severity": "LOW", "status": "verified", "lanes": ["trudy"], "paths": ["hooks/hooks.json", "hooks/inject_doctrine.py"], "title": "Empty PYTHONPATH entry lets repo Python files run at session start"},
+    {"domain": "security", "severity": "LOW", "status": "verified", "lanes": ["trudy"], "paths": ["dev/bin/release-checks", "dev/bin/verify-compat"], "title": "release-checks run from another directory executes that directory's scripts"},
+    {"domain": "security", "severity": "LOW", "status": "mocked", "lanes": ["trudy"], "paths": ["dev/tests/verify-compat-table-crosscheck.test.sh"], "title": "A test can truncate a file through a symlink at its fixed /tmp path"},
+    {"domain": "security", "severity": "LOW", "status": "unverified", "lanes": ["trudy"], "paths": ["dev/bin/release", "dev/bin/release-checks"], "title": "A release can commit files that appear after the clean-tree check"},
+    {"domain": "security", "severity": "LOW", "status": "unverified", "lanes": ["trudy"], "paths": [".github/workflows/lint.yml"], "title": "CI uses tag-pinned actions and declares no token permissions"}
+  ]
+}
