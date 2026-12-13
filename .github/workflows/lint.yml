@@ -1,0 +1,26 @@
+name: lint
+on:
+  push:
+    branches: [master]
+  pull_request:
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: lint skills
+        run: dev/bin/lint-skills
+      - name: validate manifests parse
+        run: |
+          jq empty .claude-plugin/plugin.json
+          jq empty .claude-plugin/marketplace.json
+      - name: validate manifest versions agree
+        run: |
+          plugin_version=$(jq -r '.version' .claude-plugin/plugin.json)
+          marketplace_version=$(jq -r '.plugins[0].version' .claude-plugin/marketplace.json)
+          if [ "$plugin_version" != "$marketplace_version" ]; then
+            echo "version drift: plugin.json=$plugin_version marketplace.json=$marketplace_version" >&2
+            exit 1
+          fi
+      - name: shellcheck (nice to have)
+        run: shellcheck dev/bin/lint-skills
