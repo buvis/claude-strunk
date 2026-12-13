@@ -20,3 +20,9 @@
 {"kind":"handoff","site":"done","edge":"leave","at":1797154491,"phase":"build","prd":"00003-add-release-skill-lint-v1.md"}
 {"kind":"handoff","site":"build","edge":"resume","at":1797154499,"phase":"build","prd":"00004-fix-compat-table-accuracy-v1.md"}
 {"kind":"handoff","site":"build","edge":"leave","at":1797156094,"phase":"review","prd":"00004-fix-compat-table-accuracy-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1797156243,"phase":"review","prd":"00004-fix-compat-table-accuracy-v1.md"}
+{"id":"637e4405","kind":"bob","task":"review-202612131005","queued_at":1797156276,"prompt_bytes":13607}
+{"id":"5adc81a2","kind":"carl","task":"review-202612131005","queued_at":1797156276,"prompt_bytes":6615}
+{"id":"637e4405","ended_at":1797156665,"elapsed_s":389,"outcome":"ok","detail":null}
+{"id":"5adc81a2","ended_at":1797156668,"elapsed_s":392,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1797156928,"phase":"review","prd":"00004-fix-compat-table-accuracy-v1.md"}
