@@ -1,53 +1,22 @@
-# Python 3.10–3.14 Compatibility Table
+# Python 3.11–3.15 Compatibility Table
 
-Verified against Python 3.14, 2026-06-09. Python 3.10 reaches end-of-life in October 2026 and remains the correct floor until then.
+Verified against Python 3.15, 2026-12-13. Python 3.11 reaches end-of-life in October 2027 and remains the correct floor until then.
 
-## Added in 3.11 (unavailable on 3.10)
+Sources:
+docs.python.org/3/whatsnew/3.12.html
+docs.python.org/3/whatsnew/3.13.html
+docs.python.org/3/whatsnew/3.14.html
+docs.python.org/3/whatsnew/3.15.html
+peps.python.org/pep-0594/
+peps.python.org/pep-0696/
+peps.python.org/pep-0705/
+peps.python.org/pep-0742/
+peps.python.org/pep-0758/
 
-### New modules
-| Module | Purpose | 3.10 alternative |
-|--------|---------|-----------------|
-| `tomllib` | TOML parsing | `tomli` (pip install) |
-| `wsgiref.types` | WSGI type hints | define manually |
-
-### New builtins/constants
-| Feature | 3.10 alternative |
-|---------|-----------------|
-| `datetime.UTC` | `datetime.timezone.utc` |
-| `ExceptionGroup` / `BaseExceptionGroup` | `exceptiongroup` backport |
-| `except*` syntax | not available; use sequential except |
-| `TaskGroup` (asyncio) | `anyio.create_task_group()` or backport |
-| `asyncio.Runner` | `asyncio.run()` or manual loop |
-| `asyncio.Barrier` | `anyio` or manual |
-
-### datetime behavior changes
-| Feature | 3.10 behavior | 3.11+ behavior |
-|---------|--------------|----------------|
-| `fromisoformat()` | rejects many ISO 8601 formats | accepts most ISO 8601 |
-| `fromisoformat("...+0530")` | raises ValueError (no colon) | works |
-| **Fix**: use `strptime(s, "%Y-%m-%dT%H:%M:%S%z")` on 3.10 |
-
-### Typing additions
-| Feature | 3.10 alternative |
-|---------|-----------------|
-| `Self` (PEP 673) | `TypeVar('T', bound='ClassName')` |
-| `LiteralString` (PEP 675) | not available |
-| `TypeVarTuple` (PEP 646) | `typing_extensions` |
-| `Required`/`NotRequired` (PEP 655) | `typing_extensions` |
-| `@dataclass_transform()` (PEP 681) | `typing_extensions` |
-
-### Behavioral differences
-| Behavior | 3.10 | 3.11+ |
-|----------|------|-------|
-| Context manager without protocol | `AttributeError` | `TypeError` |
-| `int("1"*5000)` | works | `ValueError` (4300 digit limit) |
-| `math.pow(0.0, -inf)` | `ValueError` | returns `inf` |
-| Flag enum composites | canonical values | treated as aliases |
-
-## Added in 3.12 (unavailable on 3.10, 3.11)
+## Added in 3.12 (unavailable on 3.11)
 
 ### New syntax
-| Feature | 3.10/3.11 alternative |
+| Feature | 3.11 alternative |
 |---------|----------------------|
 | `type X = int` (PEP 695) | `X: TypeAlias = int` |
 | `def foo[T](x: T)` (PEP 695) | explicit `TypeVar` |
@@ -57,7 +26,7 @@ Verified against Python 3.14, 2026-06-09. Python 3.10 reaches end-of-life in Oct
 | f-string nesting: `f"{f"{x}"}"` | avoid nesting |
 | f-string comments in multiline | not allowed |
 
-### Removed modules (existed in 3.10/3.11, gone in 3.12)
+### Removed modules (existed in 3.11, gone in 3.12)
 | Module | Alternative |
 |--------|------------|
 | `distutils` | `setuptools` |
@@ -82,22 +51,15 @@ Verified against Python 3.14, 2026-06-09. Python 3.10 reaches end-of-life in Oct
 | `tarfile.extract()` without filter | specify `filter='data'` |
 
 ### Behavioral differences
-| Behavior | 3.10/3.11 | 3.12 |
+| Behavior | 3.11 | 3.12 |
 |----------|-----------|------|
-| `isinstance(list[int], type)` | `True` | `False` |
 | `isinstance()` with runtime protocols | calls `hasattr`/descriptors | uses `getattr_static` |
 | Comprehension in traceback | separate frame | inlined |
 | `locals()` in comprehension | only comprehension vars | includes outer scope |
 | `__set_name__` exception | wrapped in `RuntimeError` | propagates directly |
 | Invalid escape `"\d"` | `DeprecationWarning` | `SyntaxWarning` |
 
-### Pydantic-specific (3.10)
-| Issue | Details |
-|-------|---------|
-| Locally-defined models | Pydantic can't resolve forward refs for models defined inside functions on 3.10. Define at module level. |
-| `list[X]` as type | `isinstance(list[X], type)` differs across versions. Always use `get_origin()` to check parameterized generics. |
-
-## Added in 3.14 (unavailable on 3.10, 3.11, 3.12, 3.13)
+## Added in 3.14 (unavailable on 3.11, 3.12, 3.13)
 
 ### New syntax
 | Feature | pre-3.14 alternative |
@@ -143,37 +105,3 @@ Verified against Python 3.14, 2026-06-09. Python 3.10 reaches end-of-life in Oct
 PEP 594 "dead battery" modules: `aifc`, `audioop`, `cgi`, `cgitb`, `chunk`, `crypt`, `imghdr`, `mailcap`, `msilib`, `nis`, `nntplib`, `ossaudiodev`, `pipes`, `sndhdr`, `spwd`, `sunau`, `telnetlib`, `uu`, `xdrlib`.
 
 Also removed in 3.13: `lib2to3` / `2to3` (deprecated 3.11) — manual migration.
-
-## Safe patterns across 3.10–3.14
-
-```python
-# TOML parsing
-try:
-    import tomllib
-except ModuleNotFoundError:
-    import tomli as tomllib
-
-# UTC timezone
-from datetime import timezone
-UTC = timezone.utc  # works everywhere
-
-# ISO format parsing
-from datetime import datetime
-def parse_iso(s: str) -> datetime:
-    try:
-        return datetime.fromisoformat(s)
-    except ValueError:
-        return datetime.strptime(s, "%Y-%m-%dT%H:%M:%S%z")
-
-# Type checking parameterized generics
-from typing import get_origin
-def is_generic(tp) -> bool:
-    return get_origin(tp) is not None
-
-# Self type (with future annotations)
-from __future__ import annotations
-from typing import TypeVar
-T = TypeVar('T', bound='MyClass')
-class MyClass:
-    def method(self: T) -> T: ...
-```
