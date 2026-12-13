@@ -6,3 +6,5 @@ set -euo pipefail
 for skill_dir in skills/*/; do
   [ -f "$skill_dir/SKILL.md" ] || { echo "Error: $skill_dir missing SKILL.md" >&2; exit 1; }
 done
+
+dev/bin/lint-skills
