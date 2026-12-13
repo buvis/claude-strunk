@@ -126,7 +126,9 @@ scratch="$tmp_dir/scratch-repo"
 mkdir -p "$scratch/dev/bin" "$scratch/skills"
 cp "$lint_skills" "$scratch/dev/bin/lint-skills"
 cp "$release_checks" "$scratch/dev/bin/release-checks"
-chmod +x "$scratch/dev/bin/lint-skills" "$scratch/dev/bin/release-checks"
+cp "$repo_root/dev/bin/verify-compat" "$scratch/dev/bin/verify-compat"
+cp "$repo_root/dev/bin/verify_compat_probes.py" "$scratch/dev/bin/verify_compat_probes.py"
+chmod +x "$scratch/dev/bin/lint-skills" "$scratch/dev/bin/release-checks" "$scratch/dev/bin/verify-compat"
 
 mkdir -p "$scratch/skills/missing-skill-md"
 actual=0

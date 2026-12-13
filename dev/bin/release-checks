@@ -8,3 +8,4 @@ for skill_dir in skills/*/; do
 done
 
 dev/bin/lint-skills
+dev/bin/verify-compat
