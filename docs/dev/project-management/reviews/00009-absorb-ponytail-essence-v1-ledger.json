@@ -1,17 +1,146 @@
 [
-  {"cycle": 1, "disposition": "settled-deferral", "severity": "medium", "issue": "The diff ships no regression tests for the registered hook or dual-marker harvest. The design specifies manual acceptance checks, while the repository requires new behavior to ship with tests. Add a repeatable hook check and a harvest fixture that covers both markers and rejects examples.", "file": "N/A", "reason": "all four reviewers raised this theme (R3 ALICE, R8 BOB, R10 CARL, R15 BLAKE) but the consolidator kept the rows separate because their File cells differ, so each row is single-voice and cannot become a task; deferred to batch end as the one tracked record of the gap"},
-  {"cycle": 1, "disposition": "discarded", "severity": "medium", "issue": "New behaviors (STRUNK_NO_DOCTRINE kill-switch, fail-open when doctrine.txt is missing, the <=600-byte doctrine budget, the harvest-debt dual-marker rg pattern) are covered only by manual acceptance checks.", "file": "hooks/inject_doctrine.py:12", "reason": "single-voice; duplicate of the R8 deferral above, which carries the theme"},
-  {"cycle": 1, "disposition": "discarded", "severity": "medium", "issue": "Executable hook and configuration lack automated regression tests in dev/tests/", "file": "hooks/inject_doctrine.py:1", "reason": "single-voice; duplicate of the R8 deferral above, which carries the theme"},
-  {"cycle": 1, "disposition": "discarded", "severity": "low", "issue": "The PRD risk section says \"the fixture test pins it\" for dual-marker matching, but no fixture or test file ships.", "file": "N/A", "reason": "single-voice; duplicate of the R8 deferral above, which carries the theme"},
-  {"cycle": 1, "disposition": "discarded", "severity": "medium", "issue": "The fail-open handler misses errors when Python flushes buffered stdout during shutdown. A closed output pipe can turn the intended exit 0 into exit 120. Write the doctrine inside the handler without buffering.", "file": "hooks/inject_doctrine.py:17", "reason": "single-voice"},
-  {"cycle": 1, "disposition": "discarded", "severity": "medium", "issue": "The harvest scan treats marker examples as debt. The tracked design document contains inline `# strunk:` and `# ponytail:` examples that match the regex. Treat search hits as candidates and report only actual source comments.", "file": "skills/harvest-debt/SKILL.md:19", "reason": "single-voice"},
-  {"cycle": 1, "disposition": "discarded", "severity": "medium", "issue": "The harvest instructions require one row per search hit and one row per marker, but `rg -n` emits one row per matching line. The row template also omits the required marker tag. Specify one tagged row per actual marker, including when a line contains two.", "file": "skills/harvest-debt/SKILL.md:21", "reason": "single-voice"},
-  {"cycle": 1, "disposition": "discarded", "severity": "medium", "issue": "The repo-wide harvest silently skips tracked hidden paths under ripgrep defaults. Include hidden paths while retaining ignore rules and explicitly excluding `.git`.", "file": "skills/harvest-debt/SKILL.md:19", "reason": "single-voice"},
-  {"cycle": 1, "disposition": "discarded", "severity": "medium", "issue": "The harvest instructions explain the old grep command and repeat the legacy-marker history. Keep the current scan, its exclusion rules, and the ledger instructions.", "file": "skills/harvest-debt/SKILL.md:13", "reason": "single-voice"},
-  {"cycle": 1, "disposition": "discarded", "severity": "medium", "issue": "Em dash in output template violates project writing standards", "file": "skills/harvest-debt/SKILL.md:30", "reason": "single-voice"},
-  {"cycle": 1, "disposition": "discarded", "severity": "low", "issue": "The new CHANGELOG entries are hard-wrapped over 4 lines each. The existing Added entries are single-line, and the project convention is one line per entry. This is style drift, not a defect.", "file": "CHANGELOG.md:14", "reason": "single-voice"},
-  {"cycle": 1, "disposition": "discarded", "severity": "low", "issue": "The three skill descriptions are trigger-led (\"Use when the user says ...\"), not the design doc's wording. This is a deliberate fix for lint-skills (commit 9ab54d2). All three are under 250 chars and keep the required triggers. It is a spec deviation worth noting, not a defect.", "file": "skills/harvest-debt/SKILL.md:3", "reason": "single-voice; reporter itself notes it is a deliberate lint fix, not a defect"},
-  {"cycle": 1, "disposition": "discarded", "severity": "low", "issue": "harvest-debt scan regex only matches `#` and `//` comments. Markers in other comment syntaxes are silently missed, so debt in CSS, HTML, SQL or Lisp files never reaches the ledger. The PRD does not name the comment syntaxes, so this is not a spec violation.", "file": "skills/harvest-debt/SKILL.md:19", "reason": "single-voice; reporter confirms it is not a spec violation"},
-  {"cycle": 1, "disposition": "discarded", "severity": "low", "issue": "Minor additions beyond the PRD. harvest-debt adds an optional `git blame` owner column and an offer to write `STRUNK-DEBT.md`. The review and audit skills add \"stop <skill>\" / \"normal mode\" revert phrases (ponytail carry-overs), and audit-overengineering ends with a \"-M deps\" metric. All are harmless.", "file": "skills/harvest-debt/SKILL.md:34", "reason": "single-voice; reporter judges the additions harmless"},
-  {"cycle": 1, "disposition": "discarded", "severity": "low", "issue": "Missing trailing newline at end of hooks/doctrine.txt", "file": "hooks/doctrine.txt:1", "reason": "single-voice"}
+  {
+    "cycle": 1,
+    "disposition": "settled-deferral",
+    "severity": "medium",
+    "issue": "The diff ships no regression tests for the registered hook or dual-marker harvest. The design specifies manual acceptance checks, while the repository requires new behavior to ship with tests. Add a repeatable hook check and a harvest fixture that covers both markers and rejects examples.",
+    "file": "N/A",
+    "reason": "all four reviewers raised this theme (R3 ALICE, R8 BOB, R10 CARL, R15 BLAKE) but the consolidator kept the rows separate because their File cells differ, so each row is single-voice and cannot become a task; deferred to batch end as the one tracked record of the gap"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "New behaviors (STRUNK_NO_DOCTRINE kill-switch, fail-open when doctrine.txt is missing, the <=600-byte doctrine budget, the harvest-debt dual-marker rg pattern) are covered only by manual acceptance checks.",
+    "file": "hooks/inject_doctrine.py:12",
+    "reason": "single-voice; duplicate of the R8 deferral above, which carries the theme"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Executable hook and configuration lack automated regression tests in dev/tests/",
+    "file": "hooks/inject_doctrine.py:1",
+    "reason": "single-voice; duplicate of the R8 deferral above, which carries the theme"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The PRD risk section says \"the fixture test pins it\" for dual-marker matching, but no fixture or test file ships.",
+    "file": "N/A",
+    "reason": "single-voice; duplicate of the R8 deferral above, which carries the theme"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The fail-open handler misses errors when Python flushes buffered stdout during shutdown. A closed output pipe can turn the intended exit 0 into exit 120. Write the doctrine inside the handler without buffering.",
+    "file": "hooks/inject_doctrine.py:17",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The harvest scan treats marker examples as debt. The tracked design document contains inline `# strunk:` and `# ponytail:` examples that match the regex. Treat search hits as candidates and report only actual source comments.",
+    "file": "skills/harvest-debt/SKILL.md:19",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The harvest instructions require one row per search hit and one row per marker, but `rg -n` emits one row per matching line. The row template also omits the required marker tag. Specify one tagged row per actual marker, including when a line contains two.",
+    "file": "skills/harvest-debt/SKILL.md:21",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The repo-wide harvest silently skips tracked hidden paths under ripgrep defaults. Include hidden paths while retaining ignore rules and explicitly excluding `.git`.",
+    "file": "skills/harvest-debt/SKILL.md:19",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The harvest instructions explain the old grep command and repeat the legacy-marker history. Keep the current scan, its exclusion rules, and the ledger instructions.",
+    "file": "skills/harvest-debt/SKILL.md:13",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Em dash in output template violates project writing standards",
+    "file": "skills/harvest-debt/SKILL.md:30",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The new CHANGELOG entries are hard-wrapped over 4 lines each. The existing Added entries are single-line, and the project convention is one line per entry. This is style drift, not a defect.",
+    "file": "CHANGELOG.md:14",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The three skill descriptions are trigger-led (\"Use when the user says ...\"), not the design doc's wording. This is a deliberate fix for lint-skills (commit 9ab54d2). All three are under 250 chars and keep the required triggers. It is a spec deviation worth noting, not a defect.",
+    "file": "skills/harvest-debt/SKILL.md:3",
+    "reason": "single-voice; reporter itself notes it is a deliberate lint fix, not a defect"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "harvest-debt scan regex only matches `#` and `//` comments. Markers in other comment syntaxes are silently missed, so debt in CSS, HTML, SQL or Lisp files never reaches the ledger. The PRD does not name the comment syntaxes, so this is not a spec violation.",
+    "file": "skills/harvest-debt/SKILL.md:19",
+    "reason": "single-voice; reporter confirms it is not a spec violation"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Minor additions beyond the PRD. harvest-debt adds an optional `git blame` owner column and an offer to write `STRUNK-DEBT.md`. The review and audit skills add \"stop <skill>\" / \"normal mode\" revert phrases (ponytail carry-overs), and audit-overengineering ends with a \"-M deps\" metric. All are harmless.",
+    "file": "skills/harvest-debt/SKILL.md:34",
+    "reason": "single-voice; reporter judges the additions harmless"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Missing trailing newline at end of hooks/doctrine.txt",
+    "file": "hooks/doctrine.txt:1",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The Bob and Carl dispatch IDs each have two successful completion rows with different elapsed times. The dispatch ledger mirror repeats both pairs. Keep one authoritative completion per ID so counts and durations are unambiguous.",
+    "file": "docs/dev/project-management/autopilot/dispatch-metrics.jsonl:74",
+    "reason": "single-voice; and the file is autopilot's own dispatch telemetry, not this PRD's product surface"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The hooks.json command wraps the plugin root in quotes (`python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/inject_doctrine.py\"`). It differs textually from the PRD string but is functionally equivalent and safer for paths with spaces",
+    "file": "hooks/hooks.json:8",
+    "reason": "single-voice; reporter confirms it is functionally equivalent, and the quoting is the cycle-1 R2 fix"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "I did not run `dev/bin/lint-skills` (the create-skill validator equivalent) because warden blocked it as an unknown command. \"Validator green\" is therefore unverified by me. Manual check: all three descriptions are well under 250 characters and have valid frontmatter",
+    "file": "skills/review-overengineering/SKILL.md:3",
+    "reason": "single-voice; a reviewer sandbox limitation, not a defect - the cycle's own gate run reports lint-skills green (14 skills, 0 violations)"
+  }
 ]
