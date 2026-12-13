@@ -24,7 +24,7 @@ Generated: 2026-12-13
 ### Batch 202612130934
 - [x] 00003-add-release-skill-lint-v1 (2 cycles)
 - [x] 00004-fix-compat-table-accuracy-v1 (2 cycles)
-- [ ] 00007-add-compat-verify-script-v1 (backlog, depends conceptually on 00003's preflight pattern; also depends on 00004's corrected table)
+- [ ] 00007-add-compat-verify-script-v1 (wip, in progress - depends conceptually on 00003's preflight pattern; also depends on 00004's corrected table)
 - [ ] 00009-absorb-ponytail-essence-v1 (backlog)
 
 00004 raised `skills/check-python-compat/references/compat-table.md`'s floor from the expired 3.10 to 3.11, spanned it through 3.15 (Python 3.15.0 final shipped), and fixed the correctness defects a 2026-07-08 live audit found after PRD 00002's own doubt review was lost (Appendix S1-S5, S9 in the PRD body). Held sibling 00008 (raise compat floor to 3.11, same topic, pre-dates 00004) still needs a manual read for overlap/supersession — engram's own repo+portfolio query returned only these two PRDs for this topic, no other prior art.

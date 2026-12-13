@@ -6,11 +6,19 @@ Follow-ups of the backlog review of 2026-12-10. Report: `docs/dev/project-manage
    Started 2026-12-13 09:33 with `autoclaude` in herdr space `claude-strunk`.
    Expected result: the four PRDs are in `prds/done/`.
    - [x] 00003
-   - [ ] 00004
+   - [x] 00004
    - [ ] 00007
    - [ ] 00009
-2. Triage the PRDs that the batch parked in `prds/hold/`
-   So far: `00010-triage-r4-ci-accepts-a-lowercase-only-skill-md-v1.md` (2026-12-13).
+2. Triage the deferred findings of the batch
+   Sources: the stubs in `prds/hold/` and "Deferred to Batch End" in `autopilot/reports/202612130934-report.md`.
+   Wait for: the batch ends. Then triage all findings in one pass, before the release.
+   - [ ] `00010-triage-r4-ci-accepts-a-lowercase-only-skill-md-v1.md` (R4 of 00003)
+      Confirmed 2026-12-13: `dev/bin/lint-skills` counts with `find -iname`, so a lowercase-only `skill.md` passes on Linux. `dev/bin/release-checks` passes it on macOS too. Fix: require the exact name `SKILL.md`, with a regression test.
+   - [ ] 00003: R1, R2 and R3 (medium)
+   - [ ] `00011-triage-the-changelog-entries-and-disposition-ta-v1.md` (the commit-record finding of 00004)
+   - [ ] 00004: nine wrong rows in the compat table
+   - [ ] Remove `prds/hold/00006-publish-github-releases-v1.md`
+      claude-plugins PRD 00007 (`guard-branch-and-publish-github-release`, 2026-12-13) replaces it.
 3. Push master and check the first run of `.github/workflows/lint.yml`
    Expected result: the run is green.
 4. Release: `dev/bin/release minor`
