@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **release**: new `dev/bin/lint-skills` validates every skill's frontmatter, heading hierarchy, and reference links; wired into the release preflight so a broken skill aborts a release before it ships.
+- **ci**: every push to master and every pull request now runs `dev/bin/lint-skills` and checks that `plugin.json` and `marketplace.json` parse and agree on version, so a broken skill or a drifted manifest turns the run red even outside a release.
 
 ### Fixed
 
