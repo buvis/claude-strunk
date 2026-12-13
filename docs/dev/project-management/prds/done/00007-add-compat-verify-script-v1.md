@@ -1,5 +1,7 @@
 # Add a compat-table verify script to the release preflight
 
+> Done on 2026-12-14. The loop stalled this PRD at the rework cap (`cap_regression`, batch 202612130934) with its code on master. The open findings were fixed by hand: `docs/dev/project-management/reviews/202612130934-triage.md`.
+
 ## Problem
 
 `skills/check-python-compat/references/compat-table.md` is the repo's only dated-facts artifact and its churn leader (4 of 15 commits touch it), yet every refresh is prose recall: someone re-reads the What's New pages and edits rows by hand. That process has now failed twice. The 2026-07-08 audit falsified two rows and found an entire missing version section ("Added in 3.13") in minutes by running mechanical probes via `uv run --python 3.10` through `3.14` - checks nothing in the repo can reproduce. The table header claims "Verified against Python 3.14" but no tool can re-verify it. PRD 00004 fixes today's errors; nothing stops the next batch.
