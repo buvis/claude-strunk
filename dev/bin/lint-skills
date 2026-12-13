@@ -126,11 +126,11 @@ find_prefix_index() {
 # and writes the caller's group_prefix/group_level/group_text/group_line
 # arrays directly (bash dynamic scoping via `local -a` in the caller).
 record_sibling() {
-  local file="$1" prefix="$2" level="$3" text="$4" lineno="$5" n=0
+  local msg_file="$1" prefix="$2" level="$3" text="$4" lineno="$5" n=0
   local idx
   idx=$(find_prefix_index "$prefix" "${group_prefix[@]:-}")
   if [ "$idx" -ge 0 ] && [ "${group_level[$idx]}" != "$level" ]; then
-    echo "$file: numbered heading \"$text\" at line $lineno is level $level, sibling \"${group_text[$idx]}\" at line ${group_line[$idx]} is level ${group_level[$idx]}"
+    echo "$msg_file: numbered heading \"$text\" at line $lineno is level $level, sibling \"${group_text[$idx]}\" at line ${group_line[$idx]} is level ${group_level[$idx]}"
     n=1
   fi
   group_prefix+=("$prefix")
@@ -140,6 +140,8 @@ record_sibling() {
   return "$n"
 }
 
+# False positive: $file is only ever read below, never written.
+# shellcheck disable=SC2094
 check_headings() {
   local skill_dir="$1" skill_md="$2" n=0
   local file="$skill_md"
