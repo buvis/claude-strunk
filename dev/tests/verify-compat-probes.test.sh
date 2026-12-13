@@ -1,0 +1,192 @@
+#!/usr/bin/env bash
+# Regression tests for dev/bin/verify_compat_probes.py (PRD
+# 00007-add-compat-verify-script-v1), the per-interpreter compat-table
+# probe/assertion manifest invoked as:
+#   uv run --python <ver> [--with typing_extensions] \
+#     dev/bin/verify_compat_probes.py
+# with no CLI args. Exercises a representative subset of the claim ids
+# (pep758-except-syntax, typing-typeis, typing-readonly,
+# typevar-pep696-default, copy-replace, typing-extensions-typeis-backport,
+# typing-extensions-readonly-backport) as real `uv run` invocations against
+# whichever of Python 3.11-3.15 `uv` provides on this machine.
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "$0")/../.." && pwd)"
+probes="$repo_root/dev/bin/verify_compat_probes.py"
+
+pass=0
+fail=0
+
+fail_test() {
+  fail=$((fail + 1))
+  echo "FAIL: $1" >&2
+}
+
+# --- build the matrix once: every interpreter is invoked with
+#     --with typing_extensions, matching dev/bin/verify-compat's own uniform
+#     driver call (all five interpreters, same flags, per design). All of
+#     3.11-3.15 are pre-cached on this machine (confirmed via
+#     `uv python list --only-installed` during test authoring); on a machine
+#     where one is not cached, `uv run --python <ver>` downloads it on first
+#     use, which is expected to take minutes and is not a test failure.
+matrix_versions=(3.11 3.12 3.13 3.14 3.15)
+declare -A matrix_out
+declare -A matrix_exit
+
+for v in "${matrix_versions[@]}"; do
+  ec=0
+  out=$(uv run --python "$v" --no-project --with typing_extensions "$probes" 2>&1) || ec=$?
+  matrix_out["$v"]="$out"
+  matrix_exit["$v"]="$ec"
+done
+
+# --- 1. parses and runs on the oldest supported interpreter, 3.11 ----------
+# Version-gated syntax (PEP 758 etc.) must live behind compile()/exec() of
+# strings, never literal code, so the file itself must parse on 3.11 even
+# though several probes target syntax/APIs added in 3.12-3.15.
+py311_exit="${matrix_exit[3.11]}"
+py311_out="${matrix_out[3.11]}"
+if { [ "$py311_exit" -eq 0 ] || [ "$py311_exit" -eq 1 ]; } \
+  && [[ "$py311_out" != *"Traceback (most recent call last)"* ]]; then
+  pass=$((pass + 1))
+else
+  fail_test "running under py3.11 exits 0 or 1 with no unhandled traceback (got exit $py311_exit)"
+  printf '%s\n' "$py311_out" >&2
+fi
+
+# --- 2. a correct implementation is green (exit 0, no FAIL lines) on an ----
+#        interpreter below the 3.13 typing-additions boundary (3.12) -------
+# This deliberately does NOT assert that "typing-typeis: ok" means TypeIs
+# is present - on 3.12 that line means the absence-check passed - so the
+# only claim this test makes is the documented overall contract: a correct
+# implementation is green on every interpreter, including below the 3.13
+# boundary.
+py312_exit="${matrix_exit[3.12]}"
+py312_out="${matrix_out[3.12]}"
+if [ "$py312_exit" -eq 0 ] && [[ "$py312_out" != *"FAIL "* ]]; then
+  pass=$((pass + 1))
+else
+  fail_test "py3.12 run is clean against the current compat-table claims (exit $py312_exit)"
+  printf '%s\n' "$py312_out" >&2
+fi
+
+# --- 3. the typing_extensions backport probes actually require the flag ---
+if [[ "${matrix_out[3.11]}" == *"typing-extensions-typeis-backport: ok"* ]]; then
+  pass=$((pass + 1))
+else
+  fail_test "typing-extensions-typeis-backport succeeds on py3.11 with --with typing_extensions"
+  printf '%s\n' "${matrix_out[3.11]}" >&2
+fi
+
+if [[ "${matrix_out[3.11]}" == *"typing-extensions-readonly-backport: ok"* ]]; then
+  pass=$((pass + 1))
+else
+  fail_test "typing-extensions-readonly-backport succeeds on py3.11 with --with typing_extensions"
+  printf '%s\n' "${matrix_out[3.11]}" >&2
+fi
+
+if [[ "${matrix_out[3.13]}" == *"typing-extensions-typeis-backport: ok"* ]]; then
+  pass=$((pass + 1))
+else
+  fail_test "typing-extensions-typeis-backport also succeeds on py3.13 (boundary is the 3.11 floor, not special-cased to pre-3.13 interpreters only)"
+  printf '%s\n' "${matrix_out[3.13]}" >&2
+fi
+
+# typing_extensions is confirmed NOT resolvable on py3.11 without --with in
+# this environment (verified during authoring: `uv run --python 3.11
+# --no-project python -c "import typing_extensions"` raises
+# ModuleNotFoundError), so omitting the flag below is a genuine negative,
+# not a false-negative risk. The probe must fail or error clearly rather
+# than silently reporting itself "ok" when the dependency it exercises is
+# actually missing.
+te_missing_exit=0
+te_missing_out=$(uv run --python 3.11 --no-project "$probes" 2>&1) || te_missing_exit=$?
+if [ "$te_missing_exit" -ne 0 ] \
+  && [[ "$te_missing_out" != *"typing-extensions-typeis-backport: ok"* ]]; then
+  pass=$((pass + 1))
+else
+  fail_test "omitting --with typing_extensions on py3.11 fails/errors rather than silently reporting the backport probe ok (exit $te_missing_exit)"
+  printf '%s\n' "$te_missing_out" >&2
+fi
+
+# --- 4. full run across every tested interpreter exits 0 cleanly -----------
+matrix_all_green=1
+for v in "${matrix_versions[@]}"; do
+  if [ "${matrix_exit[$v]}" -ne 0 ]; then
+    matrix_all_green=0
+  fi
+done
+if [ "$matrix_all_green" -eq 1 ]; then
+  pass=$((pass + 1))
+else
+  fail_test "full run across all tested interpreters (${matrix_versions[*]}) exits 0 cleanly"
+  for v in "${matrix_versions[@]}"; do
+    if [ "${matrix_exit[$v]}" -ne 0 ]; then
+      printf 'py%s exit %s:\n%s\n' "$v" "${matrix_exit[$v]}" "${matrix_out[$v]}" >&2
+    fi
+  done
+fi
+
+# --- 5. the full matrix clears the ">=20 assertions" acceptance floor ------
+total_ok=0
+for v in "${matrix_versions[@]}"; do
+  ok_count=$(printf '%s\n' "${matrix_out[$v]}" | grep -c ': ok$' || true)
+  total_ok=$((total_ok + ok_count))
+done
+if [ "$total_ok" -ge 20 ]; then
+  pass=$((pass + 1))
+else
+  fail_test "full matrix reports at least 20 ': ok' lines total across tested interpreters (got $total_ok)"
+fi
+
+# --- any FAIL line that does appear matches the documented exact shape -----
+# "FAIL <claim_id> (py<major>.<minor>): expected <expected>, got <actual>"
+# A correct implementation prints none of these across the matrix above;
+# this is an invariant check on whatever did get printed, not a claim that
+# a FAIL line must exist.
+shape_ok=1
+shape_regex='^FAIL [a-z0-9-]+ \(py[0-9]+\.[0-9]+\): expected .+, got .+$'
+for v in "${matrix_versions[@]}"; do
+  while IFS= read -r line; do
+    [ -z "$line" ] && continue
+    if [[ ! "$line" =~ $shape_regex ]]; then
+      shape_ok=0
+      fail_test "FAIL line matches the documented shape (py$v: $line)"
+    fi
+  done < <(printf '%s\n' "${matrix_out[$v]}" | grep '^FAIL ' || true)
+done
+if [ "$shape_ok" -eq 1 ]; then
+  pass=$((pass + 1))
+fi
+
+# --- near-miss claim ids each get their own, independently correct outcome -
+# "typing-typeis" and "typing-extensions-typeis-backport" share the
+# "typeis" substring; a stub that reports one as a proxy for the other
+# would still need to get every one of these exactly right here, on py3.13
+# where all of them are on their "after" side (stdlib additions present,
+# backport always works).
+if printf '%s\n' "${matrix_out[3.13]}" | grep -qxF "typing-typeis: ok" \
+  && printf '%s\n' "${matrix_out[3.13]}" | grep -qxF "typing-extensions-typeis-backport: ok" \
+  && printf '%s\n' "${matrix_out[3.13]}" | grep -qxF "copy-replace: ok" \
+  && printf '%s\n' "${matrix_out[3.13]}" | grep -qxF "typing-readonly: ok" \
+  && printf '%s\n' "${matrix_out[3.13]}" | grep -qxF "typevar-pep696-default: ok"; then
+  pass=$((pass + 1))
+else
+  fail_test "distinct 3.13-boundary claims (typing-typeis, typing-readonly, typevar-pep696-default, copy-replace) and the always-on backport claim each report their own exact ok line on py3.13"
+  printf '%s\n' "${matrix_out[3.13]}" >&2
+fi
+
+# --- the same claim is correctly 'ok' on both sides of its version --------
+#     boundary, proving the probe is not hardcoded to one direction --------
+# pep758-except-syntax: "before" on py3.13 (unparenthesized except must
+# still fail to compile) and "after" on py3.14 (must compile).
+if printf '%s\n' "${matrix_out[3.13]}" | grep -qxF "pep758-except-syntax: ok" \
+  && printf '%s\n' "${matrix_out[3.14]}" | grep -qxF "pep758-except-syntax: ok"; then
+  pass=$((pass + 1))
+else
+  fail_test "pep758-except-syntax reports ok on both the before side (py3.13) and the after side (py3.14), not just one direction"
+  printf '%s\n%s\n' "${matrix_out[3.13]}" "${matrix_out[3.14]}" >&2
+fi
+
+echo "verify-compat-probes.test.sh: $pass passed, $fail failed"
+[ "$fail" -eq 0 ]
