@@ -141,3 +141,35 @@ Also removed in 3.13: `lib2to3` / `2to3` (deprecated 3.11) — manual migration.
 | `locale.resetlocale` | `locale.setlocale(locale.LC_ALL, '')` |
 | `re.template` | no replacement; use `re.compile` |
 | `typing.io` | import the names directly from `typing` (e.g. `typing.IO`) |
+
+## Added in 3.15 (unavailable on 3.11, 3.12, 3.13, 3.14)
+
+### New modules
+| Module | Purpose | pre-3.15 alternative |
+|--------|---------|----------------------|
+| `profiling` | Statistical/sampling profiler | `cProfile`/`profile` |
+
+### New builtins
+| Feature | pre-3.15 alternative |
+|---------|----------------------|
+| `frozendict` (immutable dict) | `types.MappingProxyType` |
+| `sentinel` (unique placeholder objects) | `object()` as a sentinel |
+
+### Typing additions
+| Feature | pre-3.15 alternative |
+|---------|----------------------|
+| `typing.TypeForm` | `typing_extensions.TypeForm` |
+
+### New syntax
+| Feature | pre-3.15 alternative |
+|---------|----------------------|
+| lazy import (`lazy import os`) | a regular `import os` at point of use (no true lazy-import backport) |
+| unpacking in comprehensions (`[*x for x in xs]`) | `[y for x in xs for y in x]` or `itertools.chain.from_iterable` |
+
+### Removed APIs
+| Removed | Alternative |
+|---------|------------|
+| `typing.no_type_check_decorator` | no replacement (manual type-check suppression) |
+| `ctypes.SetPointerType` | no replacement needed (the function was a no-op since Python 3.1) |
+| `http.server.CGIHTTPRequestHandler` | no replacement; use a proper WSGI app or static file server |
+| `platform.java_ver` | no replacement (Jython-specific, not applicable to CPython) |
