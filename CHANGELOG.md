@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **release**: new `dev/bin/lint-skills` validates every skill's frontmatter, heading hierarchy, and reference links; wired into the release preflight so a broken skill aborts a release before it ships.
+
 ### Fixed
 
 - **CHANGELOG**: corrected the v0.2.0 claim that the language rulings now have "exactly one home" — the `~/.claude/rules/{python,rust,web}/` deletion was cancelled after a live probe showed rules files always attach while skills self-invoke only 1 time in 30; the rules tree remains the delivering surface until hook-based delivery lands, and strunk carries a released, portable copy.
