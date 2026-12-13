@@ -30,3 +30,7 @@ jobs:
         run: dev/tests/lint-skills.test.sh
       - name: verify compat table
         run: dev/bin/verify-compat
+      - name: verify-compat-probes regression tests
+        run: dev/tests/verify-compat-probes.test.sh
+      - name: verify-compat-table-crosscheck regression tests
+        run: dev/tests/verify-compat-table-crosscheck.test.sh
