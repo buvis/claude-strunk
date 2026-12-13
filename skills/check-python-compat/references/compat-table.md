@@ -44,7 +44,7 @@ peps.python.org/pep-0758/
 | `ssl.match_hostname` | handled automatically by `SSLContext` when `check_hostname=True` |
 | `locale.format` | `locale.format_string` |
 | `pkgutil.ImpImporter` | `importlib.util.find_spec()` |
-| `pathlib.Path.link_to` | `pathlib.Path.hardlink_to` |
+| `pathlib.Path.link_to` | `pathlib.Path.hardlink_to` (receiver and argument are reversed: `existing.link_to(new)` becomes `new.hardlink_to(existing)`, called on the new path with the existing file as the argument) |
 
 ### Deprecated in 3.12 (still works but warns)
 | Feature | Alternative |
@@ -107,7 +107,7 @@ peps.python.org/pep-0758/
 | `pkgutil.get_loader()`, `pkgutil.find_loader()` | 3.12 | `importlib.util.find_spec()` |
 | `urllib.request.URLopener` | 3.3 | `urllib.request.urlopen` |
 | `sqlite3.version` | 3.13 | no replacement needed (was the pysqlite package version, not the SQLite library version) |
-| `pty.master_open` | not warned before removal | `pty.openpty` |
+| `pty.master_open` | not warned before removal | `pty.openpty` returns `(master_fd, slave_fd)`, not a slave path; use `os.ttyname(slave_fd)` to get the path and close `slave_fd` if only the path is needed |
 | `importlib.abc.ResourceReader` | 3.13 | `importlib.resources.abc.TraversableResources` |
 
 ### Behavioral changes
