@@ -24,3 +24,5 @@ jobs:
           fi
       - name: shellcheck (nice to have)
         run: shellcheck dev/bin/lint-skills
+      - name: lint-skills regression tests
+        run: dev/tests/lint-skills.test.sh
