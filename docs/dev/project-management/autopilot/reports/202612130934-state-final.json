@@ -1,0 +1,223 @@
+{
+  "phase": "done",
+  "next_phase": "",
+  "schema_version": 1,
+  "batch": {
+    "id": "202612130934",
+    "mode": "autopilot",
+    "completed_prds": [
+      {
+        "filename": "00003-add-release-skill-lint-v1.md",
+        "cycles": 2,
+        "autonomous_decisions": 11,
+        "escalated_decisions": 0,
+        "tasks_completed": 10,
+        "tasks_total": 10,
+        "lane": "full",
+        "lane_reason": "design",
+        "lane_effective": "full",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00004-fix-compat-table-accuracy-v1.md",
+        "cycles": 2,
+        "autonomous_decisions": 8,
+        "escalated_decisions": 0,
+        "tasks_completed": 8,
+        "tasks_total": 8,
+        "lane": "full",
+        "lane_reason": "design",
+        "lane_effective": "full",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00009-absorb-ponytail-essence-v1.md",
+        "cycles": 2,
+        "autonomous_decisions": 11,
+        "escalated_decisions": 0,
+        "tasks_completed": 7,
+        "tasks_total": 7,
+        "lane": "full",
+        "lane_reason": "hook",
+        "lane_effective": "full",
+        "lane_escalated": null
+      }
+    ],
+    "plugin_versions": {
+      "aegis@buvis-plugins": "0.4.1",
+      "warden@buvis-plugins": "0.14.2"
+    },
+    "catchup_completed_at": "2026-12-13T09:36:18Z",
+    "catchup_head_sha": "798f3a8d77e185d26a9c589666a1c3cbff8726d6",
+    "parks_consecutive": 0,
+    "minted_stubs": [
+      "00010-triage-r4-ci-accepts-a-lowercase-only-skill-md-v1.md",
+      "00011-triage-the-changelog-entries-and-disposition-ta-v1.md",
+      "00012-triage-r5-03b40ed-v1.md",
+      "00013-triage-r1-dev-bin-verify-compat-17-table-cross-v1.md",
+      "00014-triage-r5-dev-bin-verify-compat-probes-py-432-t-v1.md"
+    ]
+  },
+  "prd": "00009-absorb-ponytail-essence-v1.md",
+  "catchup_mode": "run",
+  "doubt_reviewer": "codex",
+  "consensus_engine": "legacy",
+  "session_model": "sonnet",
+  "rework_cap": 2,
+  "lane": "full",
+  "lane_reason": "hook",
+  "lane_effective": "full",
+  "catchup_probe": {
+    "batch_id": "202612130934",
+    "gh": "ok",
+    "engram": "ok",
+    "checked_at": "2026-12-13T08:34:23Z"
+  },
+  "qwen_preflight": {
+    "batch_id": "202612130934",
+    "verdict": "healthy",
+    "detail": null,
+    "checked_at": "2026-12-13T00:00:00Z"
+  },
+  "tasks_total": 0,
+  "tasks_completed": 0,
+  "cycle": 2,
+  "applied_review_batches": [
+    "/Users/bob/git/src/github.com/buvis/claude-strunk/docs/dev/project-management/reviews/00003-add-release-skill-lint-v1-review-1.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/claude-strunk/docs/dev/project-management/reviews/00004-fix-compat-table-accuracy-v1-review-1.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/claude-strunk/docs/dev/project-management/reviews/00007-add-compat-verify-script-v1-review-1.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/claude-strunk/docs/dev/project-management/reviews/00009-absorb-ponytail-essence-v1-review-1.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/claude-strunk/docs/dev/project-management/reviews/00009-absorb-ponytail-essence-v1-review-2.md::decision-gate"
+  ],
+  "phases_completed": [
+    "review"
+  ],
+  "replan_count": 0,
+  "contract_card": "step: review cycle 2 CONVERGED \u2014 no unresolved CRITICAL/HIGH (3 findings, all single-voice: 1 medium + 2 low, all discarded to the ledger); doubt-roster constraint gate exit 0; review file `docs/dev/project-management/reviews/00009-absorb-ponytail-essence-v1-review-2.md` gated exit 0; decision-gate `review-close` applied (0 tasks created); tail sweep SKIPPED (zero actionable medium/low after the single-voice discards); suite green (27 passed, 0 failed, 0 skipped; dev/bin/release-checks exit 0)\ninvariants: phase/next_phase both \"done\"; \"review\" appended to phases_completed (the Phase 4 loop-level skip marker); state.cycle stays 2; rework_task_ids empty; do NOT reopen the review loop\nnext: fresh finalize session runs Phase 9 of references/phase-done.md \u2014 skip Phases 4-6 via the loop-level skip, render the audit and batch report, verified wip->done move for 00009-absorb-ponytail-essence-v1.md, then select the next PRD or drain the batch",
+  "prd_budget_since": "2026-12-13T11:45:19Z",
+  "design_mode": "run",
+  "design_doc": "docs/dev/project-management/designs/00009-absorb-ponytail-essence-v1-design.md",
+  "autonomous_decisions": [
+    {
+      "type": "design",
+      "issue": "design doc approach selection for 00009",
+      "action": "Chose static hooks/doctrine.txt + thin inject_doctrine.py reader; three near-verbatim skill ports with dual strunk:/ponytail: marker support; doctrine distilled from ponytail-instructions.js getFallbackInstructions()",
+      "reason": "Matches PRD file layout exactly, keeps every piece independently testable, byte-budget gate runs without Python",
+      "cycle": 0,
+      "severity": "n/a"
+    },
+    {
+      "issue": "R2 unquoted ${CLAUDE_PLUGIN_ROOT} in the SessionStart hook command",
+      "severity": "high",
+      "cycle": 1,
+      "action": "auto-fix (cycle 1)",
+      "reason": "mechanical fix: quote the script path; no signature, type or schema change"
+    },
+    {
+      "issue": "R3/R8/R10/R15 no automated regression test for the doctrine hook or the dual-marker harvest",
+      "severity": "medium",
+      "cycle": 1,
+      "action": "auto-fix (cycle 1)",
+      "reason": "same defect raised by all four reviewers across four rows (file cells differ, so the consolidator kept them separate); additive fix: a new dev/tests script, no behavior change"
+    },
+    {
+      "issue": "R1 redundant return 0 in the except branch of inject_doctrine.main()",
+      "severity": "medium",
+      "cycle": 1,
+      "action": "auto-fix (cycle 1)",
+      "reason": "2/4 consensus, clear mechanical fix, behavior unchanged"
+    },
+    {
+      "issue": "R4, R5, R6, R7, R9, R11, R12, R13, R14, R16, R17 (11 single-voice medium/low findings)",
+      "severity": "medium",
+      "cycle": 1,
+      "action": "discard (cycle 1)",
+      "reason": "single-voice: each raised by one reviewer only at medium or low severity; ledgered so a re-raise is auto-dismissed next cycle"
+    },
+    {
+      "cycle": 1,
+      "issue": "Redundant control flow in main(): the `except Exception: return 0` branch is followed by an identical `return 0`. Drop the explicit `return 0` in the except, or use `pass`, and keep the single trailing return. Behavior is unchanged.",
+      "severity": "medium",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "cycle": 1,
+      "issue": "The unquoted plugin root breaks SessionStart when the installation path contains spaces or glob characters. Quote the full script path in the hook command.",
+      "severity": "high",
+      "action": "auto-fixed",
+      "reason": "fixed by review-close"
+    },
+    {
+      "issue": "R3/R8/R10/R15 test-coverage theme: revised disposition",
+      "severity": "medium",
+      "cycle": 1,
+      "action": "defer to batch end via R8; R3, R10, R15 discarded as duplicates (cycle 1)",
+      "reason": "review-close refuses a single-voice medium/low row as a task (refused: single_voice_fix), and the consolidator split the four voices across four rows by File cell, so no row carries consensus; the R8 deferral is the tracked record of the gap"
+    },
+    {
+      "issue": "Cycle 2 R1: duplicate dispatch completion rows in dispatch-metrics.jsonl (BOB, 1/4)",
+      "severity": "medium",
+      "cycle": 2,
+      "action": "discarded",
+      "reason": "single-voice Medium; the file is autopilot's own dispatch telemetry, not this PRD's product surface"
+    },
+    {
+      "issue": "Cycle 2 R2: hooks.json quoted plugin root differs textually from the PRD string (BLAKE, 1/4)",
+      "severity": "low",
+      "cycle": 2,
+      "action": "discarded",
+      "reason": "single-voice Low; reporter confirms functional equivalence, and the quoting IS the cycle-1 R2 fix"
+    },
+    {
+      "issue": "Cycle 2 R3: Blake could not run dev/bin/lint-skills (warden blocked it in his sandbox) (BLAKE, 1/4)",
+      "severity": "low",
+      "cycle": 2,
+      "action": "discarded",
+      "reason": "single-voice Low; reviewer sandbox limitation, not a defect - this cycle's gate run reports lint-skills green (14 skills, 0 violations)"
+    }
+  ],
+  "tasks": [],
+  "work_start_sha": "ae864aa0e890f07f226fd06fb14867f8efef8a36",
+  "repo_root": "/Users/bob/git/src/github.com/buvis/claude-strunk",
+  "review_lenses": {
+    "consensus": "done",
+    "blind": "done",
+    "doubt": "done",
+    "ui": "done",
+    "fable": "lost"
+  },
+  "doubts_rubric_verdicts": [
+    {
+      "rule_id": "D1",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D2",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D3",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D4",
+      "verdict": "pass"
+    },
+    {
+      "rule_id": "D5",
+      "verdict": "pass"
+    }
+  ],
+  "rework_task_ids": [],
+  "deferred_decisions": [
+    {
+      "cycle": 1,
+      "issue": "The diff ships no regression tests for the registered hook or dual-marker harvest. The design specifies manual acceptance checks, while the repository requires new behavior to ship with tests. Add a repeatable hook check and a harvest fixture that covers both markers and rejects examples.",
+      "severity": "\ud83d\udfe1",
+      "file": "N/A",
+      "action": "deferred",
+      "reason": "deferred by review-close"
+    }
+  ]
+}
