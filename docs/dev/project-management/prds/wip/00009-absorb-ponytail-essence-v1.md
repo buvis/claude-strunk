@@ -93,7 +93,6 @@ Tell users what the new surface is and how to turn it off.
 ### Repository Structure
 
 ```
-claude-strunk/
 ├── hooks/
 │   ├── hooks.json                       # Maps to: Doctrine injection (SessionStart registration)
 │   ├── inject_doctrine.py               # Maps to: Terse doctrine hook

@@ -64,3 +64,5 @@
 {"id":"cc99f17f","ended_at":1797162103,"elapsed_s":260,"outcome":"ok","detail":null}
 {"id":"4cf10748","ended_at":1797162105,"elapsed_s":262,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1797162304,"phase":"build","prd":"00007-add-compat-verify-script-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1797162319,"phase":"build","prd":"00009-absorb-ponytail-essence-v1.md"}
+{"kind":"handoff","site":"build","edge":"leave","at":1797163795,"phase":"review","prd":"00009-absorb-ponytail-essence-v1.md"}
