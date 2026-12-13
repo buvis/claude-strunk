@@ -35,6 +35,17 @@ peps.python.org/pep-0758/
 | `imp` | `importlib` |
 | `smtpd` | `aiosmtpd` |
 
+### Removed APIs (individual symbols, not whole modules)
+| Removed | Alternative |
+|---------|------------|
+| `unittest.TestCase.assertEquals` (and the other deprecated `assert*` aliases) | use `assertEqual` and the other canonical names |
+| `configparser.SafeConfigParser` | `configparser.ConfigParser` |
+| `ssl.wrap_socket` | `ssl.SSLContext.wrap_socket` |
+| `ssl.match_hostname` | handled automatically by `SSLContext` when `check_hostname=True` |
+| `locale.format` | `locale.format_string` |
+| `pkgutil.ImpImporter` | `importlib.util.find_spec()` |
+| `pathlib.Path.link_to` | `pathlib.Path.hardlink_to` |
+
 ### Deprecated in 3.12 (still works but warns)
 | Feature | Alternative |
 |---------|------------|
@@ -59,12 +70,23 @@ peps.python.org/pep-0758/
 | `__set_name__` exception | wrapped in `RuntimeError` | propagates directly |
 | Invalid escape `"\d"` | `DeprecationWarning` | `SyntaxWarning` |
 
+## Added in 3.13 (unavailable on 3.11, 3.12)
+
+### Typing additions
+| Feature | pre-3.13 alternative |
+|---------|----------------------|
+| `typing.TypeIs` (PEP 742) | `typing_extensions.TypeIs` |
+| `typing.ReadOnly` (PEP 705) | `typing_extensions.ReadOnly` |
+| PEP 696 TypeVar defaults (`TypeVar('T', default=int)`) | `typing_extensions.TypeVar` with `default=` |
+| `copy.replace()` | construct a new instance manually (e.g. `dataclasses.replace()` for dataclasses, or re-instantiate manually for other types) |
+
 ## Added in 3.14 (unavailable on 3.11, 3.12, 3.13)
 
 ### New syntax
 | Feature | pre-3.14 alternative |
 |---------|----------------------|
 | `t"..."` template strings (PEP 750) — `t` prefix returns `string.templatelib.Template` preserving static parts and interpolations separately | No backport; use f-strings or explicit string building |
+| `except A, B:` (unparenthesized, no `as` clause) (PEP 758) | `except (A, B):` |
 | `SyntaxWarning` for `return`/`break`/`continue` leaving a `finally` block (PEP 765) | Code that does this already silently misbehaves on all versions; warning is new in 3.14 |
 
 ### New modules
@@ -83,6 +105,10 @@ peps.python.org/pep-0758/
 | `ast.Constant.n`, `ast.Constant.s` | 3.12 | `ast.Constant.value` |
 | `asyncio` child watcher API (`AbstractChildWatcher`, `FastChildWatcher`, `PidfdChildWatcher`, `SafeChildWatcher`, `ThreadedChildWatcher`, `get_child_watcher()`, `set_child_watcher()`) | 3.12 | Child watcher concept removed; no direct replacement |
 | `pkgutil.get_loader()`, `pkgutil.find_loader()` | 3.12 | `importlib.util.find_spec()` |
+| `urllib.request.URLopener` | 3.3 | `urllib.request.urlopen` |
+| `sqlite3.version` | 3.13 | no replacement needed (was the pysqlite package version, not the SQLite library version) |
+| `pty.master_open` | not warned before removal | `pty.openpty` |
+| `importlib.abc.ResourceReader` | 3.13 | `importlib.resources.abc.TraversableResources` |
 
 ### Behavioral changes
 | Behavior | Before 3.14 | In 3.14 | Safe fallback |
@@ -105,3 +131,13 @@ peps.python.org/pep-0758/
 PEP 594 "dead battery" modules: `aifc`, `audioop`, `cgi`, `cgitb`, `chunk`, `crypt`, `imghdr`, `mailcap`, `msilib`, `nis`, `nntplib`, `ossaudiodev`, `pipes`, `sndhdr`, `spwd`, `sunau`, `telnetlib`, `uu`, `xdrlib`.
 
 Also removed in 3.13: `lib2to3` / `2to3` (deprecated 3.11) — manual migration.
+
+### Additional removals in 3.13
+| Removed | Alternative |
+|---------|------------|
+| `tkinter.tix` | no replacement; use `tkinter.ttk` |
+| `unittest.makeSuite` | `unittest.TestLoader().loadTestsFromTestCase()` |
+| `configparser.LegacyInterpolation` | `configparser.BasicInterpolation` or `ExtendedInterpolation` |
+| `locale.resetlocale` | `locale.setlocale(locale.LC_ALL, '')` |
+| `re.template` | no replacement; use `re.compile` |
+| `typing.io` | import the names directly from `typing` (e.g. `typing.IO`) |
