@@ -9,9 +9,10 @@ Follow-ups of the backlog review of 2026-12-10. Report: `docs/dev/project-manage
    Record: `reviews/202612130934-triage.md` (32 deferred findings, 22 QA findings, 16 review findings, each with its disposition).
    Fixed by hand, with tests. 00007 is in `prds/done/`. The stubs 00010 to 00014 and the replaced PRDs 00006 and 00008 are removed from `prds/hold/`.
    Deferred: intake `intake/new/00015-probe-every-compat-row/` (a probe for each table row and for the alternatives).
->>> 3. Push master and check the first run of `.github/workflows/lint.yml`
+3. Push master and check the first run of `.github/workflows/lint.yml` DONE 2026-12-14.
    Expected result: the run is green.
-4. Release: `dev/bin/release minor`
+   Result: the first run (`ff283ec`) was red. The runner's own Python 3.14 has setuptools, so `distutils` imports there. `5170156` makes the probes use uv-managed interpreters only; its run is green (run 49243559761).
+>>> 4. Release: `dev/bin/release minor`
    Precondition: this tree and `../claude-plugins` are clean.
    The release is public: it pushes master, the tag and the marketplace entry.
 5. Cut over from ponytail to strunk
