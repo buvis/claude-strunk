@@ -12,10 +12,12 @@ Follow-ups of the backlog review of 2026-12-10. Report: `docs/dev/project-manage
 3. Push master and check the first run of `.github/workflows/lint.yml` DONE 2026-12-14.
    Expected result: the run is green.
    Result: the first run (`ff283ec`) was red. The runner's own Python 3.14 has setuptools, so `distutils` imports there. `5170156` makes the probes use uv-managed interpreters only; its run is green (run 49243559761).
->>> 4. Release: `dev/bin/release minor`
+4. Release: `dev/bin/release minor` DONE 2026-12-14.
    Precondition: this tree and `../claude-plugins` are clean.
    The release is public: it pushes master, the tag and the marketplace entry.
-5. Cut over from ponytail to strunk
+   Result: v0.3.0 is released (commit `96b471f`, tag `v0.3.0`; claude-plugins `8dc5f50`).
+>>> 5. Cut over from ponytail to strunk
+   State 2026-12-14: waits for the person. Step 5 of the report (`/plugin update strunk@buvis-plugins`) is the next action.
    Follow the report, "Gaps", steps 5 to 19, top to bottom.
    Warning: change only the two ponytail keys of `~/.claude/settings.json`. Do not change `statusLine`.
    Stop at step 9 if the hook prints no doctrine text. Keep ponytail then.
