@@ -8,6 +8,10 @@ command -v uv >/dev/null || {
   exit 1
 }
 
+# The probes need a clean standard library. A system Python that has
+# setuptools still imports distutils, so use only the interpreters uv manages.
+export UV_PYTHON_PREFERENCE=only-managed
+
 versions=(3.11 3.12 3.13 3.14 3.15)
 count=0
 fail=0

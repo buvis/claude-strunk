@@ -15,6 +15,10 @@
 # need bash 4+, and macOS ships /bin/bash 3.2 (review cycle 1, task 8).
 set -euo pipefail
 
+# Same rule as dev/bin/verify-compat: only interpreters that uv manages. A
+# system Python can carry setuptools (distutils) or typing_extensions.
+export UV_PYTHON_PREFERENCE=only-managed
+
 repo_root="$(cd "$(dirname "$0")/../.." && pwd)"
 probes="$repo_root/dev/bin/verify_compat_probes.py"
 
