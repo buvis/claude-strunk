@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-14
+
 ### Added
 
 - **release**: new `dev/bin/lint-skills` validates every skill's frontmatter (opened, closed, name, description), the exact file name `SKILL.md`, heading hierarchy, and reference links; wired into the release preflight so a broken skill aborts a release before it ships.
