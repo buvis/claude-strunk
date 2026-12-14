@@ -17,7 +17,8 @@ Follow-ups of the backlog review of 2026-12-10. Report: `docs/dev/project-manage
    The release is public: it pushes master, the tag and the marketplace entry.
    Result: v0.3.0 is released (commit `96b471f`, tag `v0.3.0`; claude-plugins `8dc5f50`).
 >>> 5. Cut over from ponytail to strunk
-   State 2026-12-14: waits for the person. Step 5 of the report (`/plugin update strunk@buvis-plugins`) is the next action.
+   State 2026-12-14 10:00: steps 5, 7 and 8 are done. strunk 0.3.0 is installed (`installed_plugins.json`, 2026-12-14 09:31) and its `inject_doctrine.py` prints the doctrine text (exit 0). Step 9 does not apply.
+Next action: steps 10 to 18 (remove ponytail). Do them when no autopilot loop runs: a session that runs keeps hook commands that point into the ponytail cache. On 2026-12-14 the claude-plugins and claude-aegis batches run.
    Follow the report, "Gaps", steps 5 to 19, top to bottom.
    Warning: change only the two ponytail keys of `~/.claude/settings.json`. Do not change `statusLine`.
    Stop at step 9 if the hook prints no doctrine text. Keep ponytail then.
