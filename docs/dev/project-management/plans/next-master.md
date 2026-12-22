@@ -18,5 +18,5 @@ Follow-ups of the backlog review of 2026-12-10. Report: `docs/dev/project-manage
    Result: v0.3.0 is released (commit `96b471f`, tag `v0.3.0`; claude-plugins `8dc5f50`).
 5. Cut over from ponytail to strunk DONE 2026-12-22.
    Result: strunk 0.3.0 is installed. Ponytail is uninstalled (user and project scope), with its marketplace, marker and cache.
-   Settings change committed and pushed in the dotfiles repo ().  is unchanged.
+   Settings change committed and pushed in the dotfiles repo (`41f67e56`). `statusLine` is unchanged.
    Not checked: that a new session starts without the ponytail block.
