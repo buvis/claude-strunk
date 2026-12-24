@@ -299,3 +299,5 @@
 {"kind":"handoff","site":"review","edge":"leave","at":1798130788,"phase":"build","prd":"00023-add-shell-patterns-skill-v1.md"}
 {"kind":"handoff","site":"build","edge":"resume","at":1798130798,"phase":"build","prd":"00024-trim-textbook-rulings-v1.md"}
 {"kind":"handoff","site":"build","edge":"leave","at":1798131063,"phase":"done","prd":"00024-trim-textbook-rulings-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798131076,"phase":"done","prd":"00024-trim-textbook-rulings-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798131101,"phase":"done","prd":"00024-trim-textbook-rulings-v1.md"}

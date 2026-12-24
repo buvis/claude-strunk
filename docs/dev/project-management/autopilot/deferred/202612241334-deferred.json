@@ -80,6 +80,7 @@
     },
     {
       "type": "assumed-ambiguity",
+      "issue": "Two PRD 00024 deletions skipped: ruff 0.17.8 does not report E711, E721 or F403 with no config, so both rulings stay.",
       "question": "PRD 00024 deletes the == None line and the import-star/type() line because ruff reports them by default. Ruff 0.17.8 does not report E711, E721 or F403 with no config.",
       "assumption": "Both rulings stay. All other listed deletions were made.",
       "prd": "00024-trim-textbook-rulings-v1.md"
@@ -87,6 +88,7 @@
     {
       "type": "review-finding",
       "severity": "MEDIUM",
+      "issue": "ruff check --fix sorts imports only when I001 is selected. Proposed fix: add --extend-select I in the skill line, CHANGELOG entry and probe.",
       "file": "skills/python-patterns/SKILL.md",
       "question": "ruff check --fix sorts imports only when I001 is selected (not on ruff 0.15.0 defaults, or with a project select without I).",
       "assumption": "Not reworked (one fix per solo pass). Proposed fix: use ruff check --extend-select I --fix in the skill line, CHANGELOG entry and probe.",
