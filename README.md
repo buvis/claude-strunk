@@ -14,6 +14,7 @@ Code-craft skills for [Claude Code](https://claude.ai/code). Idiomatic patterns 
 | `python-testing` | "pytest", "python test", "conftest", "parametrize", "pytest fixture", "python mock" |
 | `rust-patterns` | Editing Rust; "idiomatic rust", "cargo audit", "unsafe", "maturin" |
 | `rust-testing` | "cargo test", "rust test", "#[test]", "proptest", "mockall" |
+| `shell-patterns` | Editing `.sh`/`.bash`; "bash", "shell script", "shellcheck", "set -e" |
 | `frontend-patterns` | Editing `.svelte`; "svelte", "sveltekit", "runes" |
 | `web-patterns` | Editing `.css`/`.svelte`/`.ts`/`.tsx`/`.jsx`/`.html`/`.vue`; "css units", "component composition", "url state" — the framework-agnostic web lane |
 | `web-security` | Editing `.css`/`.svelte`/`.ts`/`.tsx`/`.jsx`/`.html`/`.vue`; "csp", "xss", "security headers", "sri", "csrf" |

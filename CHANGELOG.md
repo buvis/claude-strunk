@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **shell-patterns**: new skill with rulings for shell scripts (pipefail traps, temporary files, quoting, bash 3.2 on macOS)
+
 ### Fixed
 
 - **python-testing**: corrected the async-test ruling - an unmarked `async def` test does not run under pytest 8.4+ (it fails rather than being silently not collected) and the `--strict-markers` ruling now names the `PytestUnknownMarkWarning` it prevents.

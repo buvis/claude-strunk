@@ -4,7 +4,7 @@
 
 strunk is the one released home of the owner's coding rulings (inferred 2026-12-22; edit it here):
 
-1. Short "pick a side" skills for Python, Rust and the web (shell is planned: PRD 00023). A skill holds only rulings that a model gets wrong without help.
+1. Short "pick a side" skills for Python, Rust, shell and the web. A skill holds only rulings that a model gets wrong without help.
 2. An always-on build-minimalism doctrine (`hooks/doctrine.txt`) with three over-engineering tools.
 
 A wrong ruling is the worst defect of this product: a model follows it.
