@@ -201,3 +201,7 @@
 {"id":"dbba597d","ended_at":1798125725,"elapsed_s":712,"outcome":"ok","detail":null}
 {"id":"385b0000","ended_at":1798125725,"elapsed_s":80,"outcome":"lost","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1798125733,"phase":"review","prd":"00020-add-catalog-check-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798125748,"phase":"review","prd":"00020-add-catalog-check-v1.md"}
+{"id":"360e79da","kind":"pat","task":"4","queued_at":1798125802,"prompt_bytes":5595}
+{"id":"360e79da","ended_at":1798125812,"elapsed_s":10,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798125840,"phase":"done","prd":"00020-add-catalog-check-v1.md"}
