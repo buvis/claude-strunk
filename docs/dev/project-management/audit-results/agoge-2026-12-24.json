@@ -1,0 +1,23 @@
+{
+  "fixture": "claude-strunk",
+  "authorization": {"route": "invocation", "source": "autoclaude-drain"},
+  "target_integrity": {"status": "unchanged", "violations": [], "touched": []},
+  "findings": [
+    {"domain": "integration", "severity": "HIGH", "paths": ["dev/tests/rulings.test.sh", ".github/workflows/lint.yml", "dev/bin/release-checks"], "status": "verified", "title": "CI rejects this commit, but the local release gate passes it", "lanes": ["heidi", "walter"]},
+    {"domain": "release", "severity": "HIGH", "paths": ["skills/shell-patterns/SKILL.md", "CHANGELOG.md"], "status": "verified", "title": "The shell-patterns trap ruling can make a failed script exit 0", "lanes": ["wendy"]},
+    {"domain": "release", "severity": "MEDIUM", "paths": ["skills/harvest-debt/SKILL.md", "CHANGELOG.md"], "status": "verified", "title": "harvest-debt misses markers that version 0.3.0 found", "lanes": ["wendy"]},
+    {"domain": "release", "severity": "MEDIUM", "paths": ["skills/harvest-debt/SKILL.md"], "status": "verified", "title": "A marker that opens a one-line docstring is not found", "lanes": ["wendy"]},
+    {"domain": "release", "severity": "MEDIUM", "paths": ["skills/harvest-debt/SKILL.md", "dev/bin/release-checks"], "status": "verified", "title": "harvest-debt calls an ordinary header comment real debt", "lanes": ["wendy"]},
+    {"domain": "journey", "severity": "MEDIUM", "paths": ["skills/harvest-debt/SKILL.md"], "status": "verified", "title": "A marker inside a /* */ block is dropped while the report implies /* */ is covered", "lanes": ["walter"]},
+    {"domain": "release", "severity": "MEDIUM", "paths": ["skills/python-patterns/SKILL.md", "CHANGELOG.md", "dev/tests/rulings.test.sh"], "status": "verified", "title": "`ruff check --fix` does not sort imports before ruff 0.16, although the skill says it does", "lanes": ["wendy"]},
+    {"domain": "release", "severity": "MEDIUM", "paths": ["CHANGELOG.md", "skills/python-testing/SKILL.md", "skills/rust-testing/SKILL.md"], "status": "verified", "title": "The changelog does not say that the TDD ruling and coverage targets were removed", "lanes": ["wendy"]},
+    {"domain": "integration", "severity": "MEDIUM", "paths": [".claude-plugin/marketplace.json", "dev/bin/check-catalog", "CHANGELOG.md"], "status": "verified", "title": "The marketplace listing users install from does not mention the always-on doctrine hook", "lanes": ["heidi", "wendy"]},
+    {"domain": "release", "severity": "LOW", "paths": ["dev/bin/lint-skills"], "status": "verified", "title": "The skill lint accepts a reference that leaves the skill folder", "lanes": ["trudy"]},
+    {"domain": "integration", "severity": "LOW", "paths": ["dev/bin/verify_compat_probes.py", "skills/check-python-compat/references/compat-table.md"], "status": "verified", "title": "The compat gate stays green when an unprobed table row is wrong", "lanes": ["heidi"]},
+    {"domain": "ux", "severity": "LOW", "paths": ["skills/review-overengineering/SKILL.md", "skills/audit-overengineering/SKILL.md", "README.md"], "status": "verified", "title": "\"what can we delete\" usually starts the whole-repo audit instead of the diff review", "lanes": ["walter"]},
+    {"domain": "journey", "severity": "LOW", "paths": ["README.md", "skills/shell-patterns/SKILL.md", "skills/python-patterns/SKILL.md", "skills/frontend-patterns/SKILL.md"], "status": "verified", "title": "Creating a new file mostly loads no skill", "lanes": ["walter"]},
+    {"domain": "release", "severity": "LOW", "paths": ["docs/invariants.md"], "status": "unverified", "downgraded": "claimed verified; evidence quoted file text and named no command for the table", "title": "The invariant table lists finished PRDs as pending", "lanes": ["wendy"]},
+    {"domain": "release", "severity": "LOW", "paths": ["dev/bin/release"], "status": "unverified", "title": "A file that appears during release checks could be published", "lanes": ["trudy"]},
+    {"domain": "security", "severity": "LOW", "paths": [".github/workflows/lint.yml"], "status": "unverified", "title": "CI actions are pinned to movable tags", "lanes": ["trudy"]}
+  ]
+}

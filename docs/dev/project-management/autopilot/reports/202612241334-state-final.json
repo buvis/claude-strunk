@@ -1,0 +1,154 @@
+{
+  "phase": "done",
+  "next_phase": "",
+  "schema_version": 1,
+  "batch": {
+    "id": "202612241334",
+    "mode": "autopilot",
+    "completed_prds": [
+      {
+        "filename": "00016-fix-testing-rulings-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 5,
+        "escalated_decisions": 0,
+        "tasks_completed": 8,
+        "tasks_total": 8,
+        "lane": "fast-track",
+        "lane_reason": "uncardable",
+        "lane_effective": "full",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00017-fix-web-rulings-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 0,
+        "escalated_decisions": 0,
+        "tasks_completed": 4,
+        "tasks_total": 4,
+        "lane": "solo",
+        "lane_reason": "no_production_code",
+        "lane_effective": "solo",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00019-harden-release-gate-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 5,
+        "escalated_decisions": 0,
+        "tasks_completed": 9,
+        "tasks_total": 9,
+        "lane": "full",
+        "lane_reason": "hook",
+        "lane_effective": "full",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00020-add-catalog-check-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 2,
+        "escalated_decisions": 0,
+        "tasks_completed": 4,
+        "tasks_total": 4,
+        "lane": "full",
+        "lane_reason": "design",
+        "lane_effective": "full",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00022-add-scheduled-run-and-freshness-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 8,
+        "escalated_decisions": 0,
+        "tasks_completed": 7,
+        "tasks_total": 7,
+        "lane": "fast-track",
+        "lane_reason": "uncardable",
+        "lane_effective": "full",
+        "lane_escalated": null
+      },
+      {
+        "filename": "00024-trim-textbook-rulings-v1.md",
+        "cycles": 1,
+        "autonomous_decisions": 0,
+        "escalated_decisions": 0,
+        "tasks_completed": 5,
+        "tasks_total": 5,
+        "lane": "solo",
+        "lane_reason": "no_production_code",
+        "lane_effective": "solo",
+        "lane_escalated": null
+      }
+    ],
+    "plugin_versions": {
+      "aegis@buvis-plugins": "0.5.0",
+      "warden@buvis-plugins": "0.14.2"
+    },
+    "parks_consecutive": 0,
+    "minted_stubs": [
+      "00025-triage-r1-2ca1a2d-r2-2ca1a2d-v1.md",
+      "00026-triage-r1-with-r5-the-ruling-a-comment-prefixed-v1.md",
+      "00027-triage-r2-with-r3-the-ruling-that-the-line-star-v1.md",
+      "00028-triage-r1-c35963a-r2-c35963a-r3-75ff9c2-v1.md",
+      "00029-triage-r1-wrong-ruling-finished-1-as-the-last-l-v1.md",
+      "00030-triage-r2-the-new-completion-flag-example-instr-v1.md",
+      "00031-triage-r3-the-replacement-locale-assertion-can-v1.md"
+    ],
+    "catchup_completed_at": "2026-12-24T14:42:00Z",
+    "catchup_head_sha": "7b08f7dd61bd623604c189a0b246d86006dd2635"
+  },
+  "prd": "00024-trim-textbook-rulings-v1.md",
+  "catchup_mode": "run",
+  "doubt_reviewer": "codex",
+  "consensus_engine": "legacy",
+  "session_model": "sonnet",
+  "rework_cap": 2,
+  "lane": "solo",
+  "lane_reason": "no_production_code",
+  "lane_effective": "solo",
+  "tasks_total": 0,
+  "tasks_completed": 0,
+  "cycle": 1,
+  "applied_review_batches": [
+    "/Users/bob/git/src/github.com/buvis/claude-strunk/docs/dev/project-management/reviews/00016-fix-testing-rulings-v1-review-1.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/claude-strunk/docs/dev/project-management/reviews/00016-fix-testing-rulings-v1-review-1.md::tail-sweep",
+    "/Users/bob/git/src/github.com/buvis/claude-strunk/docs/dev/project-management/reviews/00018-harden-overengineering-skills-v1-review-1.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/claude-strunk/docs/dev/project-management/reviews/00019-harden-release-gate-v1-review-1.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/claude-strunk/docs/dev/project-management/reviews/00019-harden-release-gate-v1-review-1.md::tail-sweep",
+    "/Users/bob/git/src/github.com/buvis/claude-strunk/docs/dev/project-management/reviews/00020-add-catalog-check-v1-review-1.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/claude-strunk/docs/dev/project-management/reviews/00020-add-catalog-check-v1-review-1.md::tail-sweep",
+    "/Users/bob/git/src/github.com/buvis/claude-strunk/docs/dev/project-management/reviews/00022-add-scheduled-run-and-freshness-v1-review-1.md::decision-gate",
+    "/Users/bob/git/src/github.com/buvis/claude-strunk/docs/dev/project-management/reviews/00022-add-scheduled-run-and-freshness-v1-review-1.md::tail-sweep",
+    "/Users/bob/git/src/github.com/buvis/claude-strunk/docs/dev/project-management/reviews/00023-add-shell-patterns-skill-v1-review-1.md::decision-gate"
+  ],
+  "phases_completed": [
+    "review"
+  ],
+  "replan_count": 0,
+  "codex_probe": {
+    "batch_id": "202612241334",
+    "verdict": "unhealthy",
+    "backend": "codex",
+    "detail": "probe file not created (exit 0)",
+    "checked_at": "2026-12-24T14:30:00Z",
+    "hook_doctor": "stale"
+  },
+  "catchup_probe": {
+    "batch_id": "202612241334",
+    "gh": "ok",
+    "engram": "ok",
+    "checked_at": "2026-12-24T14:39:34Z"
+  },
+  "contract_card": "step: 00024 solo lane reviewed, phase done next | invariants: do not push or release master from the loop; two PRD deletions were skipped on purpose and one MEDIUM (ruff I001 selection) is deferred, do not rework them | next: phase-done.md finalizes 00024",
+  "prd_budget_since": "2026-12-24T16:46:38Z",
+  "design_mode": "skip",
+  "work_start_sha": "b2e4597bb7f415a7e1fc9731e78e50e370d78a75",
+  "repo_root": "/Users/bob/git/src/github.com/buvis/claude-strunk",
+  "tasks": [],
+  "autonomous_decisions": [
+    {
+      "type": "assumed-ambiguity",
+      "question": "PRD 00024 reason for two deletions is false on ruff 0.17.8, and the new ruff line named commands that do not sort.",
+      "assumption": "Kept both rulings; wrote ruff check --fix."
+    }
+  ]
+}

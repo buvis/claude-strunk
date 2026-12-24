@@ -1,0 +1,31 @@
+The four lanes (walter, heidi, wendy, trudy) are running. I'll audit their findings, check the target is unchanged, and write the report when all four return.
+
+Trudy (security) is back: no security defect, one verified LOW release-gate gap and two LOW items from reading only. Still waiting on walter, heidi and wendy.
+
+Wendy (release truth) is back with six findings, the top one HIGH: the new `shell-patterns` trap ruling can make a failed script exit 0. Still waiting on walter and heidi.
+
+Three of the four lanes are in. Wendy's `shell-patterns` HIGH and two `harvest-debt` items are already held as PRDs 00026, 00027 and 00029, so the report will mark them as known. Waiting on walter (journeys).
+
+Decision needed. The agoge run on `claude-strunk` (master, `d504ed1`) is finished: 16 findings wait for your decision (0 critical, 2 high, 7 medium, 7 low; 13 verified, 3 unverified).
+
+**Fix these two before the next release:**
+- **CI will reject this commit.** Its `shellcheck` step fails at `dev/tests/rulings.test.sh:325`, but the local release gate passes.
+- **A `shell-patterns` ruling is wrong.** Its `finished=1` trap example can make a failed script exit 0. PRD 00029 already holds it.
+
+Several other findings are about `harvest-debt`: it misses some markers, and it counts a normal header comment as debt.
+
+**Checks:** the lanes did not change the target. The security lane found no security defect; you authorized it with `--authorized autoclaude-drain`. judy (UX) and peggy (performance) did not run: there is no browser surface and nothing to load-test.
+
+Report: `docs/dev/project-management/audit-results/agoge-2026-12-24.md` (the `.json` file is next to it).
+
+**Call to action**
+
+`Required`: you decide the findings.
+1. Run `/run-agoge --resume /Users/bob/git/src/github.com/buvis/claude-strunk/docs/dev/project-management/audit-results/agoge-2026-12-24.md`.
+2. Accept, defer or reject each finding. Accepted findings become backlog PRDs.
+
+`Follow-up`:
+- PRD 00030 says the same trap example can delete an inherited `$tmp_dir`. No lane tested this. Test it when you fix finding 2.
+- The Rust rulings were not compiled. Check them in the next run.
+- The report, the `.json` file and the updated `meta/agoge-profile.md` are not committed. Commit them with the batch records.
+- All steps in `plans/next-master.md` are done, so there is no current step. I did not change the plan.
