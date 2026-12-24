@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Regression tests for dev/bin/lint-skills (the R1-R9 review findings) and
 # for each gate of dev/bin/release-checks: SKILL.md present, lint-skills,
-# manifests parse and agree on the version, verify-compat, hooks.test.sh,
-# rulings.test.sh. The first cases previously
+# check-catalog, manifests parse and agree on the version, verify-compat,
+# hooks.test.sh, rulings.test.sh. The first cases previously
 # existed only as one-off fixture runs during review (see PRD
 # 00003-add-release-skill-lint-v1, review finding R13).
 set -euo pipefail
@@ -199,22 +199,31 @@ assert_lint_fails "a bare-digit sibling at another level" \
 assert_exit "the repo's real skills/ directory lints clean" 0 "$lint_skills" "$repo_root/skills"
 
 # --- release-checks: each of its gates fails the run -----------------------
-# The scratch repo carries the real scripts, manifests and compat table.
-# verify_compat_probes.py reads the table under its own repo root, so the
-# copy sits at the same path, inside a valid skill.
+# The scratch repo carries the real scripts, manifests, hook files and compat
+# table. verify_compat_probes.py reads the table under its own repo root, so
+# the copy sits at the same path, inside a valid skill.
 scratch="$tmp_dir/scratch-repo"
-mkdir -p "$scratch/dev/bin" "$scratch/.claude-plugin" \
+mkdir -p "$scratch/dev/bin" "$scratch/.claude-plugin" "$scratch/hooks" \
   "$scratch/skills/check-python-compat/references"
-cp "$lint_skills" "$release_checks" "$repo_root/dev/bin/verify-compat" \
-  "$repo_root/dev/bin/verify_compat_probes.py" "$scratch/dev/bin/"
-chmod +x "$scratch/dev/bin/lint-skills" "$scratch/dev/bin/release-checks" "$scratch/dev/bin/verify-compat"
+cp "$lint_skills" "$release_checks" "$repo_root/dev/bin/check-catalog" \
+  "$repo_root/dev/bin/verify-compat" "$repo_root/dev/bin/verify_compat_probes.py" \
+  "$scratch/dev/bin/"
+chmod +x "$scratch/dev/bin/lint-skills" "$scratch/dev/bin/release-checks" \
+  "$scratch/dev/bin/check-catalog" "$scratch/dev/bin/verify-compat"
 cp "$repo_root/.claude-plugin/plugin.json" "$repo_root/.claude-plugin/marketplace.json" \
   "$scratch/.claude-plugin/"
+cp "$repo_root/hooks/hooks.json" "$repo_root/hooks/inject_doctrine.py" "$scratch/hooks/"
 cp "$repo_root/skills/check-python-compat/references/compat-table.md" \
   "$scratch/skills/check-python-compat/references/"
 make_skill "$scratch/skills/check-python-compat" "check-python-compat"
-# The scratch repo has no hooks/ and no full skills/, so the two test scripts
-# that release-checks runs are passing stubs.
+scratch_readme="## What's inside
+
+| Skill | Covers |
+| --- | --- |
+| \`check-python-compat\` | Testing. |"
+printf '%s\n' "$scratch_readme" >"$scratch/README.md"
+# The scratch repo has only the hook files that check-catalog reads and no full
+# skills/, so the two test scripts that release-checks runs are passing stubs.
 mkdir -p "$scratch/dev/tests"
 for stub in hooks.test.sh rulings.test.sh; do
   printf '#!/usr/bin/env bash\nexit 0\n' >"$scratch/dev/tests/$stub"
@@ -244,6 +253,12 @@ make_skill "$scratch/skills/bad-name" "other-name"
 assert_release_checks "release-checks fails on a lint-skills violation" fail \
   "does not match directory 'bad-name'"
 rm -rf "$scratch/skills/bad-name"
+
+# The extra row's name is a prefix of a real skill, so only an exact match fails it.
+printf '%s\n' "$scratch_readme" "| \`check-python\` | Testing. |" >"$scratch/README.md"
+assert_release_checks "release-checks fails on a README row for a skill that does not exist" fail \
+  "table row 'check-python' names no directory"
+printf '%s\n' "$scratch_readme" >"$scratch/README.md"
 
 printf '{"plugins": [{"version": "9.9.9"}]}' >"$scratch/.claude-plugin/marketplace.json"
 assert_release_checks "release-checks fails on a plugin/marketplace version drift" fail \
