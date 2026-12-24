@@ -4,7 +4,7 @@
 
 > "Vigorous writing is concise." — *The Elements of Style*
 
-Code-craft skills for [Claude Code](https://claude.ai/code). Idiomatic patterns and disciplined testing for Python, Rust, and the web. Opinionated about style the same way Strunk & White was opinionated about prose.
+Code-craft skills for [Claude Code](https://claude.ai/code). Idiomatic patterns and disciplined testing for Python, Rust, and the web. Opinionated about style the same way Strunk & White was opinionated about prose. It also injects a short build-minimalism doctrine into every session.
 
 ## What's inside
 
@@ -27,7 +27,7 @@ Code-craft skills for [Claude Code](https://claude.ai/code). Idiomatic patterns 
 
 Each skill is one tight file: an opinion table plus the handful of rules that override a model default or flag a real trap. No textbook restatement of things Claude already does. (`check-python-compat` keeps a version-compatibility reference table, the one place a lookup table earns its keep.)
 
-A SessionStart hook also injects a build-minimalism doctrine (the ladder, YAGNI, deletion-over-addition, `strunk:` shortcut markers) into every session. Opt out with `STRUNK_NO_DOCTRINE=1`.
+A SessionStart hook also injects a build-minimalism doctrine (the ladder, YAGNI, deletion-over-addition, `strunk:` shortcut markers) into every session. Opt out with `STRUNK_NO_DOCTRINE=1`. Set it in the `env` block of your Claude Code `settings.json`, or export it in the shell that starts Claude Code. The hook needs `python3` on PATH; without it Claude Code reports a hook error at session start and injects nothing.
 
 ## Install
 
@@ -36,13 +36,15 @@ A SessionStart hook also injects a build-minimalism doctrine (the ladder, YAGNI,
 /plugin install strunk@buvis-plugins
 ```
 
-Restart Claude Code. Skills are model-invoked from the trigger phrases and file-edit cues in each description below — firing isn't guaranteed, so invoke a skill by name if it doesn't trigger on its own.
+Restart Claude Code. Skills are model-invoked from the trigger phrases and file-edit cues in each skill's description — firing isn't guaranteed, so invoke a skill by name if it doesn't trigger on its own.
 
 ### Update
 
 ```
 /plugin update strunk@buvis-plugins
 ```
+
+Updating from 0.2.x adds the doctrine hook: every session then starts with the doctrine text unless you opt out.
 
 ### Alternative: install directly from this repo
 

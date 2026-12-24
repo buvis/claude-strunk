@@ -23,12 +23,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **harvest-debt**: the scan pattern now also matches a marker at the start of an indented line (e.g. inside a docstring) and a marker preceded by other text inside a `#`/`//`/`/*`/`--` comment; fixed the `git blame` example to include the file argument.
 - **harvest-debt**: the skill now states that a line-start hit (no comment prefix) isn't automatically debt - drop a bare YAML key or wrapped prose from the ledger - and that the pattern needs a space right after the colon, so a compact marker (`strunk:shortcut`) or a wrapped note is missed.
 - **review-overengineering**, **audit-overengineering**: both skills now state the never-delete safety limit in their own text instead of relying only on the SessionStart doctrine hook; `audit-overengineering` also states the smoke-test exception.
+- **readme**: now says where to set `STRUNK_NO_DOCTRINE=1`, that the doctrine hook needs `python3` on PATH, and that an update from 0.2.x adds the hook.
 
 ### Changed
 
 - **harvest-debt**: removed the unused "normal mode" revert phrase and the ponytail port-history note.
 - **review-overengineering**, **audit-overengineering**: removed the unused "normal mode" revert phrases.
 - **readme**: added a Credits section naming the ponytail plugin and its license as the source of the doctrine and the three over-engineering skills.
+- **plugin.json**, **marketplace.json**: the plugin descriptions now name the build-minimalism doctrine.
 
 ## [0.3.0] - 2026-12-14
 

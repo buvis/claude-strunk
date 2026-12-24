@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "strunk",
-      "description": "Idiomatic patterns and disciplined testing for Python, Rust, and the web",
+      "description": "Opinionated code-craft rulings for Python, Rust, and the web, plus an always-on build-minimalism doctrine",
       "version": "0.3.0",
       "author": {
         "name": "buvis"
