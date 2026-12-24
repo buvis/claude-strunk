@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **harvest-debt**: removed the unused "normal mode" revert phrase and the ponytail port-history note.
 - **review-overengineering**, **audit-overengineering**: removed the unused "normal mode" revert phrases.
+- **readme**: added a Credits section naming the ponytail plugin and its license as the source of the doctrine and the three over-engineering skills.
 
 ## [0.3.0] - 2026-12-14
 

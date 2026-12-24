@@ -74,6 +74,13 @@ the same script. They need `jq` and [`uv`](https://docs.astral.sh/uv/): the
 compat-table probes run on Python 3.11 to 3.15, and `uv` downloads those
 interpreters on first use.
 
+## Credits
+
+The doctrine and the `review-overengineering`, `audit-overengineering`, and
+`harvest-debt` skills are adapted from the
+[ponytail](https://github.com/DietrichGebert/ponytail) plugin by Dietrich
+Gebert, MIT licensed.
+
 ## License
 
 MIT
