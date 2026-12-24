@@ -67,7 +67,7 @@ missing_out=$(python3 -I "$tmp_dir/no-doctrine/inject_doctrine.py" 2>&1) || miss
 check "a missing doctrine file gives exit 0 and no output" [ "$missing_exit:$missing_out" = "0:" ]
 
 # --- the harvest-debt scan command, as the skill states it -------------------
-scan_command=$(sed -n 's/^`\(rg -n .*\)`$/\1/p' "$repo_root/skills/harvest-debt/SKILL.md")
+scan_command=$(sed -n $'s/^`\\(rg -n .*\\)`$/\\1/p' "$repo_root/skills/harvest-debt/SKILL.md")
 scan_lines=$(printf '%s\n' "$scan_command" | grep -c . || true)
 check "harvest-debt states exactly one scan command" [ "$scan_lines" -eq 1 ]
 

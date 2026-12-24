@@ -103,7 +103,7 @@ assert_output_contains "a lowercase skill.md is read for the name check" \
 r4_root="$tmp_dir/r4/skill"
 mkdir -p "$r4_root/scripts"
 : >"$r4_root/scripts/a#b.sh"
-make_skill "$r4_root" "skill" 'See `scripts/a#b.sh` for details.'
+make_skill "$r4_root" "skill" $'See `scripts/a#b.sh` for details.'
 assert_output_not_contains "a literal # in a backtick path is not treated as a URL fragment" \
   "does not resolve" "$lint_skills" "$tmp_dir/r4"
 
@@ -172,12 +172,12 @@ assert_lint_fails "a description over 250 characters" \
   "wordy/SKILL.md: description is 251 chars, exceeds 250" "$long_root"
 
 ref_root="$tmp_dir/dangling-reference"
-make_skill "$ref_root/dangling" "dangling" 'See `references/missing.md` for details.'
+make_skill "$ref_root/dangling" "dangling" $'See `references/missing.md` for details.'
 assert_lint_fails "a backticked references/ path that does not exist" \
   "dangling/SKILL.md: reference 'references/missing.md' does not resolve" "$ref_root"
 
 slash_root="$tmp_dir/slash-command"
-make_skill "$slash_root/selfcall" "selfcall" 'Run `/selfcall` first.'
+make_skill "$slash_root/selfcall" "selfcall" $'Run `/selfcall` first.'
 assert_lint_fails "a slash command for the skill's own name" \
   "selfcall/SKILL.md: found slash-command invocation '/selfcall'" "$slash_root"
 

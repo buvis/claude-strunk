@@ -17,7 +17,7 @@ jobs:
       - name: release checks (manifests, skill lint, compat table)
         run: dev/bin/release-checks
       - name: shellcheck
-        run: shellcheck dev/bin/lint-skills dev/bin/release-checks dev/bin/verify-compat
+        run: shellcheck dev/bin/lint-skills dev/bin/release-checks dev/bin/verify-compat dev/bin/release dev/tests/hooks.test.sh dev/tests/lint-skills.test.sh dev/tests/rulings.test.sh dev/tests/verify-compat-probes.test.sh dev/tests/verify-compat-table-crosscheck.test.sh
       - name: lint-skills and release-checks regression tests
         run: dev/tests/lint-skills.test.sh
       - name: verify-compat-probes regression tests

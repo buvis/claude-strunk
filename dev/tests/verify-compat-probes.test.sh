@@ -200,11 +200,11 @@ fi
 # would still need to get every one of these exactly right here, on py3.13
 # where all of them are on their "after" side (stdlib additions present,
 # backport always works).
-if printf '%s\n' "${matrix_out[$py313_idx]}" | grep -qxF "typing-typeis: ok" \
-  && printf '%s\n' "${matrix_out[$py313_idx]}" | grep -qxF "typing-extensions-typeis-backport: ok" \
-  && printf '%s\n' "${matrix_out[$py313_idx]}" | grep -qxF "copy-replace: ok" \
-  && printf '%s\n' "${matrix_out[$py313_idx]}" | grep -qxF "typing-readonly: ok" \
-  && printf '%s\n' "${matrix_out[$py313_idx]}" | grep -qxF "typevar-pep696-default: ok"; then
+if grep -qxF "typing-typeis: ok" <<<"${matrix_out[$py313_idx]}" \
+  && grep -qxF "typing-extensions-typeis-backport: ok" <<<"${matrix_out[$py313_idx]}" \
+  && grep -qxF "copy-replace: ok" <<<"${matrix_out[$py313_idx]}" \
+  && grep -qxF "typing-readonly: ok" <<<"${matrix_out[$py313_idx]}" \
+  && grep -qxF "typevar-pep696-default: ok" <<<"${matrix_out[$py313_idx]}"; then
   pass=$((pass + 1))
 else
   fail_test "distinct 3.13-boundary claims (typing-typeis, typing-readonly, typevar-pep696-default, copy-replace) and the always-on backport claim each report their own exact ok line on py3.13"
@@ -215,8 +215,8 @@ fi
 #     boundary, proving the probe is not hardcoded to one direction --------
 # pep758-except-syntax: "before" on py3.13 (unparenthesized except must
 # still fail to compile) and "after" on py3.14 (must compile).
-if printf '%s\n' "${matrix_out[$py313_idx]}" | grep -qxF "pep758-except-syntax: ok" \
-  && printf '%s\n' "${matrix_out[$py314_idx]}" | grep -qxF "pep758-except-syntax: ok"; then
+if grep -qxF "pep758-except-syntax: ok" <<<"${matrix_out[$py313_idx]}" \
+  && grep -qxF "pep758-except-syntax: ok" <<<"${matrix_out[$py314_idx]}"; then
   pass=$((pass + 1))
 else
   fail_test "pep758-except-syntax reports ok on both the before side (py3.13) and the after side (py3.14), not just one direction"
