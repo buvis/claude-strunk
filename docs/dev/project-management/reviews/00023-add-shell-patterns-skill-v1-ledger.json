@@ -118,5 +118,125 @@
     "issue": "Existing shell scripts break several rulings. The PRD explicitly requires reporting these violations and excludes repairs",
     "file": "docs/dev/project-management/autopilot/deferred/202612241334-deferred.json:41",
     "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "settled-deferral",
+    "severity": "high",
+    "issue": "Wrong ruling. `finished=1` as the last line replaces the script's exit status with 0 when the last command fails without tripping `set -e` (a negated command, or a failing left side of an and-list). `set -euo pipefail; ! true` exits 1, and the same with `finished=1` appended exits 0. The trap then sees a set flag and rc=0, so it keeps 0. No probe covers this case: the `eval \"$body\"` cases use only `echo $nope`, `:` and `exit 3`",
+    "file": "skills/shell-patterns/SKILL.md:24",
+    "reason": "rework cap reached; PRD stalled as cap_regression"
+  },
+  {
+    "cycle": 2,
+    "disposition": "settled-deferral",
+    "severity": "high",
+    "issue": "The new completion-flag example instructs every Bash 3.2 script to delete `$tmp_dir`. A script without temporary storage can inherit that variable and delete an unrelated directory. Remove cleanup from the generic example or explicitly require successful `mktemp -d` assignment before installing it.",
+    "file": "skills/shell-patterns/SKILL.md:24",
+    "reason": "rework cap reached; PRD stalled as cap_regression"
+  },
+  {
+    "cycle": 2,
+    "disposition": "settled-deferral",
+    "severity": "high",
+    "issue": "The replacement locale assertion can now fail, but the sixth required failure line remains outstanding. On a host with the en_US UTF-8 locale, invert the comparison at line 231, run `dev/tests/rulings.test.sh`, record the ruling 7 FAIL line, restore the comparison and rerun the gate.",
+    "file": "dev/tests/rulings.test.sh:231",
+    "reason": "rework cap reached; PRD stalled as cap_regression"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The new ruling 5 probes for bash 3.2 sit inside the `version 3.` block, but the else branch records skips only for rulings 8 and 9. On a bash 4+ /bin/bash (the ubuntu CI) they do not run, and neither the output nor the skip count says so. Add `skip_test \"no bash 3.2 (ruling 5 exit trap)\"` to the else branch",
+    "file": "dev/tests/rulings.test.sh:274",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The text check for the empty-array trap cannot fail. `rg -F \"bash 3.2 under\"` also matches \"On bash 3.2 under `set -eu`\" on SKILL.md:24, so it still passes if the empty-array sentence on SKILL.md:27 is deleted",
+    "file": "dev/tests/rulings.test.sh:312",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Both unbound-variable probes assume `nope` is absent from the caller's environment. An exported `nope` invalidates both tests. Add `unset nope` inside each child before exercising the failure.",
+    "file": "dev/tests/rulings.test.sh:258",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The read fixture deliberately word-splits `$cmd`, breaking ruling 9 in new probe code. Pass commands as positional arguments to `bash -c` and invoke `\"$@\"` inside the process substitution.",
+    "file": "dev/tests/rulings.test.sh:148",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The endless-output probe has no timeout. A regression that drains the stream would hang the release gate. Bound the child execution with the existing Python subprocess timeout pattern.",
+    "file": "dev/tests/rulings.test.sh:150",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Removing `local local_dir=inside` leaves all three trap checks green. Record and assert the local value inside `set_trap` before testing its disappearance after return.",
+    "file": "dev/tests/rulings.test.sh:199",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The completion fixture uses `eval` and parses combined status-command strings for three fixed cases. Pass a case name as an argument and dispatch with `case`, retaining all three expected statuses.",
+    "file": "dev/tests/rulings.test.sh:266",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The rollback instruction restores the confirmed unsafe deletion. Replace the blanket revert instruction with a rollback that preserves the print-only trap, as the same document's review log recommends.",
+    "file": "docs/dev/project-management/designs/00023-add-shell-patterns-skill-v1-rework-1-design.md:67",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The rework record confirms the trap regression proof remains outstanding. Temporarily remove `unset local_dir` from the print-only fixture, run `dev/tests/rulings.test.sh`, confirm all three trap checks fail, restore the line and rerun the suite.",
+    "file": "docs/dev/project-management/meta/assumptions.md:17",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The exit trap bullet sets `finished=1` \"as its last line (and before an early `exit 0`)\". A script that ends in `exit 0`, or in `exit \"$status\"` with status 0, never reaches a last-line flag, so it exits 1. Say: set it before each `exit` that can return 0, and as the last line otherwise",
+    "file": "skills/shell-patterns/SKILL.md:24",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The PRD asks for each ruling with its reason in one clause, in a lead line, table and short lists. The pipefail, trap and grep bullets are multi-sentence paragraphs with several remedies each. The 60-line limit passes (28) only because the lines are very long",
+    "file": "skills/shell-patterns/SKILL.md:23",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Dispatch `5f730c5c` has conflicting terminal records, first error and then success, although the review records Carl as failed. The metrics writer belongs to the external Autopilot workflow and falls outside this skill PRD.",
+    "file": "docs/dev/project-management/autopilot/dispatch-metrics.jsonl:277",
+    "reason": "single-voice"
   }
 ]
