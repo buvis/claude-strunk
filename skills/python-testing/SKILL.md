@@ -1,6 +1,6 @@
 ---
 name: python-testing
-description: Use when writing, fixing, or reviewing Python tests with pytest. Covers TDD, fixtures, mocking, parametrization, coverage. Triggers on "pytest", "python test", "conftest", "pytest.mark", "parametrize", "pytest fixture", "python mock".
+description: Use when writing, fixing, or reviewing Python tests with pytest. Covers fixtures, mocking, parametrization, coverage. Triggers on "pytest", "python test", "conftest", "pytest.mark", "parametrize", "pytest fixture", "python mock".
 ---
 
 # Python Testing
