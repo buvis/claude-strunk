@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **python-patterns**: dropped the Python 3.9 caveat on `X | Y` typing (3.9 is past its end of life).
 - **rust-testing**: dropped the blanket coverage target in favor of reading uncovered lines and gating by crate criticality.
 - **rust-patterns**: fixed the `.with_context` example - the format string now compiles for a `Path` argument.
+- **e2e-testing**: fixed the page object example to start the response wait before the triggering action, closing a race; "supplements unit tests" replaces a stray coverage-target mention; the config example now covers Firefox and WebKit, matching the stated cross-browser minimum.
 
 ## [0.3.0] - 2026-12-14
 

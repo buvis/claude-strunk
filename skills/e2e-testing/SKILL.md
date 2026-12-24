@@ -10,7 +10,7 @@ Playwright. Stable beats clever. Pick a side.
 ## Rulings
 
 - **Select by `data-testid` via `getByTestId()`**, never by text or CSS class. Text changes with copy; classes change with styling.
-- **Auto-waiting locators, never manual sleeps.** Both `locator.click()` and `page.click(sel)` auto-wait for actionability, but prefer locator actions (`page.getByTestId('x').click()`) — they re-query and retry; `page.click(sel)` is discouraged. `waitForTimeout` is always wrong — wait for a `waitForResponse`/`waitFor({ state })` condition instead.
+- **Auto-waiting locators, never manual sleeps.** Both `locator.click()` and `page.click(sel)` auto-wait for actionability, but prefer locator actions (`page.getByTestId('x').click()`) — they re-query and retry; `page.click(sel)` is discouraged. `waitForTimeout` is always wrong — wait for a `waitForResponse`/`waitFor({ state })` condition instead. Start the wait before the action that triggers the request, and await it after.
 - **Page Object Model.** Selectors and actions live in a page class; specs read as intent. One class per page/screen.
 - **Retries and `forbidOnly` on CI only.** Retries mask flake locally where you should be fixing it.
 - **Trace `on-first-retry`, screenshot/video `*-on-failure`.** Artifacts cost nothing until something breaks.
@@ -23,7 +23,7 @@ Playwright. Stable beats clever. Pick a side.
 4. **Cross-browser** — Chrome, Firefox, Safari minimum; check scrolling, motion, and fallbacks.
 5. **Responsive** — 320 / 375 / 768 / 1024 / 1440 / 1920. No overflow, touch works.
 
-Unit-test utilities, data transforms, and store logic. For highly visual components, visual regression carries more signal than brittle markup assertions — but it supplements coverage targets, it does not replace them.
+Unit-test utilities, data transforms, and store logic. For highly visual components, visual regression carries more signal than brittle markup assertions — but it supplements unit tests, it does not replace them.
 
 ## Page Object Model
 
@@ -35,8 +35,9 @@ export class ItemsPage {
 
   async goto() { await this.page.goto('/items') }
   async search(q: string) {
+    const response = this.page.waitForResponse(r => r.url().includes('/api/search'))
     await this.searchInput().fill(q)
-    await this.page.waitForResponse(r => r.url().includes('/api/search'))
+    await response
   }
 }
 ```
@@ -58,6 +59,8 @@ export default defineConfig({
   },
   projects: [
     { name: 'chromium', use: devices['Desktop Chrome'] },
+    { name: 'firefox', use: devices['Desktop Firefox'] },
+    { name: 'webkit', use: devices['Desktop Safari'] },
     { name: 'mobile-chrome', use: devices['Pixel 5'] },
   ],
 })
