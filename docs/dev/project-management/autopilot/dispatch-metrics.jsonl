@@ -156,3 +156,9 @@
 {"id":"e3a0d4e8","ended_at":1798122948,"elapsed_s":759,"outcome":"ok","detail":null}
 {"id":"72d59290","ended_at":1798122948,"elapsed_s":136,"outcome":"lost","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1798122960,"phase":"review","prd":"00019-harden-release-gate-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798122976,"phase":"review","prd":"00019-harden-release-gate-v1.md"}
+{"id":"c5d62c8b","kind":"pat","task":"6","queued_at":1798123010,"prompt_bytes":6588}
+{"id":"c5d62c8b","ended_at":1798123024,"elapsed_s":14,"outcome":"ok","detail":null}
+{"id":"91dc55b2","kind":"pat","task":"9","queued_at":1798123064,"prompt_bytes":4770}
+{"id":"91dc55b2","ended_at":1798123079,"elapsed_s":15,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798123114,"phase":"done","prd":"00019-harden-release-gate-v1.md"}
