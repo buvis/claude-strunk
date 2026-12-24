@@ -127,3 +127,21 @@
 {"id":"6ffebbcf","ended_at":1798121252,"elapsed_s":624,"outcome":"error","detail":"retry: exit 1"}
 {"id":"fbdb2314","ended_at":1798121403,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
 {"kind":"handoff","site":"build","edge":"leave","at":1798121403,"phase":"build","prd":"00018-harden-overengineering-skills-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798121419,"phase":"build","prd":"00019-harden-release-gate-v1.md"}
+{"id":"78844cf2","kind":"ivan","task":"1","queued_at":1798121623,"prompt_bytes":8303}
+{"id":"78844cf2","ended_at":1798121682,"elapsed_s":59,"outcome":"ok","detail":null}
+{"id":"18f385d2","kind":"ivan","task":"2","queued_at":1798121801,"prompt_bytes":7540}
+{"id":"18f385d2","ended_at":1798121827,"elapsed_s":26,"outcome":"ok","detail":null}
+{"id":"ff4e6963","kind":"pat","task":"2","queued_at":1798121844,"prompt_bytes":5361}
+{"id":"ff4e6963","ended_at":1798121861,"elapsed_s":17,"outcome":"ok","detail":"native agent; sonnet-run could not refresh login"}
+{"id":"bf4eef66","kind":"ivan","task":"3","queued_at":1798121868,"prompt_bytes":7617}
+{"id":"bf4eef66","ended_at":1798121936,"elapsed_s":68,"outcome":"ok","detail":null}
+{"id":"a8f85c23","kind":"pat","task":"3","queued_at":1798121943,"prompt_bytes":16781}
+{"id":"a8f85c23","ended_at":1798121954,"elapsed_s":11,"outcome":"ok","detail":"native agent"}
+{"id":"0892e01a","kind":"ivan","task":"4","queued_at":1798121961,"prompt_bytes":7862}
+{"id":"0892e01a","ended_at":1798122001,"elapsed_s":40,"outcome":"ok","detail":null}
+{"id":"e3309e3c","kind":"ivan","task":"5","queued_at":1798122017,"prompt_bytes":8180}
+{"id":"e3309e3c","ended_at":1798122071,"elapsed_s":54,"outcome":"ok","detail":"one missing space fixed by orchestrator"}
+{"id":"1bb7ae41","kind":"pat","task":"5","queued_at":1798122082,"prompt_bytes":9617}
+{"id":"1bb7ae41","ended_at":1798122102,"elapsed_s":20,"outcome":"ok","detail":"native agent; one LOW noted"}
+{"kind":"handoff","site":"build","edge":"leave","at":1798122136,"phase":"review","prd":"00019-harden-release-gate-v1.md"}

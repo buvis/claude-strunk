@@ -1,6 +1,6 @@
 # Project Capsule: claude-strunk
 
-Generated: 2026-12-22
+Generated: 2026-12-22 (Active Work refreshed 2026-12-24)
 
 ## Key Invariants
 
@@ -31,8 +31,8 @@ Generated: 2026-12-22
 ### Batch 202612241334
 - [x] 00016-fix-testing-rulings-v1.md (1 cycle)
 - [x] 00017-fix-web-rulings-v1.md (1 cycle, lane: solo/no_production_code)
-- [ ] 00018-harden-overengineering-skills-v1.md
-- [ ] 00019-harden-release-gate-v1.md
+- [parked] 00018-harden-overengineering-skills-v1.md (cap_regression at cycle 2/2 — see `prds/hold/`; triage stubs 00025-00027 minted; do not re-review or un-park from the loop)
+- [ ] 00019-harden-release-gate-v1.md (in progress, build/catchup done 2026-12-24)
 - [ ] 00020-add-catalog-check-v1.md
 - [ ] 00021-probe-python-rulings-v1.md
 - [ ] 00022-add-scheduled-run-and-freshness-v1.md
