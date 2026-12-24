@@ -141,6 +141,14 @@ check "read from a command with no output returns non-zero" [ "$status" -ne 0 ]
 status=0
 bash -c 'set -e; IFS= read -r l < <(echo one; exit 3)' || status=$?
 check "read hides the failure of the command it reads from" [ "$status" -eq 0 ]
+check "sed -n 1p keeps the failure of the command it reads from" \
+  [ "$(bash -c 'set -o pipefail; l=$( (echo one; exit 3) | sed -n 1p); echo $?')" = 3 ]
+check "read alone returns 1 on a last line with no newline" \
+  [ "$(bash -c 'IFS= read -r l < <(printf one); echo $?')" = 1 ]
+remedy="IFS= read -r l < <(\$cmd) || [ -n \"\$l\" ]; echo \"\$?:\$l\""
+check "the read remedy takes a last line with no newline" [ "$(cmd='printf one' bash -c "$remedy")" = 0:one ]
+check "the read remedy stops on endless output" [ "$(cmd=yes bash -c "$remedy" 2>/dev/null)" = 0:y ]
+check "the read remedy returns 1 on empty output" [ "$(cmd=true bash -c "$remedy")" = 1: ]
 
 # ruling 3: grep exits 1 on no match and 2 on a read error
 check "grep -c exits 1 on no match" [ "$(bash -c 'grep -c zz f >/dev/null; echo $?')" = 1 ]
@@ -246,6 +254,23 @@ if [[ "$system_bash" == *"version 3."* ]]; then
     [ "$(/bin/bash -c 'set -u; a=(); set -- ${a[@]+"${a[@]}"}; echo $#')" = 0 ]
   check "the array guard keeps each element of a filled array on bash 3.2" \
     [ "$(/bin/bash -c 'set -u; a=(one "two words"); set -- ${a[@]+"${a[@]}"}; echo $#')" = 2 ]
+  # ruling 5 on bash 3.2: the trap hides a `set -u` failure
+  status=0
+  /bin/bash -c 'set -u; trap "echo \$?" EXIT; echo "$nope"' >trap-rc 2>/dev/null || status=$?
+  check "on bash 3.2 an unbound variable exits 0 with an EXIT trap, which sees 0" [ "$status:$(<trap-rc)" = 0:0 ]
+  cat >finished.sh <<'EOF'
+set -euo pipefail
+finished=''
+tmp_dir=$(mktemp -d)
+trap 'rc=$?; rm -rf -- "$tmp_dir"; [ -n "$finished" ] || [ "$rc" -ne 0 ] || rc=1; exit "$rc"' EXIT
+eval "$body"
+finished=1
+EOF
+  for want in "1 echo \$nope" "0 :" "3 exit 3"; do
+    status=0
+    body="${want#* }" /bin/bash finished.sh >/dev/null 2>&1 || status=$?
+    check "the finished flag gives exit ${want%% *} for: ${want#* }" [ "$status" -eq "${want%% *}" ]
+  done
 else
   skip_test "no bash 3.2 (ruling 8)"
   skip_test "no bash 3.2 (ruling 9)"
@@ -277,6 +302,9 @@ check "shell-patterns states the exit 141 trap" rg -F -q -- "kill the writer wit
 check "shell-patterns states the grep exit status" rg -F -q -- "exit 1 on no match" "$shell_skill"
 check "shell-patterns states that local hides the status" rg -F -q -- "hides the exit status of the command" "$shell_skill"
 check "shell-patterns states the temporary directory" rg -F -q -- $'tmp_dir=$(mktemp -d)' "$shell_skill"
+check "shell-patterns states the global tmp_dir" rg -F -q -- "can run after a function's locals" "$shell_skill"
+check "shell-patterns states the read remedy" rg -F -q -- $'|| [ -n "$line" ]' "$shell_skill"
+check "shell-patterns states the finished flag" rg -F -q -- $'[ -n "$finished" ] || [ "$rc" -ne 0 ] || rc=1; exit "$rc"' "$shell_skill"
 check "shell-patterns states the CDPATH guard" rg -F -q -- "CDPATH='' cd --" "$shell_skill"
 check "shell-patterns states LC_ALL=C sort" rg -F -q -- "LC_ALL=C sort" "$shell_skill"
 check "shell-patterns states that macOS has bash 3.2" rg -F -q -- "macOS ships bash 3.2" "$shell_skill"
