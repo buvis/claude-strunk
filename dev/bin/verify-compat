@@ -25,7 +25,7 @@ tmp=$(mktemp)
 trap 'rm -f "$tmp"' EXIT
 
 for v in "${versions[@]}"; do
-  uv run --python "$v" --no-project --with typing_extensions \
+  uv run --python "$v" --no-project --with typing_extensions==4.16.0 \
     dev/bin/verify_compat_probes.py > "$tmp" || fail=1
 
   grep '^FAIL ' "$tmp" || true
