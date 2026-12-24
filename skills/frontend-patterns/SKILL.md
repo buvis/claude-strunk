@@ -20,7 +20,7 @@ let { items, variant = 'default' }: Props = $props()
 - **Derive with `$derived`, never `$effect`.** Using `$effect` to compute state from state is the #1 Svelte 5 footgun — it cascades and desyncs. `$effect` is for side effects (DOM, subscriptions, timers) only.
 - `$derived.by(() => {...})` when the computation needs a block, not an expression.
 - No memoization helpers. Runes are fine-grained by default; `$derived` is your `useMemo`.
-- Shared state: a class with `$state` fields (`export class Cart { items = $state([]) }`) reads cleaner than stores. Stores/context only when state must cross many component boundaries.
+- Shared state: a class with `$state` fields (`export class Cart { items = $state([]) }`) reads cleaner than stores. Stores/context only when state must cross many component boundaries. Runes compile only in `.svelte`, `.svelte.ts` and `.svelte.js` files. A module-level instance is shared across requests under SSR: create per-request state in a component or pass it through context.
 - Snippets replace slots. Reach for slots only for legacy interop.
 - Debounce with two values (`query` + `debounced`) and a small `$effect`, not by debouncing inside the render path.
 

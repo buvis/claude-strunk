@@ -14,7 +14,7 @@ Pick a side. These are the rulings, not a tutorial.
 | LCP | < 2.5s |
 | INP | < 200ms |
 | CLS | < 0.1 |
-| FCP | < 1.5s |
+| FCP | < 1.5s (stricter than the 1.8s "good" line of Google, on purpose) |
 | TBT | < 200ms |
 
 ## Bundle budget (gzipped)
@@ -28,7 +28,7 @@ Pick a side. These are the rulings, not a tutorial.
 ## Loading
 
 1. Inline critical above-the-fold CSS where justified.
-2. Preload the hero image and the primary font — nothing else.
+2. Preload the hero image and the primary font — nothing else. A font preload needs the `crossorigin` attribute, or the browser fetches the font twice.
 3. Defer non-critical CSS and JS.
 4. Dynamically `import()` heavy libraries.
 
