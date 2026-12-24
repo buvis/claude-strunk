@@ -1,0 +1,58 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The invariant table attributes the new release checks to the older commit `e02e37f`. Date the updated row separately to preserve the historical record.",
+    "file": "docs/invariants.md:17",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The CI step name lists only the previous checks. Simplify it to `release checks` so future gate additions cannot make the list stale.",
+    "file": ".github/workflows/lint.yml:17",
+    "reason": "single-voice; the step name is changed by the R2 sweep"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The release-checks header says only hooks.test.sh needs rg, but rulings.test.sh also calls rg (dev/tests/rulings.test.sh:32 and :88-93)",
+    "file": "dev/bin/release-checks:6",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The gate now runs pytest and pytest-asyncio unpinned, so a new upstream release or a cold cache with no network can block a release.",
+    "file": "dev/tests/rulings.test.sh:35",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The spec says the new lint cases are built with `make_skill`. The two description cases write the fixture with `printf`, because `make_skill` hard-codes a valid description.",
+    "file": "dev/tests/lint-skills.test.sh:161",
+    "reason": "single-voice; make_skill hard-codes a valid description, so it cannot build these two fixtures"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The supplied results omit the five required mutation outcomes. Disable each targeted lint rule independently in a scratch copy and record which matching fixture fails.",
+    "file": "dev/tests/lint-skills.test.sh:153",
+    "reason": "single-voice; verified this cycle: six lint-skills mutations on scratch copies each failed exactly the matching case"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The supplied results omit the empty-doctrine acceptance check. Run the hook suite in a scratch copy with an empty doctrine file and confirm the named nonempty check fails.",
+    "file": "dev/tests/hooks.test.sh:49",
+    "reason": "single-voice; verified this cycle: an empty doctrine on a scratch copy fails 'the doctrine is not empty'"
+  }
+]

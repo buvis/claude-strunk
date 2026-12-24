@@ -145,3 +145,14 @@
 {"id":"1bb7ae41","kind":"pat","task":"5","queued_at":1798122082,"prompt_bytes":9617}
 {"id":"1bb7ae41","ended_at":1798122102,"elapsed_s":20,"outcome":"ok","detail":"native agent; one LOW noted"}
 {"kind":"handoff","site":"build","edge":"leave","at":1798122136,"phase":"review","prd":"00019-harden-release-gate-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798122154,"phase":"review","prd":"00019-harden-release-gate-v1.md"}
+{"id":"f8007aa6","kind":"bob","task":"review-00019c1","queued_at":1798122189,"prompt_bytes":13316}
+{"id":"e3a0d4e8","kind":"carl","task":"review-00019c1","queued_at":1798122189,"prompt_bytes":6600}
+{"id":"e3a0d4e8","ended_at":1798122811,"elapsed_s":622,"outcome":"error","detail":"exit 1"}
+{"id":"72d59290","kind":"carl","task":"review-00019c1","queued_at":1798122812,"detail":"retry of e3a0d4e8"}
+{"id":"72d59290","ended_at":1798122823,"elapsed_s":11,"outcome":"error","detail":"retry: exit 1"}
+{"id":"f8007aa6","ended_at":1798122824,"elapsed_s":635,"outcome":"ok","detail":null}
+{"id":"f8007aa6","ended_at":1798122948,"elapsed_s":759,"outcome":"ok","detail":null}
+{"id":"e3a0d4e8","ended_at":1798122948,"elapsed_s":759,"outcome":"ok","detail":null}
+{"id":"72d59290","ended_at":1798122948,"elapsed_s":136,"outcome":"lost","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798122960,"phase":"review","prd":"00019-harden-release-gate-v1.md"}
