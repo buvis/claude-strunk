@@ -46,7 +46,9 @@ Observations: lane classification is not sticky across re-entry — `autopilot e
 
 ## Related context
 
-- No topic this session: the branch is master and no PRD is in `wip/`, so no engram query ran. The review files were harvested into engram on 2026-12-22; `reviews/202612130934-triage.md` failed to parse (it has no frontmatter).
+- topic: "harden overengineering skills and credit their source" (PRD 00018 title). Top hit beyond the PRD itself: `reviews/00009-absorb-ponytail-essence-v1-review-1.md:58` (R16, Blake) — flagged the "stop <skill>"/"normal mode" revert phrases and the extra `-M deps` metric as harmless ponytail carry-overs at port time. 00018 now removes those same "normal mode" lines as residue; Blake's review explains why they were there, not that they are newly wrong. `engram status --scope portfolio`: memory stale=23 dead=1; prd stale=82 dead=552; code stale=262 dead=690 (portfolio-wide, not specific to this repo).
+
+- Review harvest: several `docs/dev/tmp/*review*.md` scratch files failed to parse (missing frontmatter) — expected, they are scratch, not durable review files.
 
 ## GitHub State
 
