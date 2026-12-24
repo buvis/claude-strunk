@@ -58,7 +58,7 @@ Organize modules by **domain, not by type** — `auth/`, `orders/`, `db/`, each 
 - `let` by default; `let mut` only where mutation is required.
 - Take `&str`, not `String`; `&[T]`, not `Vec<T>` — in function parameters. "Pass `&T`" is not enough: `&String` and `&Vec<T>` still force the caller to own a heap allocation you never needed.
 - `impl Into<String>` for constructors that must own a `String` — callers pass `&str` or `String` and neither allocates twice.
-- Add context on the way up: `.with_context(|| format!("failed to read {path}"))?`. An error without the path it failed on is a bug report you cannot action.
+- Add context on the way up: `.with_context(|| format!("failed to read {}", path.display()))?`. An error without the path it failed on is a bug report you cannot action.
 - **Sealed traits** — put a `Sealed` supertrait in a private module to block external implementations of a trait you must stay free to extend.
 - A repository is a **trait**, and it carries `Send + Sync` the moment it crosses a thread or an async runtime — which, for a repository, is always. `pub trait OrderRepository: Send + Sync`.
 

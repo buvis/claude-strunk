@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **python-testing**: corrected the async-test ruling - an unmarked `async def` test does not run under pytest 8.4+ (it fails rather than being silently skipped) and the `--strict-markers` ruling now names the `PytestUnknownMarkWarning` it prevents.
 - **python-patterns**: dropped the Python 3.9 caveat on `X | Y` typing (3.9 is past its end of life).
+- **rust-testing**: dropped the blanket coverage target in favor of reading uncovered lines and gating by crate criticality.
+- **rust-patterns**: fixed the `.with_context` example - the format string now compiles for a `Path` argument.
 
 ## [0.3.0] - 2026-12-14
 

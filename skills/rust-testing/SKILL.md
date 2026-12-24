@@ -5,7 +5,7 @@ description: Use when writing, fixing, or reviewing Rust tests. Covers unit, int
 
 # Rust Testing
 
-TDD: failing test first, then the code. Unit tests in a `#[cfg(test)] mod tests`; integration tests in `tests/`. Coverage target 80% general, 90%+ on public APIs, 100% on critical business logic; exclude generated and FFI code.
+Every new behavior and every bug fix ships a test that would catch its regression. Unit tests in a `#[cfg(test)] mod tests`; integration tests in `tests/`. No blanket coverage target: read the uncovered lines, hold critical business logic near 100%, and exclude generated and FFI code.
 
 ## Rulings
 
@@ -13,7 +13,7 @@ TDD: failing test first, then the code. Unit tests in a `#[cfg(test)] mod tests`
 - **`#[should_panic(expected = "...")]`** — always pin the message substring. A bare `#[should_panic]` passes on the wrong panic.
 - **Async:** `#[tokio::test]`. Wrap anything that could hang in `tokio::time::timeout(Duration::..., fut)` — don't trust an implicit timeout.
 - **Benchmarks:** `criterion`, and wrap inputs in `std::hint::black_box(...)` so the optimizer can't delete the work you're measuring. (`criterion::black_box` is deprecated since criterion 0.6; `std::hint::black_box` is stable from Rust 1.66.)
-- **Coverage:** `cargo llvm-cov --fail-under-lines 80` in CI (install via `taiki-e/install-action`).
+- **Coverage:** `cargo llvm-cov` (install via `taiki-e/install-action` in CI) and read the uncovered lines. Gate with `--fail-under-lines <N>` only on a crate whose critical paths justify a number.
 - **Doc-tests** are tests: every public example in `///` must compile and run. Mark non-running examples `no_run` or `ignore` deliberately, not by accident.
 
 ## Layout
