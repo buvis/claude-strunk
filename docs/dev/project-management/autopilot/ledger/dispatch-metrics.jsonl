@@ -208,3 +208,4 @@
 {"kind":"handoff","site":"build","edge":"resume","at":1798125847,"phase":"build","prd":"00020-add-catalog-check-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1798125854,"phase":"done","prd":"00020-add-catalog-check-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1798125874,"phase":"build","prd":"00020-add-catalog-check-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798125878,"phase":"build","prd":"00021-probe-python-rulings-v1.md"}

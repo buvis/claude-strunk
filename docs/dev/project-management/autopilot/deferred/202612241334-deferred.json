@@ -27,6 +27,13 @@
       "cycle": 2,
       "prd": "00018-harden-overengineering-skills-v1.md",
       "op_id": "b56ddcad1403-dd1"
+    },
+    {
+      "type": "stall",
+      "site": "sub_skill_fail",
+      "detail": "design-solution failed twice with 1 open blocker (rg -F matches substrings). Fix is written in designs/00021-probe-python-rulings-v1-design.md, paragraph Whole lines, not reviewer-verified. To resume, move the PRD from hold to backlog.",
+      "op_id": "5b8516533ece",
+      "prd": "00021-probe-python-rulings-v1.md"
     }
   ]
 }
