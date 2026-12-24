@@ -87,3 +87,5 @@
 {"kind":"handoff","site":"review","edge":"leave","at":1797165164,"phase":"done","prd":"00009-absorb-ponytail-essence-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1797165191,"phase":"done","prd":"00009-absorb-ponytail-essence-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1797165272,"phase":"done","prd":"00009-absorb-ponytail-essence-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798115704,"phase":"build","prd":"00016-fix-testing-rulings-v1.md"}
+{"kind":"handoff","site":"build","edge":"leave","at":1798116463,"phase":"review","prd":"00016-fix-testing-rulings-v1.md"}

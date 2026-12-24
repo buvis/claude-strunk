@@ -28,7 +28,7 @@ Generated: 2026-12-22
 
 ## Active Work
 
-- No PRD in `wip/`. Backlog: 00016 to 00024, from the evolution assessment of 2026-12-22. Order and release points: `docs/dev/project-management/audit-results/evolution-roadmap-2026-12-22.md`.
+- PRD 00016 in `wip/` (batch 202612241334): fix wrong/conflicting rulings in testing and Rust skills plus one new probe `dev/tests/rulings.test.sh`. Fast-track lane was tried and fell back to full (`uncardable`: the card renderer found no `test_*.py`/`test_*.sh` named in the PRD). Remaining backlog: 00017 to 00024, from the evolution assessment of 2026-12-22. Order and release points: `docs/dev/project-management/audit-results/evolution-roadmap-2026-12-22.md`.
 - Intake: 00015 (probe every compat row, deferred), 00025 (install channel, owner decision), 00026 (ship ruling delivery, owner decision).
 - The worktree plan `plans/next-master.md` has no open step. Its scope is the follow-ups of the backlog review of 2026-12-10; the roadmap is not in it.
 - Done since the last capsule: batch 202612130934 (PRDs 00003, 00004, 00007, 00009), its triage, v0.3.0 (2026-12-14), the cutover from ponytail (2026-12-22).
