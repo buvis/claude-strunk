@@ -220,18 +220,17 @@ check "the script-directory cd works for a script name with a space" contains \
   "$(CDPATH="$shell_dir/other" bash "sub/my script.sh")" "/shell/sub"
 
 # ruling 7: the order of sort depends on the locale
-c_order=$(printf 'a\nB\n' | LC_ALL=C sort)
-check "LC_ALL=C sort puts B before a" [ "$c_order" = $'B\na' ]
+check "LC_ALL=C sort puts B before a" [ "$(printf 'a\nB\n' | LC_ALL=C sort)" = $'B\na' ]
 locales=$(locale -a 2>/dev/null) || true
 utf8_locale=""
 for name in en_US.utf8 en_US.UTF-8; do
   if [[ $'\n'"$locales"$'\n' == *$'\n'"$name"$'\n'* ]]; then utf8_locale="$name"; fi
 done
-if [ -n "$utf8_locale" ] \
-  && [ "$(printf 'a\nB\n' | LC_ALL="$utf8_locale" sort)" != "$c_order" ]; then
-  pass=$((pass + 1))
+if [ -n "$utf8_locale" ]; then
+  check "sort under $utf8_locale puts a before B" \
+    [ "$(printf 'a\nB\n' | LC_ALL="$utf8_locale" sort)" = $'a\nB' ]
 else
-  skip_test "no en_US UTF-8 locale that changes the sort order (ruling 7)"
+  skip_test "no en_US UTF-8 locale (ruling 7)"
 fi
 
 # rulings 8 and 9: what bash 3.2 does not have
