@@ -182,22 +182,22 @@ made_dir=$(bash make-tmp.sh)
 check "the script makes a temporary directory" [ -n "$made_dir" ]
 check "the EXIT trap removes the temporary directory" [ ! -e "$made_dir" ]
 
+# The trap only prints: without the unset it sees the caller's local_dir, and
+# that value must never reach a delete.
 cat >trap-local.sh <<'EOF'
 set -euo pipefail
-make_dir() {
-  local local_dir
-  local_dir=$(mktemp -d)
-  trap 'rm -rf -- "$local_dir"' EXIT
-  printf '%s\n' "$local_dir"
+unset local_dir
+set_trap() {
+  local local_dir=inside
+  trap 'printf "%s\n" "$local_dir"' EXIT
 }
-make_dir
+set_trap
 EOF
 status=0
-left_dir=$(bash trap-local.sh 2>trap-error) || status=$?
-check "an EXIT trap that names a function's local fails under set -u" [ "$status" -ne 0 ]
+trap_out=$(local_dir=inherited bash trap-local.sh 2>trap-error) || status=$?
+check "an EXIT trap that names a function's local fails under set -u once the function returns" [ "$status" -ne 0 ]
 check "that trap finds the local unbound" contains "$(<trap-error)" "local_dir: unbound variable"
-check "that trap leaves the directory behind" [ -d "$left_dir" ]
-rm -rf -- "$left_dir"
+check "the fixture unsets an inherited local_dir before its trap runs" [ -z "$trap_out" ]
 
 # ruling 6: an inherited CDPATH sends a relative cd elsewhere
 check "an inherited CDPATH captures a relative cd" contains \
