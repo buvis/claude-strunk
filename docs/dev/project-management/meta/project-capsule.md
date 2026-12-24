@@ -30,6 +30,7 @@ Generated: 2026-12-22
 
 ### Batch 202612241334
 - [x] 00016-fix-testing-rulings-v1.md (1 cycle)
+- [ ] 00017-fix-web-rulings-v1.md (in progress, lane: solo/no_production_code, design: skip)
 
 Observations: lane classification is not sticky across re-entry — `autopilot enter`'s frontmatter normalization re-derives `lane`/`lane_effective` from the PRD text on every Phase 0 pass, which overwrote this PRD's `full`/`uncardable` fallback (set after the fast-track card renderer found it uncardable) back to `fast-track`/`card_sized` mid-review, after tasks 1-8 had already run in the full lane and cycle 1 had converged with tasks 7-8 queued for the Tail sweep. Restored `lane_effective`/`lane_reason` by hand before resuming; a PRD re-entered mid-build after this reclassification should be checked against its actual task/review state before trusting the lane the entry step reports. Remaining backlog: 00017 to 00024, from the evolution assessment of 2026-12-22. Order and release points: `docs/dev/project-management/audit-results/evolution-roadmap-2026-12-22.md`.
 - Intake: 00015 (probe every compat row, deferred), 00025 (install channel, owner decision), 00026 (ship ruling delivery, owner decision).
