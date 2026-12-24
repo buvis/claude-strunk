@@ -5,7 +5,7 @@ description: Use when writing, fixing, or reviewing Python tests with pytest. Co
 
 # Python Testing
 
-TDD: write the failing test (RED), make it pass (GREEN), refactor. One behavior per test. No logic in tests. Coverage target 80%, higher on critical paths.
+Every new behavior and every bug fix ships a test that would catch its regression; for a bug fix, watch the test fail once against the old code. One behavior per test. No logic in tests. No blanket coverage target: coverage is a lens for finding untested logic, and critical paths (money, auth, data loss) deserve near-full coverage.
 
 ## Rulings
 
@@ -27,10 +27,10 @@ TDD: write the failing test (RED), make it pass (GREEN), refactor. One behavior 
 
 **Config**
 - One config in `pyproject.toml` (`[tool.pytest.ini_options]`), not a separate `pytest.ini`.
-- `--strict-markers` so a typo'd marker fails instead of silently passing.
+- `--strict-markers` so a typo'd marker fails instead of passing with only a `PytestUnknownMarkWarning`.
 - Register custom markers — e.g. `slow`, `@pytest.mark.unit`, `@pytest.mark.integration` — so `--strict-markers` catches a typo.
 - Coverage locally: `pytest --cov=src --cov-report=term-missing` — the missing-line report is the point; a bare percentage is not actionable.
 
 **Async (pytest-asyncio)**
-- Default mode is `strict`: an async test with no `@pytest.mark.asyncio` is silently not collected. Set `asyncio_mode = "auto"` in `[tool.pytest.ini_options]` to drop the per-test marker.
+- Default mode is `strict`: an async test with no `@pytest.mark.asyncio` does not run. pytest 8.4+ fails it ("async def functions are not natively supported"); older pytest skips it with a warning. Set `asyncio_mode = "auto"` in `[tool.pytest.ini_options]` to drop the per-test marker.
 - Use `@pytest_asyncio.fixture` for async fixtures in strict mode.

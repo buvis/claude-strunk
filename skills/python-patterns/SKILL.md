@@ -11,7 +11,7 @@ Pick a side. These are the rulings, not a tutorial.
 
 | Rule | Why |
 |------|-----|
-| `X \| Y`, not `Union[X, Y]` | 3.10+ runtime syntax; clearer. On 3.9 it parses only under `from __future__ import annotations` and still breaks `get_type_hints`/`isinstance` — keep `Optional`/`Union` if you support 3.9. |
+| `X \| Y`, not `Union[X, Y]` | Runtime syntax since 3.10; clearer. |
 | `Protocol`, not `ABC`, for duck typing | Structural typing; no inheritance you don't control. |
 | `@dataclass(frozen=True)` for immutable records, plain `dataclass` only when you must mutate, `NamedTuple` for lightweight immutable rows | Pydantic only when you need validation. |
 | `raise New(...) from e` | Marks the explicit cause. A bare `raise New()` still chains implicitly ("During handling..."); use `from None` to suppress. |
