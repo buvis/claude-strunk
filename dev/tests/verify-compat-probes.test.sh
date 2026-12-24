@@ -54,7 +54,7 @@ matrix_index_of() {
 
 for v in "${matrix_versions[@]}"; do
   ec=0
-  out=$(uv run --python "$v" --no-project --with typing_extensions "$probes" 2>&1) || ec=$?
+  out=$(uv run --python "$v" --no-project --with typing_extensions==4.16.0 "$probes" 2>&1) || ec=$?
   matrix_out+=("$out")
   matrix_exit+=("$ec")
 done
