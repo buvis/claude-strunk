@@ -14,3 +14,15 @@
 - A stamp dated in the future passes.
 - An impossible `LINT_SKILLS_TODAY` makes the linter exit 1 with no message (test seam only).
 - "Today" is the local date, not UTC.
+
+### Task 5: Tail sweep, dev/bin/lint-skills (replaces the Task 2 notes on anywhere-on-a-line, future dates and `LINT_SKILLS_TODAY`)
+
+- A stamp is a line that opens a "facts checked" comment; prose that quotes one is ignored.
+- A stamp-form line inside a fenced code block is still checked.
+- An empty `LINT_SKILLS_TODAY` falls back to the system clock.
+- A stamp line with CRLF endings counts as mistyped.
+- Other letter case (`Facts Checked`) is not detected.
+
+### Task 6: Tail sweep, dev/bin/verify-compat
+
+- `VERIFY_COMPAT_TODAY` is checked for form and month/day ranges, not for calendar validity (30 February passes).
