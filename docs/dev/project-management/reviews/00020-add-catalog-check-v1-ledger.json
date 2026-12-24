@@ -1,0 +1,122 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Only tokens that contain the literal `${CLAUDE_PLUGIN_ROOT}` are checked. A missing script written as `$CLAUDE_PLUGIN_ROOT/...` or as a relative path passes silently",
+    "file": "dev/bin/check-catalog:162",
+    "reason": "the approved design (Risks) limits rule 4 to ${CLAUDE_PLUGIN_ROOT} tokens, as the PRD rule is written"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "A skill whose frontmatter `description` is YAML-quoted fails the gate (\"quoted description is not supported\"), even when every README phrase is in it. Rule 2 asks only that the phrases occur. `lint-skills` accepts and unquotes this form (dev/bin/lint-skills:94), and YAML needs quotes for a description that contains \": \". Unquote the value instead of rejecting it; the test at dev/tests/check-catalog.test.sh:290 asserts the rejection and must change too",
+    "file": "dev/bin/check-catalog:72",
+    "reason": "single-voice; the approved design supports only a plain one-line description and fails loud on another form"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The substring check accepts `postminimalism`, although the PRD requires the word `minimalism`. Use a case-sensitive word-boundary match and add a regression fixture.",
+    "file": "dev/bin/check-catalog:117",
+    "reason": "single-voice; confirmed, but the design specifies a substring match"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "A malformed hook suppresses missing-script violations from valid sibling hooks. Validate each entry independently and test a missing script alongside an entry without `command`.",
+    "file": "dev/bin/check-catalog:134",
+    "reason": "single-voice; the gate still fails with a shape message"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "A missing `skills/` directory and an empty README table produce a successful zero-skill summary. Report the missing directory explicitly and add a fixture.",
+    "file": "dev/bin/check-catalog:27",
+    "reason": "single-voice; confirmed for the script alone"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "YAML block indicators such as `description: >` pass as descriptions when the README row has no phrases. Reject block scalar indicators and test both folded and literal descriptions.",
+    "file": "dev/bin/check-catalog:63",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Python's JSON decoder accepts `NaN` and `Infinity` in otherwise valid objects. Reject nonstandard constants through `parse_constant` and add a malformed JSON fixture.",
+    "file": "dev/bin/check-catalog:122",
+    "reason": "single-voice; confirmed, no effect on the four rules"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Deeply nested JSON can raise `RecursionError` outside the exception handler. Catch it and test that the checker reports the affected file without a traceback.",
+    "file": "dev/bin/check-catalog:180",
+    "reason": "single-voice; confirmed, the gate still fails (exit 1)"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "`assert_rejects` launches the checker three times and accepts diagnostics written exclusively to stderr. Capture one invocation, check its exit status and stdout separately, and inspect both streams for tracebacks.",
+    "file": "dev/tests/check-catalog.test.sh:88",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The checker scans the skill directories twice on success. Collect the names once and reuse them for row validation and the summary.",
+    "file": "dev/bin/check-catalog:185",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The assumption ledger replaces PRD 00007's recorded decisions with PRD 00020's assumptions. Restore the earlier section and append the new section.",
+    "file": "docs/dev/project-management/meta/assumptions.md:3",
+    "reason": "refuted: the assumption ledger is per plan and is replaced by rule (work/references/attempt-logging.md)"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The non-string hook command guard has no fixture: every `command` in the test file is a string. Without the guard, `shlex.split` on a number gives a traceback, which the contract forbids, and no test would catch that. Add a `\"command\": 5` case.",
+    "file": "dev/bin/check-catalog:145",
+    "reason": "single-voice; the guard was run and works"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Unrequested style drift on an existing line: the space before `>` was removed (`'{\"plugins\": ['>\"$scratch/...`). Restore the single-space form `[' >\"$scratch/...`.",
+    "file": "dev/tests/lint-skills.test.sh:277",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Any hook entry without a string `command` (for example a `prompt`-type hook) fails the check as a wrong-shape hooks.json. Rule 4 asks only that the file parses and that script paths in commands exist",
+    "file": "dev/bin/check-catalog:139",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The missing-`python3` startup behavior remains untested. Start Claude Code with the plugin enabled and `python3` absent from PATH. Confirm the hook error appears and the doctrine is absent.",
+    "file": "README.md:30",
+    "reason": "single-voice; needs an interactive Claude Code start"
+  }
+]
