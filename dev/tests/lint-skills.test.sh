@@ -195,6 +195,98 @@ make_skill "$digit_root/numbered" "numbered" "## Steps
 assert_lint_fails "a bare-digit sibling at another level" \
   "numbered/SKILL.md: numbered heading \"2. Second\" at line 7 is level 4" "$digit_root"
 
+# --- a facts-checked stamp is a real date, at most 365 days old -------------
+# LINT_SKILLS_TODAY fixes "today", so no case depends on the day it runs.
+unset LINT_SKILLS_TODAY
+
+stamp() {
+  printf '<!-- facts checked: %s -->' "$1"
+}
+
+# Passes when one output line holds both the SKILL.md path and "facts checked".
+assert_stamp_violation() {
+  local desc="$1" path="$2" line
+  shift 2
+  while IFS= read -r line; do
+    if [[ "$line" == *"$path"* && "$line" == *"facts checked"* ]]; then
+      pass=$((pass + 1))
+      return
+    fi
+  done < <("$@" 2>&1 || true)
+  fail_test "$desc (expected a 'facts checked' line naming $path)"
+}
+
+# $2 is today, $3 is the stamp date, $4 is the expected exit status.
+assert_stamp() {
+  local desc="$1" today="$2" date="$3" want="$4" root
+  root=$(mktemp -d "$tmp_dir/stamp.XXXXXX")
+  make_skill "$root/dated" "dated" "$(stamp "$date")"
+  assert_exit "$desc" "$want" env LINT_SKILLS_TODAY="$today" "$lint_skills" "$root"
+  if [ "$want" -ne 0 ]; then
+    assert_stamp_violation "$desc: violation line" "$root/dated/SKILL.md" \
+      env LINT_SKILLS_TODAY="$today" "$lint_skills" "$root"
+  fi
+}
+
+assert_stamp "a stamp 366 days old fails" 2027-03-01 2026-02-28 1
+assert_stamp "a stamp 10 days old passes" 2027-03-01 2027-02-19 0
+assert_stamp "a stamp exactly 365 days old passes" 2027-03-01 2026-03-01 0
+assert_stamp "a stamp 365 days old across a leap day passes" 2028-03-01 2027-03-02 0
+assert_stamp "a stamp 366 days old across a leap day fails" 2028-03-01 2027-03-01 1
+assert_stamp "a stamp is aged against LINT_SKILLS_TODAY, not the clock: old" \
+  2031-07-10 2026-12-22 1
+assert_stamp "a stamp is aged against LINT_SKILLS_TODAY, not the clock: fresh" \
+  2019-07-10 2019-07-01 0
+assert_stamp "a stamp with month 13 and day 40 fails" 2027-01-01 2026-13-40 1
+assert_stamp "a stamp of 30 February fails" 2026-03-10 2026-02-30 1
+assert_stamp "a stamp of 29 February in a common year fails" 2027-03-10 2027-02-29 1
+assert_stamp "a stamp of 29 February in a leap year passes" 2028-03-10 2028-02-29 0
+
+clock_root="$tmp_dir/stamp-clock"
+make_skill "$clock_root/ancient" "ancient" "$(stamp 2000-01-01)"
+assert_exit "without LINT_SKILLS_TODAY an ancient stamp fails on the system clock" \
+  1 "$lint_skills" "$clock_root"
+
+# Only the exact stamp form counts; other dated text is not a stamp.
+unstamped_root="$tmp_dir/stamp-none"
+make_skill "$unstamped_root/plain" "plain"
+make_skill "$unstamped_root/reviewed" "reviewed" "<!-- facts reviewed: 2000-01-01 -->"
+make_skill "$unstamped_root/prose" "prose" "The facts checked on 2000-01-01 were few."
+assert_exit "skills with no stamp pass" \
+  0 env LINT_SKILLS_TODAY=2027-03-01 "$lint_skills" "$unstamped_root"
+
+# Every skill is checked, and only the stale ones are named.
+mixed_root="$tmp_dir/stamp-mixed"
+make_skill "$mixed_root/api" "api" "$(stamp 2027-02-19)"
+make_skill "$mixed_root/api-v2" "api-v2" "$(stamp 2025-01-15)"
+make_skill "$mixed_root/cli" "cli"
+make_skill "$mixed_root/web" "web" "## Top
+
+$(stamp 2024-06-30)"
+mixed_lint=(env LINT_SKILLS_TODAY=2027-03-01 "$lint_skills" "$mixed_root")
+assert_exit "stale stamps among fresh skills fail the lint" 1 "${mixed_lint[@]}"
+assert_stamp_violation "a stale stamp in a middle skill is named" \
+  "$mixed_root/api-v2/SKILL.md" "${mixed_lint[@]}"
+assert_stamp_violation "a stale stamp in the last skill is named" \
+  "$mixed_root/web/SKILL.md" "${mixed_lint[@]}"
+assert_output_not_contains "a fresh stamp is not named" \
+  "$mixed_root/api/SKILL.md" "${mixed_lint[@]}"
+
+# Every stamp line in a file is checked, not only the first or the last.
+assert_second_stamp() {
+  local desc="$1" first="$2" second="$3" root
+  root=$(mktemp -d "$tmp_dir/stamps.XXXXXX")
+  make_skill "$root/twice" "twice" "$(stamp "$first")
+
+$(stamp "$second")"
+  assert_exit "$desc" 1 env LINT_SKILLS_TODAY=2027-03-01 "$lint_skills" "$root"
+  assert_stamp_violation "$desc: violation line" "$root/twice/SKILL.md" \
+    env LINT_SKILLS_TODAY=2027-03-01 "$lint_skills" "$root"
+}
+
+assert_second_stamp "a stale stamp after a fresh one fails" 2027-02-19 2025-01-15
+assert_second_stamp "a stale stamp before a fresh one fails" 2025-01-15 2027-02-19
+
 # --- the repo's own skills/ still lints clean ------------------------------
 assert_exit "the repo's real skills/ directory lints clean" 0 "$lint_skills" "$repo_root/skills"
 
