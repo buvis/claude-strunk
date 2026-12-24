@@ -377,6 +377,9 @@ assert_bad_stamp "a stale stamp line after a quoted one still fails" 2027-03-01 
   "Old example: $(stamp 2001-05-05)
 
 $(stamp 2025-01-15)"
+assert_bad_stamp "a stale indented stamp line fails" 2027-03-01 "- item
+
+  $(stamp 2025-01-15)"
 
 assert_stamp "a stamp dated today passes" 2027-03-01 2027-03-01 0
 assert_stamp "a stamp dated today passes at a year end" 2029-12-31 2029-12-31 0

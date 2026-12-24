@@ -275,7 +275,7 @@ day_number() {
 # in the future and at most 365 days old.
 check_facts_stamp() {
   local skill_md="$1" n=0 line date day
-  local opening='^<!--[[:space:]]*facts checked'
+  local opening='^[[:space:]]*<!--[[:space:]]*facts checked'
   local stamp='^<!-- facts checked: ([0-9]{4}-[0-9]{2}-[0-9]{2}) -->$'
   while IFS= read -r line || [ -n "$line" ]; do
     [[ "$line" =~ $opening ]] || continue
