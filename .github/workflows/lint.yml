@@ -26,3 +26,5 @@ jobs:
         run: dev/tests/verify-compat-table-crosscheck.test.sh
       - name: hook and harvest-debt regression tests
         run: dev/tests/hooks.test.sh
+      - name: rulings regression tests
+        run: dev/tests/rulings.test.sh
