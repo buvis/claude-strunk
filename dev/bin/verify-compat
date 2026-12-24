@@ -14,15 +14,24 @@ export UV_PYTHON_PREFERENCE=only-managed
 
 versions=(3.11 3.12 3.13 3.14 3.15)
 
-# End of life of the floor (versions[0]), and the date 90 days before it.
-# Change both when you raise the floor. Dates compare as YYYYMMDD integers.
+# End of life of the floor (versions[0]). Change it when you raise the floor.
 floor_end=2027-10-31
-floor_warn=2027-08-02
 today="${VERIFY_COMPAT_TODAY:-$(date +%F)}"
-if [ "${today//-/}" -gt "${floor_end//-/}" ]; then
+if ! [[ "$today" =~ ^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$ ]]; then
+  echo "Error: VERIFY_COMPAT_TODAY '$today' is not a YYYY-MM-DD date" >&2
+  exit 1
+fi
+# Shell arithmetic only: BSD and GNU date add days with different flags.
+day_number() {
+  local y=$((10#${1:0:4})) m=$((10#${1:5:2})) d=$((10#${1:8:2}))
+  if ((m <= 2)); then y=$((y - 1)) m=$((m + 12)); fi
+  echo $((365 * y + y / 4 - y / 100 + y / 400 + (153 * (m - 3) + 2) / 5 + d))
+}
+days_left=$(($(day_number "$floor_end") - $(day_number "$today")))
+if [ "$days_left" -lt 0 ]; then
   echo "Error: the compat floor ${versions[0]} expired on $floor_end. Raise the floor in skills/check-python-compat/references/compat-table.md and in dev/bin/verify-compat." >&2
   exit 1
-elif [ "${today//-/}" -ge "${floor_warn//-/}" ]; then
+elif [ "$days_left" -le 90 ]; then
   echo "WARNING: the compat floor ${versions[0]} ends on $floor_end. Plan to raise it." >&2
 fi
 

@@ -327,5 +327,15 @@ else
   fail_date_test "$name"
 fi
 
+for day in 2027/11/01 2027-11-1 2027-13-01 tomorrow; do
+  name="a malformed VERIFY_COMPAT_TODAY ($day) is rejected by name"
+  run_compat_on "$day"
+  if [ "$date_exit" -ne 0 ] && grep -qF "VERIFY_COMPAT_TODAY '$day'" <<<"$date_out"; then
+    pass_test "$name"
+  else
+    fail_date_test "$name"
+  fi
+done
+
 echo "verify-compat-probes.test.sh: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
