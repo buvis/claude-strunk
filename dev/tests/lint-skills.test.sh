@@ -245,9 +245,13 @@ assert_release_checks() {
   fi
 }
 
-mkdir -p "$scratch/skills/missing-skill-md"
-assert_release_checks "release-checks fails when a skill has no SKILL.md" fail "missing SKILL.md"
-rm -rf "$scratch/skills/missing-skill-md"
+# One name sorts before the valid skill and one after it: every directory counts.
+for missing in a-missing z-missing; do
+  mkdir -p "$scratch/skills/$missing"
+  assert_release_checks "release-checks fails when skill $missing has no SKILL.md" fail \
+    "$missing/ missing SKILL.md"
+  rm -rf "$scratch/skills/$missing"
+done
 
 make_skill "$scratch/skills/bad-name" "other-name"
 assert_release_checks "release-checks fails on a lint-skills violation" fail \
@@ -264,12 +268,21 @@ printf '{"plugins": [{"version": "9.9.9"}]}' >"$scratch/.claude-plugin/marketpla
 assert_release_checks "release-checks fails on a plugin/marketplace version drift" fail \
   "version drift"
 
-printf '{"plugins": [' >"$scratch/.claude-plugin/marketplace.json"
+plugin_version=$(jq -er '.version' "$scratch/.claude-plugin/plugin.json")
+printf '{"plugins": [{"version": "%s"}]}' "${plugin_version%.*}.$((${plugin_version##*.} + 1))" \
+  >"$scratch/.claude-plugin/marketplace.json"
+assert_release_checks "release-checks fails on a drift in the patch number only" fail \
+  "version drift"
+
+printf '{"plugins": ['>"$scratch/.claude-plugin/marketplace.json"
 assert_release_checks "release-checks fails on a manifest that does not parse" fail \
   "marketplace.json does not parse"
 
-# Two missing versions are equal as text ("null"); they must not pass.
 printf '{"plugins": [{}]}' >"$scratch/.claude-plugin/marketplace.json"
+assert_release_checks "release-checks fails when only marketplace.json carries no version" fail \
+  "no version in marketplace.json"
+
+# Two missing versions are equal as text ("null"); they must not pass.
 printf '{}' >"$scratch/.claude-plugin/plugin.json"
 assert_release_checks "release-checks fails when the manifests carry no version" fail \
   "no version in plugin.json"
@@ -284,11 +297,21 @@ assert_release_checks "release-checks fails when the compat table disagrees with
   "TABLE MISMATCH: pep758-except-syntax:"
 cp "$repo_root/skills/check-python-compat/references/compat-table.md" "$scratch_table"
 
-printf '#!/usr/bin/env bash\necho HOOKS-TEST-MARKER\nexit 1\n' >"$scratch/dev/tests/hooks.test.sh"
+# The exit status alone must fail the run, whatever the script prints.
+for gate in check-catalog:CATALOG-MARKER lint-skills:LINT-MARKER verify-compat:COMPAT-MARKER; do
+  script="${gate%%:*}"
+  marker="${gate#*:}"
+  printf '#!/usr/bin/env bash\necho %s\nexit 1\n' "$marker" >"$scratch/dev/bin/$script"
+  assert_release_checks "release-checks fails when $script exits 1" fail "$marker"
+  cp "$repo_root/dev/bin/$script" "$scratch/dev/bin/$script"
+done
+
+# Exit 3: any non-zero status must fail the run, not only 1.
+printf '#!/usr/bin/env bash\necho HOOKS-TEST-MARKER\nexit 3\n' >"$scratch/dev/tests/hooks.test.sh"
 assert_release_checks "release-checks fails when hooks.test.sh fails" fail "HOOKS-TEST-MARKER"
 printf '#!/usr/bin/env bash\nexit 0\n' >"$scratch/dev/tests/hooks.test.sh"
 
-printf '#!/usr/bin/env bash\necho RULINGS-TEST-MARKER\nexit 1\n' >"$scratch/dev/tests/rulings.test.sh"
+printf '#!/usr/bin/env bash\necho RULINGS-TEST-MARKER\nexit 3\n' >"$scratch/dev/tests/rulings.test.sh"
 assert_release_checks "release-checks fails when rulings.test.sh fails" fail "RULINGS-TEST-MARKER"
 printf '#!/usr/bin/env bash\nexit 0\n' >"$scratch/dev/tests/rulings.test.sh"
 
