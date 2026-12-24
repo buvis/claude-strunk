@@ -38,7 +38,7 @@
     {
       "type": "unverified-criterion",
       "question": "00023 success criterion: each of the six probes (rulings 2, 3, 4, 6, 7, 10) fails when its expected result is inverted",
-      "assumption": "Not run: warden blocks a direct run of dev/tests/rulings.test.sh in unattended mode, and no other route was used. Closes when an attended session runs the six inversions. Also open: repo scripts break rulings 2, 3, 5, 6, 9, 10, 11 (list in the implementor report: dev/bin/lint-skills, verify-compat, release and dev/tests); README intro does not name shell; skills/rust-patterns holds $1 that Claude Code can rewrite.",
+      "assumption": "Partly run: review cycle 1 inverted all six; 2, 3, 4, 6 and 10 failed as required and 7 was skipped. Commit 75ff9c2 makes the ruling 7 probe able to fail, but its inversion was not run again: warden denied a direct run of dev/tests/rulings.test.sh in the rework session. Closes when an attended session inverts the ruling 7 locale check and sees FAIL. Also open: repo scripts break rulings 2, 3, 5, 6, 9, 10, 11, each line listed in docs/dev/project-management/audit-results/shell-ruling-breaks-2026-12-24.md; README intro does not name shell; skills/rust-patterns holds $1 that Claude Code can rewrite.",
       "prd": "00023-add-shell-patterns-skill-v1.md"
     }
   ]
