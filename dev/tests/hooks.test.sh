@@ -6,6 +6,9 @@
 # run what a user gets. Needs jq, python3 and rg.
 set -euo pipefail
 
+# The owner's opt-out must not leak into the cases that expect the doctrine.
+unset STRUNK_NO_DOCTRINE
+
 repo_root="$(cd "$(dirname "$0")/../.." && pwd)"
 doctrine="$repo_root/hooks/doctrine.txt"
 

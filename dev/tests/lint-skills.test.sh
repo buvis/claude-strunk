@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Regression tests for dev/bin/lint-skills (the R1-R9 review findings) and
 # for each gate of dev/bin/release-checks: SKILL.md present, lint-skills,
-# manifests parse and agree on the version, verify-compat. These previously
-# existed only as one-off fixture runs during review (see PRD
+# manifests parse and agree on the version, verify-compat, hooks.test.sh,
+# rulings.test.sh. The first cases previously existed only as one-off fixture runs during review (see PRD
 # 00003-add-release-skill-lint-v1, review finding R13).
 set -euo pipefail
 
@@ -271,6 +271,10 @@ cp "$repo_root/skills/check-python-compat/references/compat-table.md" "$scratch_
 printf '#!/usr/bin/env bash\necho HOOKS-TEST-MARKER\nexit 1\n' >"$scratch/dev/tests/hooks.test.sh"
 assert_release_checks "release-checks fails when hooks.test.sh fails" fail "HOOKS-TEST-MARKER"
 printf '#!/usr/bin/env bash\nexit 0\n' >"$scratch/dev/tests/hooks.test.sh"
+
+printf '#!/usr/bin/env bash\necho RULINGS-TEST-MARKER\nexit 1\n' >"$scratch/dev/tests/rulings.test.sh"
+assert_release_checks "release-checks fails when rulings.test.sh fails" fail "RULINGS-TEST-MARKER"
+printf '#!/usr/bin/env bash\nexit 0\n' >"$scratch/dev/tests/rulings.test.sh"
 
 assert_release_checks "release-checks passes when every gate is clean" pass
 
