@@ -20,8 +20,6 @@ Pick a side. These are the rulings, not a tutorial.
 
 ## Naming (PEP 8)
 
-`snake_case` for modules, functions, variables. `CapWords` for classes. `UPPER_SNAKE_CASE` for constants. Leading `_` for internal names.
-
 **Never name a `.py` file in kebab-case.** `my-script.py` is not importable (`import my-script` is a `SyntaxError`). Kebab-case belongs only in the `pyproject.toml` distribution name and the CLI command, both of which map to a `snake_case` module.
 
 ## Traps
@@ -31,10 +29,6 @@ Pick a side. These are the rulings, not a tutorial.
 def bad(items=[]): ...
 def good(items=None):
     items = [] if items is None else items
-
-# Bare except — swallows SystemExit, KeyboardInterrupt
-try: ...
-except Exception as e: ...        # name the exception
 
 # __slots__ kills __dict__ and dynamic attributes — use only on fixed,
 # memory-sensitive classes you won't extend.
@@ -49,11 +43,7 @@ Avoid `from module import *`. Use `isinstance`, never `type(x) ==`.
 
 ## Toolchain
 
-**black** to format, **isort** for imports, **ruff** to lint. Type annotations on every function signature — no exceptions for "obvious" returns.
-
-## Resources and laziness
-
-Context managers (`with`) for anything holding a resource. Generators for lazy iteration over anything you would otherwise materialize into a list.
+**ruff** to format, sort imports and lint (`ruff format`, `ruff check`). Type annotations on every function signature — no exceptions for "obvious" returns.
 
 ## Security
 

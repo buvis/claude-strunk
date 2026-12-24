@@ -31,6 +31,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **python-patterns**: the toolchain ruling now names `ruff` alone for formatting, import sorting and linting, in place of `black`, `isort` and `ruff`.
+- **python-patterns**: removed lines that restate a model's default (the PEP 8 case list, the resources and generators paragraph) and the bare-except trap, which `ruff check` reports with no config.
 - **harvest-debt**: removed the unused "normal mode" revert phrase and the ponytail port-history note.
 - **review-overengineering**, **audit-overengineering**: removed the unused "normal mode" revert phrases.
 - **readme**: added a Credits section naming the ponytail plugin and its license as the source of the doctrine and the three over-engineering skills.
