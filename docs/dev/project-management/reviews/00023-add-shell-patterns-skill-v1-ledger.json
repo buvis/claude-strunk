@@ -1,0 +1,122 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "high",
+    "issue": "PRD success criterion not met: the six probe inversions (rulings 2, 3, 4, 6, 7, 10) were never run, so there are no six failure lines. It is recorded as `unverified-criterion`",
+    "file": "docs/dev/project-management/autopilot/deferred/202612241334-deferred.json:41",
+    "reason": "closed by a run: 5 of 6 inversions fail as required, lines in the review file; the ruling 7 gap is R6"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Ruling 3 differs from the spec. The spec says to write the or-true form where no match is a valid result. The skill tells the reader to test for status 1, limits or-true to cases where every failure is harmless, and adds a separate `rc=0; grep -q ...` idiom. The change may be technically better, but it is not the specified ruling",
+    "file": "skills/shell-patterns/SKILL.md:24",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The spec says \"No ruling beyond the eleven\", but the skill adds content: where `set -e` is off (line 14), \"keep tmp_dir global\" (line 16), the `grep -q` pipe trap (line 23), the `grep -q` rc idiom (line 24) and the empty-array guard (line 26)",
+    "file": "skills/shell-patterns/SKILL.md:26",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "A failed UTF-8 sort can count as a pass because empty output differs from the C sort. Capture the exit status before comparing the output",
+    "file": "dev/tests/rulings.test.sh:223",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The Bash version check converts execution errors into compatibility skips. Check the command status explicitly and distinguish an unsupported version from a failed version query",
+    "file": "dev/tests/rulings.test.sh:230",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The plain-function `set -e` probe accepts any failure that produces no output. Capture the child status and require exit 1 as well as empty output",
+    "file": "dev/tests/rulings.test.sh:114",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The skill states that an empty read returns 1, but its probe accepts every nonzero status. Require exit 1 to test the stated fact",
+    "file": "dev/tests/rulings.test.sh:140",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Three consecutive pipeline probes duplicate status capture and comparison. Extend `run_with_sigpipe` to accept the expected status and description, preserving the timeout and individual failure messages",
+    "file": "dev/tests/rulings.test.sh:124",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "PRD ruling 10 limits `printf '%s\\n'` over `echo` to data that can start with a dash or hold a backslash. The table rule drops that limit, so a model may replace every `echo`, and the new probe code itself uses `echo` (dev/tests/rulings.test.sh:24). Put the qualifier back in the rule cell",
+    "file": "skills/shell-patterns/SKILL.md:17",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The spec asks for each reason in one clause and for short lists. The ruling 1, 3 and 5 reasons run to several clauses or sentences, and the ruling 3 bullet is a long paragraph with two code recipes",
+    "file": "skills/shell-patterns/SKILL.md:24",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The spec asks for probes for rulings 2, 3, 4, 6, 7 and 10. The test also adds probes for rulings 1, 5 and 9, bash 4 controls and a placeholder check. On hosts without bash 3.2, the extra ruling 9 skip also raises the skipped count",
+    "file": "dev/tests/rulings.test.sh:110",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Existing scripts break ruling 6 (a relative `cd` without an empty `CDPATH`): dev/tests/rulings.test.sh:7, dev/bin/release:7, dev/tests/hooks.test.sh:12, dev/tests/check-catalog.test.sh:7, dev/tests/lint-skills.test.sh:10, dev/tests/verify-compat-probes.test.sh:22, dev/tests/verify-compat-table-crosscheck.test.sh:9. The success criterion needs each one listed",
+    "file": "dev/tests/rulings.test.sh:7",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Existing scripts break ruling 5: dev/bin/verify-compat:46 uses `mktemp` without `-d`, and dev/tests/verify-compat-probes.test.sh:234 makes a temporary directory with no EXIT trap. The success criterion needs both listed",
+    "file": "dev/tests/verify-compat-probes.test.sh:234",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The private delivery hook does not name `shell-patterns`. The hook lives outside this repository and the PRD excludes its integration",
+    "file": "docs/dev/project-management/designs/00023-add-shell-patterns-skill-v1-design.md:110",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Existing shell scripts break several rulings. The PRD explicitly requires reporting these violations and excludes repairs",
+    "file": "docs/dev/project-management/autopilot/deferred/202612241334-deferred.json:41",
+    "reason": "single-voice"
+  }
+]
