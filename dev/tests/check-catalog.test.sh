@@ -248,6 +248,20 @@ new_tree missing-readme
 rm "$tree/README.md"
 assert_rejects "a missing README.md" "README.md: "
 
+new_tree no-section
+printf '# Demo\n\n## Later\n\n| Skill | Use |\n|---|---|\n%s\n' "$alpha_row" >"$tree/README.md"
+assert_rejects "a README with no What's inside heading" \
+  "README.md: no skill table under \"## What's inside\""
+
+# Both paths are directories on disk, but neither is a skill.
+for name in ../hooks .hidden; do
+  rm -rf "$tmp_dir/fixture trees/not-a-skill"
+  new_tree not-a-skill
+  write_readme "$tree" "$alpha_row"$'\n| `'"$name"$'` | text |'
+  assert_violations "a row that names a directory that is not a skill is a violation: $name" \
+    "README.md: table row '$name' names no directory under skills/"
+done
+
 # --- rule 2: phrases --------------------------------------------------------
 # "body words" is in the skill body only. "First rule" differs in case only.
 for phrase in "absent words" "body words" "First rule"; do
@@ -292,6 +306,45 @@ rm "$tree/skills/alpha/SKILL.md"
 assert_rejects "a skill directory with no SKILL.md" \
   "skills/alpha/SKILL.md: no frontmatter description"
 
+# The description is read for every row, also for a row with no phrase.
+plain_row=$'| `alpha` | text with no phrase |'
+
+new_tree plain-row-no-description
+write_skill "$tree" alpha "license: MIT"
+write_readme "$tree" "$plain_row"
+assert_violations "a row with no phrase still needs a frontmatter description" \
+  "skills/alpha/SKILL.md: no frontmatter description"
+
+new_tree plain-row-missing-skill-file
+rm "$tree/skills/alpha/SKILL.md"
+write_readme "$tree" "$plain_row"
+assert_violations "a row with no phrase still needs a SKILL.md" \
+  "skills/alpha/SKILL.md: no frontmatter description"
+
+new_tree plain-row-quoted
+write_skill "$tree" alpha 'description: "Use when the first rule applies."'
+write_readme "$tree" "$plain_row"
+assert_violations "a row with no phrase still rejects a quoted description" \
+  "skills/alpha/SKILL.md: quoted description is not supported"
+
+new_tree late-frontmatter
+write_readme "$tree" "$plain_row"
+printf -- 'Prose first.\n---\nname: alpha\ndescription: Use when the first rule applies.\n---\n' \
+  >"$tree/skills/alpha/SKILL.md"
+assert_violations "a frontmatter block that opens after line 1 gives no description" \
+  "skills/alpha/SKILL.md: no frontmatter description"
+
+new_tree nested-description
+write_readme "$tree" "$plain_row"
+write_skill "$tree" alpha $'metadata:\n  description: Use when the first rule applies.'
+assert_violations "an indented description key is not the skill description" \
+  "skills/alpha/SKILL.md: no frontmatter description"
+
+new_tree dashes-in-description
+write_skill "$tree" alpha "description: Use when the first rule --- or the last words --- apply."
+write_readme "$tree" $'| `alpha` | "first rule", "last words" |'
+assert_clean "three dashes inside a description do not end the frontmatter" 1
+
 # --- rule 3: manifests ------------------------------------------------------
 for text in "Rulings only." "Rulings and build Minimalism."; do
   rm -rf "$tmp_dir/fixture trees/plugin-word"
@@ -323,7 +376,41 @@ for file in .claude-plugin/plugin.json .claude-plugin/marketplace.json hooks/hoo
   assert_rejects "a missing $file" "$file: "
 done
 
+new_tree plugin-no-description
+printf '{"name": "minimalism"}\n' >"$tree/.claude-plugin/plugin.json"
+assert_rejects "a plugin.json with no description key" ".claude-plugin/plugin.json: "
+
+for text in '{}' '{"plugins": []}' '{"plugins": [{"name": "minimalism"}]}'; do
+  rm -rf "$tmp_dir/fixture trees/marketplace-shape"
+  new_tree marketplace-shape
+  printf '%s\n' "$text" >"$tree/.claude-plugin/marketplace.json"
+  assert_rejects "a marketplace.json with no plugin description: $text" \
+    ".claude-plugin/marketplace.json: "
+done
+
 # --- rule 4: hook file ------------------------------------------------------
+new_tree hooks-no-key
+printf '{}\n' >"$tree/hooks/hooks.json"
+assert_rejects "a hooks.json with no hooks object" "hooks/hooks.json: "
+
+new_tree second-token
+cat >"$tree/hooks/hooks.json" <<'EOF'
+{"hooks": {"SessionStart": [{"hooks": [
+  {"type": "command", "command": "python3 ${CLAUDE_PLUGIN_ROOT}/hooks/demo.py ${CLAUDE_PLUGIN_ROOT}/hooks/gone.py"}
+]}]}}
+EOF
+assert_violations "every plugin-root token of one command is checked" \
+  $'hooks/hooks.json: script path \'${CLAUDE_PLUGIN_ROOT}/hooks/gone.py\' does not exist'
+
+new_tree directory-token
+cat >"$tree/hooks/hooks.json" <<'EOF'
+{"hooks": {"SessionStart": [{"hooks": [
+  {"type": "command", "command": "python3 ${CLAUDE_PLUGIN_ROOT}/hooks"}
+]}]}}
+EOF
+assert_violations "a directory is not a hook script" \
+  $'hooks/hooks.json: script path \'${CLAUDE_PLUGIN_ROOT}/hooks\' does not exist'
+
 new_tree missing-hook-script
 rm "$tree/hooks/demo.py"
 assert_violations "a hook command whose script is missing is a violation" \
@@ -362,6 +449,33 @@ printf '{"description": "Rulings only."}\n' >"$tree/.claude-plugin/plugin.json"
 assert_violations "two violations of different rules are reported in one run" \
   "README.md: no table row for skill 'beta'
 .claude-plugin/plugin.json: plugin description does not contain \"minimalism\""
+
+# An unreadable file must not hide the violations of the other files.
+for file in README.md .claude-plugin/plugin.json .claude-plugin/marketplace.json; do
+  for damage in missing malformed; do
+    # README.md has no malformed form that is a parse error.
+    if [ "$file $damage" = "README.md malformed" ]; then continue; fi
+    rm -rf "$tmp_dir/fixture trees/unreadable"
+    new_tree unreadable
+    rm "$tree/$file" "$tree/hooks/demo.py"
+    if [ "$damage" = malformed ]; then printf '{"plugins": [\n' >"$tree/$file"; fi
+    assert_rejects "a $damage $file with a missing hook script" "$file: "
+    assert_output_contains "a $damage $file does not hide a missing hook script" \
+      $'hooks/hooks.json: script path \'${CLAUDE_PLUGIN_ROOT}/hooks/demo.py\' does not exist' \
+      "$check_catalog" "$tree"
+  done
+done
+
+new_tree unreadable-hooks
+add_beta
+printf '{"hooks": \n' >"$tree/hooks/hooks.json"
+printf '{"description": "Rulings only."}\n' >"$tree/.claude-plugin/plugin.json"
+assert_rejects "a malformed hooks.json with other violations" "hooks/hooks.json: "
+assert_output_contains "a malformed hooks.json does not hide a missing row" \
+  "README.md: no table row for skill 'beta'" "$check_catalog" "$tree"
+assert_output_contains "a malformed hooks.json does not hide a manifest violation" \
+  '.claude-plugin/plugin.json: plugin description does not contain "minimalism"' \
+  "$check_catalog" "$tree"
 
 # --- repo root --------------------------------------------------------------
 # A copy of the script inside a broken tree, run from another directory.
