@@ -287,6 +287,113 @@ $(stamp "$second")"
 assert_second_stamp "a stale stamp after a fresh one fails" 2027-02-19 2025-01-15
 assert_second_stamp "a stale stamp before a fresh one fails" 2025-01-15 2027-02-19
 
+# --- a bad LINT_SKILLS_TODAY is reported by name ----------------------------
+# One run must exit non-zero and print the variable and its value on one line.
+assert_bad_today() {
+  local desc="$1" value="$2" root="$3" actual=0 out line
+  out=$(env LINT_SKILLS_TODAY="$value" "$lint_skills" "$root" 2>&1) || actual=$?
+  while IFS= read -r line; do
+    if [ "$actual" -ne 0 ] && [[ "$line" == *LINT_SKILLS_TODAY* && "$line" == *"$value"* ]]; then
+      pass=$((pass + 1))
+      return
+    fi
+  done <<<"$out"
+  fail_test "$desc (got exit $actual, expected a line naming LINT_SKILLS_TODAY and '$value')"
+  printf '%s\n' "$out" >&2
+}
+
+today_root="$tmp_dir/today-stamped"
+make_skill "$today_root/dated" "dated" "$(stamp 2027-02-19)"
+
+for value in yesterday 20270301 2027/03/01 2027-3-01 2027-03-1 2027-03-01x x2027-03-01; do
+  assert_bad_today "LINT_SKILLS_TODAY '$value' is rejected as malformed" "$value" "$today_root"
+done
+for value in 2027-02-30 2027-02-29 2027-04-31 2027-13-01 2027-00-10 2027-03-00; do
+  assert_bad_today "LINT_SKILLS_TODAY '$value' is rejected as no calendar date" \
+    "$value" "$today_root"
+done
+assert_bad_today "a malformed LINT_SKILLS_TODAY fails even with no stamp to age" \
+  tomorrow "$unstamped_root"
+assert_bad_today "an impossible LINT_SKILLS_TODAY fails even with no stamp to age" \
+  2026-02-30 "$unstamped_root"
+assert_exit "a leap day is a valid LINT_SKILLS_TODAY" \
+  0 env LINT_SKILLS_TODAY=2028-02-29 "$lint_skills" "$unstamped_root"
+
+# --- a stamp quoted inside a prose line is not a stamp ----------------------
+quoted_root="$tmp_dir/stamp-quoted"
+make_skill "$quoted_root/old" "old" "Old example: $(stamp 2000-01-01)"
+make_skill "$quoted_root/future" "future" "Write $(stamp 2062-12-22) at the end."
+make_skill "$quoted_root/impossible" "impossible" "- Never write $(stamp 2026-13-40) here."
+make_skill "$quoted_root/mistyped" "mistyped" "Wrong form: <!--facts checked: 2026-12-2--> fails."
+make_skill "$quoted_root/ticked" "ticked" "Use \`$(stamp 2001-05-05)\` as the form."
+assert_exit "stamp forms quoted in prose lines pass, whatever their date" \
+  0 env LINT_SKILLS_TODAY=2027-03-01 "$lint_skills" "$quoted_root"
+
+# --- mistyped and future-dated stamps ---------------------------------------
+# Passes when exactly one output line holds both the path and "facts checked".
+assert_one_stamp_line() {
+  local desc="$1" path="$2" line count=0
+  shift 2
+  while IFS= read -r line; do
+    if [[ "$line" == *"$path"* && "$line" == *"facts checked"* ]]; then
+      count=$((count + 1))
+    fi
+  done < <("$@" 2>&1 || true)
+  if [ "$count" -eq 1 ]; then
+    pass=$((pass + 1))
+  else
+    fail_test "$desc (expected 1 'facts checked' line naming $path, got $count)"
+  fi
+}
+
+# $2 is today, $3 is the whole skill body, which holds one bad stamp line.
+assert_bad_stamp() {
+  local desc="$1" today="$2" body="$3" root
+  root=$(mktemp -d "$tmp_dir/bad-stamp.XXXXXX")
+  make_skill "$root/dated" "dated" "$body"
+  assert_exit "$desc" 1 env LINT_SKILLS_TODAY="$today" "$lint_skills" "$root"
+  assert_one_stamp_line "$desc: violation line" "$root/dated/SKILL.md" \
+    env LINT_SKILLS_TODAY="$today" "$lint_skills" "$root"
+}
+
+for line in \
+  '<!-- facts checked: 2027-02-2 -->' \
+  '<!-- facts checked: 2027-2-19 -->' \
+  '<!--facts checked: 2027-02-19-->' \
+  '<!-- facts checked: 2027-02-19-->' \
+  '<!--  facts checked: 2027-02-19 -->' \
+  '<!-- facts checked 2027-02-19 -->' \
+  '<!-- facts checked: 2027/02/19 -->' \
+  '<!-- facts checked: -->' \
+  '<!-- facts checked: 2027-02-19' \
+  '<!-- facts checked: 2027-02-19 --> and more' \
+  '<!-- facts checked: 2027-02-19 --> '; do
+  assert_bad_stamp "the mistyped stamp line '$line' fails" 2027-03-01 "$line"
+done
+assert_bad_stamp "a mistyped stamp after a fresh one fails" 2027-03-01 "$(stamp 2027-02-19)
+
+<!-- facts checked: 2027-02-2 -->"
+assert_bad_stamp "a stale stamp line after a quoted one still fails" 2027-03-01 \
+  "Old example: $(stamp 2001-05-05)
+
+$(stamp 2025-01-15)"
+
+assert_stamp "a stamp dated today passes" 2027-03-01 2027-03-01 0
+assert_stamp "a stamp dated today passes at a year end" 2029-12-31 2029-12-31 0
+assert_bad_stamp "a stamp dated tomorrow fails" 2027-03-01 "$(stamp 2027-03-02)"
+assert_bad_stamp "a stamp dated tomorrow across a year end fails" 2029-12-31 "$(stamp 2030-01-01)"
+assert_bad_stamp "a stamp with a mistyped far-future year fails" 2027-03-01 "$(stamp 2062-12-22)"
+assert_bad_stamp "a future stamp after a fresh one fails" 2027-03-01 "$(stamp 2027-02-19)
+
+$(stamp 2027-04-01)"
+
+future_clock_root="$tmp_dir/stamp-future-clock"
+make_skill "$future_clock_root/ahead" "ahead" "$(stamp 2999-01-01)"
+assert_exit "without LINT_SKILLS_TODAY a far-future stamp fails on the system clock" \
+  1 "$lint_skills" "$future_clock_root"
+assert_one_stamp_line "a far-future stamp on the system clock is named" \
+  "$future_clock_root/ahead/SKILL.md" "$lint_skills" "$future_clock_root"
+
 # --- the repo's own skills/ still lints clean ------------------------------
 assert_exit "the repo's real skills/ directory lints clean" 0 "$lint_skills" "$repo_root/skills"
 
