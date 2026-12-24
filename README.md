@@ -70,8 +70,10 @@ git clone git@github.com:buvis/claude-plugins.git ../claude-plugins
 ```
 
 Repo-specific pre-release checks live in `dev/bin/release-checks`; CI runs
-the same script. They need `jq` and [`uv`](https://docs.astral.sh/uv/): the
-compat-table probes run on Python 3.11 to 3.15, and `uv` downloads those
+the same script. They need `jq`, `python3`, `rg`
+([ripgrep](https://github.com/BurntSushi/ripgrep)) and
+[`uv`](https://docs.astral.sh/uv/): the hook and ruling tests run, and the
+compat-table probes run on Python 3.11 to 3.15. `uv` downloads those
 interpreters on first use.
 
 ## Credits
