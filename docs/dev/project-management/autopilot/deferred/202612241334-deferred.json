@@ -1,0 +1,32 @@
+{
+  "batch_id": "202612241334",
+  "items": [
+    {
+      "type": "stall",
+      "site": "cap_regression",
+      "detail": "R1 2ca1a2d R2 2ca1a2d",
+      "op_id": "b56ddcad1403",
+      "prd": "00018-harden-overengineering-skills-v1.md"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "R1 (with R5): the ruling \"A comment-prefixed hit is always real debt\" at skills/harvest-debt/SKILL.md:24 is false - the scan hits ordinary header comments (dev/bin/release-checks:2) and quoted marker examples in this repo s own docs, and a model following the skill would ledger them. Introduced by the cycle 1 rework commit 2ca1a2d.",
+      "severity": "high",
+      "consensus": "3/3",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00018-harden-overengineering-skills-v1.md",
+      "op_id": "b56ddcad1403-dd0"
+    },
+    {
+      "type": "cap-overflow",
+      "issue": "R2 (with R3): the ruling that the line-start branch \"catches a marker opening an indented docstring\" at skills/harvest-debt/SKILL.md:23 is false - a marker on the docstring opening line (\"\"\"strunk: ...) does not match, and the hooks.test.sh:85 fixture has no quotes so it cannot detect this. Introduced by the cycle 1 rework commit 2ca1a2d.",
+      "severity": "high",
+      "consensus": "2/3",
+      "reason": "rework cap reached with this finding unresolved",
+      "cycle": 2,
+      "prd": "00018-harden-overengineering-skills-v1.md",
+      "op_id": "b56ddcad1403-dd1"
+    }
+  ]
+}

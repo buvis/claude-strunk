@@ -94,5 +94,61 @@
     "issue": "Compact markers such as `# strunk:shortcut` no longer match. The design explicitly accepts this restriction from the proposed PRD pattern, so changing the syntax is outside this review cycle.",
     "file": "skills/harvest-debt/SKILL.md:17",
     "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "Regression: the old pattern found `# strunk:note` and a `# strunk:` whose note wraps to the next line; the required trailing space now drops both, including legacy `ponytail:` debt. The space is only needed to keep bare YAML keys out of the line-start branch, so the comment-prefix branch does not need it. The skill documents the loss instead of avoiding it.",
+    "file": "skills/harvest-debt/SKILL.md:17",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "🟡",
+    "issue": "The fixtures test scan matches only. Add a ledger acceptance case containing a YAML value, a quoted marker example and a genuine docstring marker. Require exactly one ledger row for the genuine marker.",
+    "file": "dev/tests/hooks.test.sh:89",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "The example of a line-start hit to drop, \"a bare YAML key\", can never be a hit: the pattern needs colon-space, and the `h.yml` assertion proves a bare `strunk:` is excluded. The case meant is a key with a value (`strunk: true`). The same wording is in the changelog (CHANGELOG.md:24).",
+    "file": "skills/harvest-debt/SKILL.md:27",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "\"Say so when that happens\" cannot be followed: a compact or wrapped marker is not in the scan output, so the model never sees that it happened. Fix: state the limit in the final report, or give a second search for `(strunk|ponytail):` with no space after it.",
+    "file": "skills/harvest-debt/SKILL.md:32",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "The new ruling that a compact marker (`strunk:shortcut`) is missed has no probe in its commit (2ca1a2d changes only the skill and CHANGELOG), against AGENTS.md invariant 1. Fix: add one \"not found\" fixture for it to the harvest block.",
+    "file": "dev/tests/hooks.test.sh:85",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "The PRD did not ask for the new judgement rule that drops line-start hits, and it can remove the docstring markers this work was meant to catch. Its \"bare YAML key\" example is also off, because `strunk:` with nothing after the colon never matches.",
+    "file": "skills/harvest-debt/SKILL.md:25",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "⚪",
+    "issue": "Dispatch `8c1a2a99` records both failure and success despite the review reporting Carl failed. Correcting duplicate terminal events belongs to the Autopilot dispatcher, outside this PRD.",
+    "file": "docs/dev/project-management/autopilot/dispatch-metrics.jsonl:119",
+    "reason": "single-voice"
   }
 ]
