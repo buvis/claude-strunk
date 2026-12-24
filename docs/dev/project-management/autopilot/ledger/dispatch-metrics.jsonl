@@ -89,3 +89,13 @@
 {"kind":"handoff","site":"done","edge":"leave","at":1797165272,"phase":"done","prd":"00009-absorb-ponytail-essence-v1.md"}
 {"kind":"handoff","site":"build","edge":"resume","at":1798115704,"phase":"build","prd":"00016-fix-testing-rulings-v1.md"}
 {"kind":"handoff","site":"build","edge":"leave","at":1798116463,"phase":"review","prd":"00016-fix-testing-rulings-v1.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798116494,"phase":"review","prd":"00016-fix-testing-rulings-v1.md"}
+{"id":"8dea8d12","kind":"bob","task":"review-20261224-c1","queued_at":1798116541,"prompt_bytes":13341}
+{"id":"66e36cec","kind":"carl","task":"review-20261224-c1","queued_at":1798116541,"prompt_bytes":6612}
+{"id":"2f7c9905","kind":"carl","task":"review-20261224-c1","queued_at":1798116640,"detail":"retry of 66e36cec"}
+{"id":"8dea8d12","ended_at":1798116801,"elapsed_s":260,"outcome":"ok","detail":null}
+{"id":"2f7c9905","ended_at":1798116803,"elapsed_s":163,"outcome":"error","detail":"retry: exit 1"}
+{"id":"8dea8d12","ended_at":1798116976,"elapsed_s":435,"outcome":"ok","detail":null}
+{"id":"2f7c9905","ended_at":1798116976,"elapsed_s":336,"outcome":"ok","detail":null}
+{"id":"66e36cec","ended_at":1798117021,"elapsed_s":null,"outcome":"lost","detail":"open at review/leave handoff"}
+{"kind":"handoff","site":"review","edge":"leave","at":1798117021,"phase":"review","prd":"00016-fix-testing-rulings-v1.md"}

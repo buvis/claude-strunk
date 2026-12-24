@@ -1,0 +1,10 @@
+[
+  {
+    "cycle": 1,
+    "finding": "F5 The aggregate diff does not establish that each skill change and its changelog entry share a commit.",
+    "file": "CHANGELOG.md:10",
+    "command": "git log --format='%h %s' --name-only b2b5ae9..8fcaffd -- CHANGELOG.md skills/",
+    "source": "bob",
+    "result": {"exit": 0}
+  }
+]
