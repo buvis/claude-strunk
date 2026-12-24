@@ -1,17 +1,17 @@
 # Assumption ledger
 
-## PRD 00007-add-compat-verify-script-v1
+## PRD 00020-add-catalog-check-v1
 
-### Task 1: Write dev/bin/verify_compat_probes.py with the full assertion manifest
+### Task 2: Apply the identity text and CHANGELOG entries
 
-Tess (tests):
-- Used the exact matrix `3.11 3.12 3.13 3.14 3.15` (all already cached via `uv` on this machine) rather than trimming to one or two versions, since no download cost applied here.
-- For acceptance item 2, interpreted "stdout does NOT report typing-typeis: ok ... in a way that would mask an absence" as "don't assert presence from the `ok` line's existence" and instead asserted the documented overall contract (exit 0, no FAIL lines) on py3.12.
-- Treated `uv`'s own non-zero/non-"ok" response to a missing probe file as satisfying the "fails or errors clearly" bar generically, without presuming the eventual real failure mode's exact shape.
-- `--no-project` passed on every `uv run` invocation to avoid resolving against this repo's own (nonexistent) Python project config.
+- The "Updating from 0.2.x" sentence sits after the command block in the README "Update" section.
+- CHANGELOG wording and scopes are the implementor's; the contract gave content only.
+- The top-level `description` in `marketplace.json` stays unchanged.
+- The README claim that a missing `python3` gives a hook error at session start is copied from the contract and was not tested.
 
-Ivan (implementation):
-- Used plain dicts (not `NamedTuple`) for `ASSERTIONS` entries per the design's "either is fine" note.
-- Treated `removed-*` claim ids as needing present-before/absent-after semantics (opposite of the "added" helpers' semantics), verified against real interpreter behavior for every removed row rather than inferring from naming alone.
-- `string.templatelib` modeled as an importability probe, not a `hasattr` probe on `string`, since `import string` alone does not expose it as an attribute (verified empirically on 3.14/3.15).
-- Did not add a 34th row beyond the design's 33-row table.
+### Task 3: Wire check-catalog into the gate and CI
+
+- The patch-drift test fixture needs a plain X.Y.Z plugin version.
+- `release-checks` lets the output of `check-catalog` through.
+- The scratch repo copies the real `hooks.json` and `inject_doctrine.py`.
+- The row 2 date in `docs/invariants.md` is inline in the "Enforced by" cell.
