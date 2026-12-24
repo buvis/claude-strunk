@@ -273,5 +273,59 @@ else
   printf '%s\n' "$quiet_err" >&2
 fi
 
+# --- 8. the compat floor expires (end of life of 3.11: 2027-10-31) ---------
+# VERIFY_COMPAT_TODAY replaces the system clock. The warning window opens 90
+# days before the end date (2027-08-02) and still includes the end date.
+warning_regex='^WARNING: the compat floor 3\.11 ends on'
+expired_regex='^Error: the compat floor 3\.11 expired on'
+table_regex="$expired_regex.*skills/check-python-compat/references/compat-table\\.md"
+
+run_compat_on() {
+  date_exit=0
+  date_out=$(VERIFY_COMPAT_TODAY="$1" "$repo_root/dev/bin/verify-compat" 2>&1) || date_exit=$?
+}
+
+pass_test() {
+  pass=$((pass + 1))
+  echo "PASS: $1"
+}
+
+fail_date_test() {
+  fail_test "$1 (exit $date_exit)"
+  printf '%s\n' "$date_out" >&2
+}
+
+name="a date before the window (2027-08-01) exits 0 with no floor warning or error"
+run_compat_on 2027-08-01
+if [ "$date_exit" -eq 0 ] \
+  && ! grep -q "$warning_regex" <<<"$date_out" \
+  && ! grep -q "$expired_regex" <<<"$date_out"; then
+  pass_test "$name"
+else
+  fail_date_test "$name"
+fi
+
+# Both edges of the window: its first day and the end date itself.
+for day in 2027-08-02 2027-10-31; do
+  name="a date inside the window ($day) warns, runs the matrix and exits 0"
+  run_compat_on "$day"
+  if [ "$date_exit" -eq 0 ] \
+    && grep -q "$warning_regex" <<<"$date_out" \
+    && ! grep -q "$expired_regex" <<<"$date_out" \
+    && grep -q '^verify-compat: .* 0 failures$' <<<"$date_out"; then
+    pass_test "$name"
+  else
+    fail_date_test "$name"
+  fi
+done
+
+name="a date after the end (2027-11-01) exits non-zero with an error that names the compat table"
+run_compat_on 2027-11-01
+if [ "$date_exit" -ne 0 ] && grep -q "$table_regex" <<<"$date_out"; then
+  pass_test "$name"
+else
+  fail_date_test "$name"
+fi
+
 echo "verify-compat-probes.test.sh: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
