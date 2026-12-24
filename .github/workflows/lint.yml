@@ -14,7 +14,7 @@ jobs:
         uses: astral-sh/setup-uv@v5
       - name: install ripgrep
         run: command -v rg >/dev/null || { sudo apt-get update && sudo apt-get install -y ripgrep; }
-      - name: release checks (manifests, skill lint, compat table)
+      - name: release checks (manifests, skill lint, compat table, hook and ruling tests)
         run: dev/bin/release-checks
       - name: shellcheck
         run: shellcheck dev/bin/lint-skills dev/bin/release-checks dev/bin/verify-compat dev/bin/release dev/tests/hooks.test.sh dev/tests/lint-skills.test.sh dev/tests/rulings.test.sh dev/tests/verify-compat-probes.test.sh dev/tests/verify-compat-table-crosscheck.test.sh
@@ -24,7 +24,3 @@ jobs:
         run: dev/tests/verify-compat-probes.test.sh
       - name: verify-compat-table-crosscheck regression tests
         run: dev/tests/verify-compat-table-crosscheck.test.sh
-      - name: hook and harvest-debt regression tests
-        run: dev/tests/hooks.test.sh
-      - name: rulings regression tests
-        run: dev/tests/rulings.test.sh
