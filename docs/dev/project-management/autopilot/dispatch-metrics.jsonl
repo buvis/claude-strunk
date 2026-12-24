@@ -105,3 +105,4 @@
 {"kind":"handoff","site":"build","edge":"resume","at":1798117563,"phase":"build","prd":"00017-fix-web-rulings-v1.md"}
 {"kind":"handoff","site":"build","edge":"leave","at":1798118523,"phase":"done","prd":"00017-fix-web-rulings-v1.md"}
 {"kind":"handoff","site":"build","edge":"resume","at":1798118535,"phase":"build","prd":"00017-fix-web-rulings-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798118611,"phase":"build","prd":"00017-fix-web-rulings-v1.md"}
