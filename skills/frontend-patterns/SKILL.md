@@ -34,3 +34,4 @@ let { items, variant = 'default' }: Props = $props()
 - Virtualize (`@tanstack/svelte-virtual`) past ~100 rows or tall items — reactivity alone won't save a giant list.
 - Lazy-load heavy libs (charts, editors) via dynamic `import()` in an `$effect`; show a skeleton meanwhile.
 - Modals: `role="dialog"` + `aria-modal="true"`, a `trapFocus` action (Tab wraps), Escape to close, `clickOutside`, and **restore focus** to the trigger on close. Save `previousFocus` before opening.
+<!-- facts checked: 2026-12-22 -->

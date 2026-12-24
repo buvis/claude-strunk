@@ -51,3 +51,4 @@ Compositor-friendly properties only. Use `will-change` narrowly and remove it wh
 - [ ] No layout shift from dynamic content
 - [ ] Motion stays on compositor-friendly properties
 - [ ] Third-party scripts load async/defer, and only when needed
+<!-- facts checked: 2026-12-22 -->

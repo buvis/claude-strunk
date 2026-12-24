@@ -54,3 +54,4 @@ Load asynchronously. Use SRI when serving from a CDN. Audit quarterly. Self-host
 ## Forms
 
 CSRF protection on every state-changing form. Rate-limit submission endpoints. Validate client **and** server side. Prefer honeypots or light anti-abuse controls over a heavy-handed CAPTCHA default. Session cookies: `Secure; HttpOnly; SameSite=Lax` (or `Strict`).
+<!-- facts checked: 2026-12-22 -->

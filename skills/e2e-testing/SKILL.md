@@ -81,3 +81,4 @@ Quarantine, never ignore: `test.fixme(true, 'flaky — Issue #123')`. Reproduce 
 ```
 
 Traces and videos can hold cookies and typed credentials, and anyone can download the artifacts of a public repo. Keep the retention short.
+<!-- facts checked: 2026-12-22 -->

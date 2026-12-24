@@ -43,5 +43,6 @@ Status of each (holds, or gap with its PRD): `docs/invariants.md`.
 
 ## Recurring work
 
-- October 2027: Python 3.11 (the floor of the compat table) reaches its end of life, and Python 3.16 is due. Raise the floor and extend `versions` in `dev/bin/verify-compat`.
+- October 2027: Python 3.11 (the floor of the compat table) reaches its end of life, and Python 3.16 is due. Raise the floor and extend `versions` in `dev/bin/verify-compat`. Trigger: `dev/bin/verify-compat` warns from 90 days before 2027-10-31 and fails after it.
+- 365 days after the date of a skill's `facts checked` stamp: `dev/bin/lint-skills` fails. Re-check the skill's facts, then move the date.
 - A major release of pytest, pytest-asyncio, Playwright or Svelte: re-check the skill that names it.
