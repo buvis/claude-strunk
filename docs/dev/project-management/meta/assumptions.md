@@ -1,17 +1,16 @@
 # Assumption ledger
 
-## PRD 00020-add-catalog-check-v1
+## PRD 00022-add-scheduled-run-and-freshness-v1
 
-### Task 2: Apply the identity text and CHANGELOG entries
+### Task 1: Fail verify-compat when the compat floor expires
 
-- The "Updating from 0.2.x" sentence sits after the command block in the README "Update" section.
-- CHANGELOG wording and scopes are the implementor's; the contract gave content only.
-- The top-level `description` in `marketplace.json` stays unchanged.
-- The README claim that a missing `python3` gives a hook error at session start is copied from the contract and was not tested.
+- The floor end and warning dates are hardcoded literals, changed by hand when the floor is raised.
+- An expired floor exits 1 before the table check and the matrix run. Both messages go to stderr.
+- A malformed `VERIFY_COMPAT_TODAY` is not validated (test seam only).
 
-### Task 3: Wire check-catalog into the gate and CI
+### Task 2: Lint stale facts-checked stamps
 
-- The patch-drift test fixture needs a plain X.Y.Z plugin version.
-- `release-checks` lets the output of `check-catalog` through.
-- The scratch repo copies the real `hooks.json` and `inject_doctrine.py`.
-- The row 2 date in `docs/invariants.md` is inline in the "Enforced by" cell.
+- A stamp counts anywhere on a line, also in a code example. Only the first stamp on a line is checked.
+- A stamp dated in the future passes.
+- An impossible `LINT_SKILLS_TODAY` makes the linter exit 1 with no message (test seam only).
+- "Today" is the local date, not UTC.

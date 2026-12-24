@@ -34,8 +34,8 @@ Generated: 2026-12-22 (full catchup 2026-12-24)
 - [parked] 00018-harden-overengineering-skills-v1.md (cap_regression at cycle 2/2 — see `prds/hold/`; triage stubs 00025-00027 minted; do not re-review or un-park from the loop)
 - [x] 00019-harden-release-gate-v1.md (1 cycle)
 - [x] 00020-add-catalog-check-v1.md (1 cycle)
-- [ ] 00021-probe-python-rulings-v1.md
-- [ ] 00022-add-scheduled-run-and-freshness-v1.md
+- [parked] 00021-probe-python-rulings-v1.md (see `prds/hold/`)
+- [ ] 00022-add-scheduled-run-and-freshness-v1.md (in wip, lane: full/uncardable)
 - [ ] 00023-add-shell-patterns-skill-v1.md
 - [ ] 00024-trim-textbook-rulings-v1.md
 

@@ -209,3 +209,25 @@
 {"kind":"handoff","site":"done","edge":"resume","at":1798125854,"phase":"done","prd":"00020-add-catalog-check-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1798125874,"phase":"build","prd":"00020-add-catalog-check-v1.md"}
 {"kind":"handoff","site":"build","edge":"resume","at":1798125878,"phase":"build","prd":"00021-probe-python-rulings-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798126658,"phase":"build","prd":"00022-add-scheduled-run-and-freshness-v1.md"}
+{"id":"bbbf4a63","kind":"tess","task":"1","queued_at":1798126731,"prompt_bytes":19738}
+{"id":"bbbf4a63","ended_at":1798126775,"elapsed_s":44,"outcome":"ok","detail":null}
+{"id":"7c2ac57e","kind":"ivan","task":"1","queued_at":1798126789,"prompt_bytes":20533}
+{"id":"7c2ac57e","ended_at":1798126823,"elapsed_s":34,"outcome":"ok","detail":null}
+{"id":"62492e12","kind":"pat","task":"1","queued_at":1798126845,"prompt_bytes":8943}
+{"id":"62492e12","ended_at":1798126858,"elapsed_s":13,"outcome":"ok","detail":null}
+{"id":"17bb0fb6","kind":"tess","task":"2","queued_at":1798126879,"prompt_bytes":30070}
+{"id":"17bb0fb6","ended_at":1798126923,"elapsed_s":44,"outcome":"ok","detail":null}
+{"id":"b724e90d","kind":"ivan","task":"2","queued_at":1798126940,"prompt_bytes":25048}
+{"id":"b724e90d","ended_at":1798126983,"elapsed_s":43,"outcome":"ok","detail":null}
+{"id":"df2d28f5","kind":"pat","task":"2","queued_at":1798127000,"prompt_bytes":12206}
+{"id":"df2d28f5","ended_at":1798127012,"elapsed_s":12,"outcome":"ok","detail":null}
+{"id":"94b013f1","kind":"ivan","task":"3","queued_at":1798127027,"prompt_bytes":8291}
+{"id":"94b013f1","ended_at":1798127050,"elapsed_s":23,"outcome":"ok","detail":null}
+{"id":"9409b4d8","kind":"ivan","task":"4","queued_at":1798127061,"prompt_bytes":7572}
+{"id":"710037f7","kind":"ivan","task":"4","queued_at":1798127077,"prompt_bytes":836}
+{"id":"710037f7","ended_at":1798127086,"elapsed_s":9,"outcome":"error","detail":"qwen endpoint_unreachable"}
+{"id":"0a805ae5","kind":"ivan","task":"4","queued_at":1798127088,"prompt_bytes":7572}
+{"id":"0a805ae5","ended_at":1798127100,"elapsed_s":12,"outcome":"ok","detail":null}
+{"id":"9409b4d8","ended_at":1798127136,"elapsed_s":null,"outcome":"lost","detail":"open at build/leave handoff"}
+{"kind":"handoff","site":"build","edge":"leave","at":1798127136,"phase":"review","prd":"00022-add-scheduled-run-and-freshness-v1.md"}
