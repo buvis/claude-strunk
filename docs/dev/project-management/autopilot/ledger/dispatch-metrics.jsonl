@@ -258,3 +258,11 @@
 {"kind":"handoff","site":"review","edge":"leave","at":1798127880,"phase":"done","prd":"00022-add-scheduled-run-and-freshness-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1798127892,"phase":"done","prd":"00022-add-scheduled-run-and-freshness-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1798127914,"phase":"build","prd":"00022-add-scheduled-run-and-freshness-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798127920,"phase":"build","prd":"00023-add-shell-patterns-skill-v1.md"}
+{"id":"3e5207d6","kind":"ivan","task":"1","queued_at":1798128750,"prompt_bytes":16907}
+{"id":"ace13fff","kind":"deslop","task":"1","queued_at":1798129092,"prompt_bytes":1541}
+{"id":"ace13fff","ended_at":1798129106,"elapsed_s":14,"outcome":"ok","detail":null}
+{"id":"1009fe11","kind":"pat","task":"1","queued_at":1798129122,"prompt_bytes":30037}
+{"id":"1009fe11","ended_at":1798129157,"elapsed_s":35,"outcome":"ok","detail":null}
+{"id":"3e5207d6","ended_at":1798129158,"elapsed_s":408,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"build","edge":"leave","at":1798129177,"phase":"review","prd":"00023-add-shell-patterns-skill-v1.md"}

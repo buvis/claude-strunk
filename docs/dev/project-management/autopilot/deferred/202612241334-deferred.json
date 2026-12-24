@@ -34,6 +34,12 @@
       "detail": "design-solution failed twice with 1 open blocker (rg -F matches substrings). Fix is written in designs/00021-probe-python-rulings-v1-design.md, paragraph Whole lines, not reviewer-verified. To resume, move the PRD from hold to backlog.",
       "op_id": "5b8516533ece",
       "prd": "00021-probe-python-rulings-v1.md"
+    },
+    {
+      "type": "unverified-criterion",
+      "question": "00023 success criterion: each of the six probes (rulings 2, 3, 4, 6, 7, 10) fails when its expected result is inverted",
+      "assumption": "Not run: warden blocks a direct run of dev/tests/rulings.test.sh in unattended mode, and no other route was used. Closes when an attended session runs the six inversions. Also open: repo scripts break rulings 2, 3, 5, 6, 9, 10, 11 (list in the implementor report: dev/bin/lint-skills, verify-compat, release and dev/tests); README intro does not name shell; skills/rust-patterns holds $1 that Claude Code can rewrite.",
+      "prd": "00023-add-shell-patterns-skill-v1.md"
     }
   ]
 }
