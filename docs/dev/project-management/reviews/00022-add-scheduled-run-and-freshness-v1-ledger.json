@@ -1,0 +1,58 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The pre-window case passes against the old driver and would accept an early successful exit that skips the matrix. Assert the matrix summary and pair this case with the first warning day in one boundary test.",
+    "file": "dev/tests/verify-compat-probes.test.sh:298",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The fresh-stamp and 365-day acceptance cases pass against the old linter. Pair accepted and rejected dates in each boundary test so removing freshness enforcement makes the test fail.",
+    "file": "dev/tests/lint-skills.test.sh:232",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The stamp tests run the same linter invocation separately for exit status and diagnostic assertions. Capture both once per fixture and check the captured result.",
+    "file": "dev/tests/lint-skills.test.sh:223",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The system-clock path of the floor check is untested: every date case sets `VERIFY_COMPAT_TODAY`, so replacing the `$(date +%F)` fallback with a fixed pre-window date would still pass all tests. Add a case that leaves the variable unset and puts a stub `date` on PATH that returns a date after the end",
+    "file": "dev/tests/verify-compat-probes.test.sh:285",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The 90-day warning is a plain stderr line. A weekly run stays green and nobody is told unless someone opens the log. The spec asks only for the line",
+    "file": "dev/bin/verify-compat:26",
+    "reason": "single-voice; the PRD asks only for the line"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "GitHub disables scheduled workflows in a public repo after 60 days without activity (from the reviewer's own knowledge, not checked). A quiet repo could then lose the weekly run that the seven-day success criterion depends on",
+    "file": ".github/workflows/lint.yml:6",
+    "reason": "single-voice; a GitHub platform rule, not checked"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Confirm the weekly trigger runs the complete gate. Inspect the first Monday scheduled workflow run and verify that the probe matrix executes and propagates failures.",
+    "file": ".github/workflows/lint.yml:6",
+    "reason": "single-voice; needs the first scheduled run on GitHub"
+  }
+]
