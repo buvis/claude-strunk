@@ -9,7 +9,7 @@ Pick a side. These are the rulings, not a tutorial.
 
 ## Content Security Policy
 
-Always ship a production CSP, and use a **per-request nonce** for scripts — never `'unsafe-inline'`.
+Always ship a production CSP with no `'unsafe-inline'` for scripts. Dynamic pages: a **per-request nonce**. Static or prerendered pages cannot make one, so use hashes (SvelteKit: `kit.csp` in mode `auto` picks the right one). A nonce that is fixed or cached protects nothing.
 
 ```text
 Content-Security-Policy:
@@ -22,19 +22,23 @@ Content-Security-Policy:
   frame-src 'none';
   object-src 'none';
   base-uri 'self';
+  frame-ancestors 'none';
+  form-action 'self';
 ```
 
-Adjust the origins to the project. **Do not cargo-cult this block unchanged.** With `'strict-dynamic'`, browsers ignore `'self'` and host entries in `script-src` (they stay only as a fallback for old browsers), so every `<script>` in the HTML needs the nonce. Never allowlist a shared CDN host (`cdn.jsdelivr.net`, `unpkg.com`) in `script-src`: it lets any file on that CDN run. Give the CDN `<script>` tag the nonce and an SRI hash instead.
+Adjust the origins to the project. **Do not cargo-cult this block unchanged.** With `'strict-dynamic'`, browsers ignore `'self'` and host entries in `script-src` (they stay only as a fallback for old browsers), so every `<script>` in the HTML needs the nonce. Never allowlist a shared CDN host (`cdn.jsdelivr.net`, `unpkg.com`) in `script-src`: it lets any file on that CDN run. Give the CDN `<script>` tag the nonce and an SRI hash instead. An SRI hash needs `crossorigin="anonymous"` on the tag, or the browser blocks the script.
 
 ## Headers
 
 ```text
-Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+Strict-Transport-Security: max-age=31536000; includeSubDomains
 X-Content-Type-Options: nosniff
 X-Frame-Options: DENY
 Referrer-Policy: strict-origin-when-cross-origin
 Permissions-Policy: camera=(), microphone=(), geolocation=()
 ```
+
+Add `preload` to HSTS only as a deliberate decision: it needs every subdomain on HTTPS and is slow to undo.
 
 ## XSS
 
@@ -49,4 +53,4 @@ Load asynchronously. Use SRI when serving from a CDN. Audit quarterly. Self-host
 
 ## Forms
 
-CSRF protection on every state-changing form. Rate-limit submission endpoints. Validate client **and** server side. Prefer honeypots or light anti-abuse controls over a heavy-handed CAPTCHA default.
+CSRF protection on every state-changing form. Rate-limit submission endpoints. Validate client **and** server side. Prefer honeypots or light anti-abuse controls over a heavy-handed CAPTCHA default. Session cookies: `Secure; HttpOnly; SameSite=Lax` (or `Strict`).

@@ -77,5 +77,7 @@ Quarantine, never ignore: `test.fixme(true, 'flaky — Issue #123')`. Reproduce 
 - run: npx playwright test
 - uses: actions/upload-artifact@v4
   if: always()
-  with: { name: playwright-report, path: playwright-report/ }
+  with: { name: playwright-report, path: playwright-report/, retention-days: 7 }
 ```
+
+Traces and videos can hold cookies and typed credentials, and anyone can download the artifacts of a public repo. Keep the retention short.
