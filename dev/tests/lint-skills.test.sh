@@ -2,7 +2,8 @@
 # Regression tests for dev/bin/lint-skills (the R1-R9 review findings) and
 # for each gate of dev/bin/release-checks: SKILL.md present, lint-skills,
 # manifests parse and agree on the version, verify-compat, hooks.test.sh,
-# rulings.test.sh. The first cases previously existed only as one-off fixture runs during review (see PRD
+# rulings.test.sh. The first cases previously
+# existed only as one-off fixture runs during review (see PRD
 # 00003-add-release-skill-lint-v1, review finding R13).
 set -euo pipefail
 
