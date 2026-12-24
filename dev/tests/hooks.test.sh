@@ -82,13 +82,17 @@ printf -- '-- %s: full scan, add an index past 10k rows\n' "$s" >"$fixture/src/e
 printf '# %s: single job, split when it passes 10 minutes\n' "$s" >"$fixture/.github/workflows/ci.yml"
 printf 'The %s: convention marks a shortcut. So does %s: in old repos.\n' "$s" "$p" >"$fixture/README.md"
 printf '# %s: inside the git directory, never a ledger row\n' "$s" >"$fixture/.git/hook.py"
+printf '    %s: docstring opener, no comment prefix at all\n' "$s" >"$fixture/src/f.py"
+printf 'x = 2  # see ticket  %s: trailing marker after other comment text\n' "$s" >"$fixture/src/g.py"
+printf '%s:\n' "$s" >"$fixture/src/h.yml"
 
 hits=$(cd "$fixture" && eval "$scan_command") || true
-for marked in src/a.py src/b.js src/c.css src/d.html src/e.sql .github/workflows/ci.yml; do
+for marked in src/a.py src/b.js src/c.css src/d.html src/e.sql .github/workflows/ci.yml src/f.py src/g.py; do
   check "the scan finds the marker in $marked" contains "$hits" "$marked:1:"
 done
 check "the scan leaves out prose that only names the convention" lacks "$hits" "README.md"
 check "the scan leaves out the .git directory" lacks "$hits" ".git/hook.py"
+check "the scan leaves out a bare YAML key with nothing after the colon" lacks "$hits" "h.yml"
 
 echo "hooks.test.sh: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
