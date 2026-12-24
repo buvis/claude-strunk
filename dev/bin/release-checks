@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Pre-release checks for strunk: the manifests parse and agree on the version,
-# every skill ships a SKILL.md and lints clean, and the compat table agrees
-# with its probes. Run by claude-plugins/scripts/release-plugin and by CI.
-# Needs jq and uv.
+# every skill ships a SKILL.md and lints clean, the compat table agrees with
+# its probes, and dev/tests/hooks.test.sh and dev/tests/rulings.test.sh pass.
+# Run by claude-plugins/scripts/release-plugin and by CI.
+# Needs jq and uv; hooks.test.sh needs rg and python3.
 set -euo pipefail
 CDPATH='' cd -- "$(dirname -- "$0")/../.."
 
@@ -24,3 +25,5 @@ done
 
 dev/bin/lint-skills
 dev/bin/verify-compat
+dev/tests/hooks.test.sh
+dev/tests/rulings.test.sh

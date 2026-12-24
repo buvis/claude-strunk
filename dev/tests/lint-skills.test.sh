@@ -212,6 +212,13 @@ cp "$repo_root/.claude-plugin/plugin.json" "$repo_root/.claude-plugin/marketplac
 cp "$repo_root/skills/check-python-compat/references/compat-table.md" \
   "$scratch/skills/check-python-compat/references/"
 make_skill "$scratch/skills/check-python-compat" "check-python-compat"
+# The scratch repo has no hooks/ and no full skills/, so the two test scripts
+# that release-checks runs are passing stubs.
+mkdir -p "$scratch/dev/tests"
+for stub in hooks.test.sh rulings.test.sh; do
+  printf '#!/usr/bin/env bash\nexit 0\n' >"$scratch/dev/tests/$stub"
+  chmod +x "$scratch/dev/tests/$stub"
+done
 
 # Runs the scratch release-checks from this directory, not from the scratch
 # root: the script must change to its own repo root. $2 is "pass" or "fail";
@@ -260,6 +267,10 @@ sed 's/^## Added in 3\.14 (unavailable on 3\.11, 3\.12, 3\.13)$/## Added in 3.13
 assert_release_checks "release-checks fails when the compat table disagrees with a probe" fail \
   "TABLE MISMATCH: pep758-except-syntax:"
 cp "$repo_root/skills/check-python-compat/references/compat-table.md" "$scratch_table"
+
+printf '#!/usr/bin/env bash\necho HOOKS-TEST-MARKER\nexit 1\n' >"$scratch/dev/tests/hooks.test.sh"
+assert_release_checks "release-checks fails when hooks.test.sh fails" fail "HOOKS-TEST-MARKER"
+printf '#!/usr/bin/env bash\nexit 0\n' >"$scratch/dev/tests/hooks.test.sh"
 
 assert_release_checks "release-checks passes when every gate is clean" pass
 
