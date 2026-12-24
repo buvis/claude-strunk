@@ -205,3 +205,6 @@
 {"id":"360e79da","kind":"pat","task":"4","queued_at":1798125802,"prompt_bytes":5595}
 {"id":"360e79da","ended_at":1798125812,"elapsed_s":10,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1798125840,"phase":"done","prd":"00020-add-catalog-check-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798125847,"phase":"build","prd":"00020-add-catalog-check-v1.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798125854,"phase":"done","prd":"00020-add-catalog-check-v1.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798125874,"phase":"build","prd":"00020-add-catalog-check-v1.md"}
