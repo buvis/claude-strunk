@@ -257,7 +257,39 @@ check_slash_command() {
   return "$n"
 }
 
+# --- check: facts-checked stamp ----------------------------------------------
+# Prints the day number of a YYYY-MM-DD date; fails if there is no such date.
+# Shell arithmetic only: BSD and GNU date parse dates with different flags.
+day_number() {
+  local y=$((10#${1:0:4})) m=$((10#${1:5:2})) d=$((10#${1:8:2}))
+  local lengths=(31 28 31 30 31 30 31 31 30 31 30 31)
+  if ((y % 4 == 0 && (y % 100 != 0 || y % 400 == 0))); then lengths[1]=29; fi
+  ((m >= 1 && m <= 12 && d >= 1 && d <= lengths[m - 1])) || return 1
+  # Count the year from March, so that the leap day is its last day.
+  if ((m <= 2)); then y=$((y - 1)) m=$((m + 12)); fi
+  echo $((365 * y + y / 4 - y / 100 + y / 400 + (153 * (m - 3) + 2) / 5 + d))
+}
+
+# Every "<!-- facts checked: DATE -->" stamp must be at most 365 days old.
+check_facts_stamp() {
+  local skill_md="$1" n=0 line date day
+  local stamp='<!-- facts checked: ([0-9]{4}-[0-9]{2}-[0-9]{2}) -->'
+  while IFS= read -r line || [ -n "$line" ]; do
+    [[ "$line" =~ $stamp ]] || continue
+    date="${BASH_REMATCH[1]}"
+    if ! day=$(day_number "$date"); then
+      echo "$skill_md: facts checked date '$date' is not a real date"
+      n=1
+    elif ((today - day > 365)); then
+      echo "$skill_md: facts checked date '$date' is more than 365 days old"
+      n=1
+    fi
+  done <"$skill_md"
+  return "$n"
+}
+
 # --- main loop ---------------------------------------------------------
+today=$(day_number "${LINT_SKILLS_TODAY:-$(date +%Y-%m-%d)}")
 skill_count=0
 for skill_dir in "${skills_root}"/*/; do
   skill_dir="${skill_dir%/}"
@@ -287,6 +319,7 @@ for skill_dir in "${skills_root}"/*/; do
   check_headings "$skill_dir" "$skill_md" || total=$((total + 1))
   check_references "$skill_dir" "$skill_md" || total=$((total + 1))
   check_slash_command "$skill_dir" "$skill_md" || total=$((total + 1))
+  check_facts_stamp "$skill_md" || total=$((total + 1))
 done
 
 if [ "$skill_count" -eq 0 ]; then
