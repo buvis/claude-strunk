@@ -12,7 +12,7 @@ Generated: 2026-12-22 (Active Work refreshed 2026-12-24)
 
 ## Architecture Decisions
 
-- One gate script (`dev/bin/release-checks`) serves the release and CI. Today it runs the linter and the compat probes, and no test file (PRD 00019).
+- One gate script (`dev/bin/release-checks`) serves the release and CI. Since PRD 00019 it also runs the hook and ruling tests.
 - `dev/bin/release` is a shim over `../claude-plugins/scripts/release-plugin`. Order of pushes: plugin, tag, marketplace. The GitHub Release step exists there since 2026-12-14, one hour after v0.3.0, so v0.3.0 has no GitHub Release (backfill: step 3 of the plan in `buvis/claude-plugins`).
 - The compat probes run on uv-managed interpreters only (`UV_PYTHON_PREFERENCE=only-managed`): a system Python with setuptools makes `distutils` importable.
 - The doctrine is on by default with the opt-out `STRUNK_NO_DOCTRINE=1`. The hook fails open, so a skill must not rely on it.
@@ -32,7 +32,7 @@ Generated: 2026-12-22 (Active Work refreshed 2026-12-24)
 - [x] 00016-fix-testing-rulings-v1.md (1 cycle)
 - [x] 00017-fix-web-rulings-v1.md (1 cycle, lane: solo/no_production_code)
 - [parked] 00018-harden-overengineering-skills-v1.md (cap_regression at cycle 2/2 — see `prds/hold/`; triage stubs 00025-00027 minted; do not re-review or un-park from the loop)
-- [ ] 00019-harden-release-gate-v1.md (in progress, build/catchup done 2026-12-24)
+- [x] 00019-harden-release-gate-v1.md (1 cycle)
 - [ ] 00020-add-catalog-check-v1.md
 - [ ] 00021-probe-python-rulings-v1.md
 - [ ] 00022-add-scheduled-run-and-freshness-v1.md
