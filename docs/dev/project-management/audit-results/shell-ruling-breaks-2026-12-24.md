@@ -8,7 +8,7 @@ PRD 00023, third success criterion. Read at commit 75ff9c2 by a search for each 
 | 3 | dev/bin/lint-skills:221, 249; dev/bin/verify-compat:53, 54 | the or-true form also hides a read error of the file |
 | 5 | dev/bin/verify-compat:46 | `mktemp` with no `-d` |
 | 5 | dev/tests/verify-compat-probes.test.sh:234 | a temporary directory with no EXIT trap; an early exit leaves it |
-| 5 | dev/bin/verify-compat:47; dev/tests/check-catalog.test.sh:11; hooks.test.sh:16; lint-skills.test.sh:15; rulings.test.sh:11; verify-compat-table-crosscheck.test.sh:14 | an EXIT trap with no `finished` flag: on bash 3.2 a `set -u` failure gives exit 0 |
+| 5 | dev/bin/verify-compat:47; dev/tests/check-catalog.test.sh:11; hooks.test.sh:16; lint-skills.test.sh:15; rulings.test.sh:11; verify-compat-table-crosscheck.test.sh:14 | an EXIT trap with no `finished` flag: on bash 3.2 an unbound variable can give exit 0 |
 | 6 | dev/bin/release:7; dev/tests/check-catalog.test.sh:7; hooks.test.sh:12; lint-skills.test.sh:10; rulings.test.sh:7; verify-compat-probes.test.sh:22; verify-compat-table-crosscheck.test.sh:9 | a relative `cd` with no empty `CDPATH` |
 | 9 | dev/bin/lint-skills:150 | an empty array passes one empty argument (`:-`), not none |
 | 10 | dev/bin/lint-skills:11, 44, 48, 52, 88, 106, 110, 116, 121, 152, 183, 205, 236, 254, 283, 289, 292, 295, 305, 316, 321, 327, 341; dev/bin/verify-compat:21; dev/bin/release:12; dev/bin/release-checks:13, 20, 25 | `echo` prints a path, a file's text or a caller's value |

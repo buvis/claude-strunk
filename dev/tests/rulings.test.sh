@@ -253,10 +253,11 @@ if [[ "$system_bash" == *"version 3."* ]]; then
     [ "$(/bin/bash -c 'set -u; a=(); set -- ${a[@]+"${a[@]}"}; echo $#')" = 0 ]
   check "the array guard keeps each element of a filled array on bash 3.2" \
     [ "$(/bin/bash -c 'set -u; a=(one "two words"); set -- ${a[@]+"${a[@]}"}; echo $#')" = 2 ]
-  # ruling 5 on bash 3.2: the trap hides a `set -u` failure
+  # ruling 5 on bash 3.2: with `set -e`, the trap hides a `set -u` failure
   status=0
-  /bin/bash -c 'set -u; trap "echo \$?" EXIT; echo "$nope"' >trap-rc 2>/dev/null || status=$?
-  check "on bash 3.2 an unbound variable exits 0 with an EXIT trap, which sees 0" [ "$status:$(<trap-rc)" = 0:0 ]
+  /bin/bash -c 'set -eu; trap "echo \$?" EXIT; echo "$nope"' >trap-rc 2>/dev/null || status=$?
+  check "on bash 3.2 under set -eu an unbound variable exits 0 with an EXIT trap, which sees 0" \
+    [ "$status:$(<trap-rc)" = 0:0 ]
   cat >finished.sh <<'EOF'
 set -euo pipefail
 finished=''
@@ -303,6 +304,7 @@ check "shell-patterns states that local hides the status" rg -F -q -- "hides the
 check "shell-patterns states the temporary directory" rg -F -q -- $'tmp_dir=$(mktemp -d)' "$shell_skill"
 check "shell-patterns states the global tmp_dir" rg -F -q -- "can run after a function's locals" "$shell_skill"
 check "shell-patterns states the read remedy" rg -F -q -- $'|| [ -n "$line" ]' "$shell_skill"
+check "shell-patterns states when bash 3.2 hides an unbound variable" rg -F -q -- $'On bash 3.2 under `set -eu`' "$shell_skill"
 check "shell-patterns states the finished flag" rg -F -q -- $'[ -n "$finished" ] || [ "$rc" -ne 0 ] || rc=1; exit "$rc"' "$shell_skill"
 check "shell-patterns states the CDPATH guard" rg -F -q -- "CDPATH='' cd --" "$shell_skill"
 check "shell-patterns states LC_ALL=C sort" rg -F -q -- "LC_ALL=C sort" "$shell_skill"
