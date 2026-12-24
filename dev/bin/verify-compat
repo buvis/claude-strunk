@@ -13,6 +13,19 @@ command -v uv >/dev/null || {
 export UV_PYTHON_PREFERENCE=only-managed
 
 versions=(3.11 3.12 3.13 3.14 3.15)
+
+# End of life of the floor (versions[0]), and the date 90 days before it.
+# Change both when you raise the floor. Dates compare as YYYYMMDD integers.
+floor_end=2027-10-31
+floor_warn=2027-08-02
+today="${VERIFY_COMPAT_TODAY:-$(date +%F)}"
+if [ "${today//-/}" -gt "${floor_end//-/}" ]; then
+  echo "Error: the compat floor ${versions[0]} expired on $floor_end. Raise the floor in skills/check-python-compat/references/compat-table.md and in dev/bin/verify-compat." >&2
+  exit 1
+elif [ "${today//-/}" -ge "${floor_warn//-/}" ]; then
+  echo "WARNING: the compat floor ${versions[0]} ends on $floor_end. Plan to raise it." >&2
+fi
+
 count=0
 fail=0
 
