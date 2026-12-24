@@ -42,20 +42,12 @@ Every `unsafe` block gets a `// SAFETY:` comment above it stating the invariant 
 
 `cargo fmt` before every commit; `cargo clippy -- -D warnings` (warnings are errors). 4-space indent, 100-column max — both rustfmt defaults worth stating because a 120-col override is the usual drift.
 
-## Naming
+## Module layout
 
-| Kind | Case |
-|------|------|
-| functions, methods, variables, modules, crates | `snake_case` |
-| types, traits, enums, type parameters | `PascalCase` |
-| constants, statics | `SCREAMING_SNAKE_CASE` |
-| lifetimes | short lowercase (`'a`, `'de`) |
-
-Organize modules by **domain, not by type** — `auth/`, `orders/`, `db/`, each with its own `mod.rs`. Never a `models/` + `services/` + `handlers/` split.
+Organize modules by **domain, not by type** — `auth/`, `orders/`, `db/`, each its own module directory. Never a `models/` + `services/` + `handlers/` split.
 
 ## API surface
 
-- `let` by default; `let mut` only where mutation is required.
 - Take `&str`, not `String`; `&[T]`, not `Vec<T>` — in function parameters. "Pass `&T`" is not enough: `&String` and `&Vec<T>` still force the caller to own a heap allocation you never needed.
 - `impl Into<String>` for constructors that must own a `String` — callers pass `&str` or `String` and neither allocates twice.
 - Add context on the way up: `.with_context(|| format!("failed to read {}", path.display()))?`. An error without the path it failed on is a bug report you cannot action.

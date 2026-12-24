@@ -26,16 +26,3 @@ benches/            # criterion benchmarks
 ```
 
 Name a test for the rule it enforces: `creates_user_with_valid_email`, `rejects_order_when_insufficient_stock`, `returns_none_when_not_found`. Never `test_user`.
-
-## Commands
-
-```bash
-cargo test                  # all
-cargo test -- --nocapture   # show println output
-cargo test <name>           # pattern match
-cargo test --lib            # unit only
-cargo test --test api_test  # one integration binary
-cargo test --doc            # doc-tests only
-cargo llvm-cov              # coverage summary
-cargo llvm-cov --html       # browsable report
-```
