@@ -29,6 +29,7 @@ check() {
 
 contains() { [[ "$1" == *"$2"* ]]; }
 lacks() { [[ "$1" != *"$2"* ]]; }
+rg_absent() { ! rg -F -q -- "$1" "$2"; }
 
 run_pytest() {
   uv run --no-project --with pytest --with pytest-asyncio pytest --no-header "$@"
@@ -79,6 +80,17 @@ skill_text=$(cat "$skill")
 check "the skill states the corrected async ruling" contains "$skill_text" "does not run. pytest 8.4+ fails it"
 check "the skill names the unknown-mark warning" contains "$skill_text" "PytestUnknownMarkWarning"
 check "the skill no longer states the wrong async ruling" lacks "$skill_text" "silently not collected"
+
+# --- text checks: PRD 00017 web ruling corrections ---------------------------
+web_security="$repo_root/skills/web-security/SKILL.md"
+web_patterns="$repo_root/skills/web-patterns/SKILL.md"
+
+check "web-security states frame-ancestors 'none'" rg -F -q "frame-ancestors 'none'" "$web_security"
+check "web-security states form-action 'self'" rg -F -q "form-action 'self'" "$web_security"
+check "web-security states SameSite=Lax" rg -F -q "SameSite=Lax" "$web_security"
+check "web-security marks HSTS preload as a deliberate decision" rg -F -q "only as a deliberate decision" "$web_security"
+check "web-security does not ship includeSubDomains; preload by default" rg_absent "includeSubDomains; preload" "$web_security"
+check "web-patterns defers to frontend-patterns for Svelte" rg -F -q "for Svelte it wins where the two differ" "$web_patterns"
 
 echo "rulings.test.sh: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
