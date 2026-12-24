@@ -14,12 +14,14 @@ jobs:
         uses: astral-sh/setup-uv@v5
       - name: install ripgrep
         run: command -v rg >/dev/null || { sudo apt-get update && sudo apt-get install -y ripgrep; }
-      - name: release checks (manifests, skill lint, compat table, hook and ruling tests)
+      - name: release checks (manifests, skill lint, catalog, compat table, hook and ruling tests)
         run: dev/bin/release-checks
       - name: shellcheck
-        run: shellcheck dev/bin/lint-skills dev/bin/release-checks dev/bin/verify-compat dev/bin/release dev/tests/hooks.test.sh dev/tests/lint-skills.test.sh dev/tests/rulings.test.sh dev/tests/verify-compat-probes.test.sh dev/tests/verify-compat-table-crosscheck.test.sh
+        run: shellcheck dev/bin/lint-skills dev/bin/release-checks dev/bin/verify-compat dev/bin/release dev/tests/check-catalog.test.sh dev/tests/hooks.test.sh dev/tests/lint-skills.test.sh dev/tests/rulings.test.sh dev/tests/verify-compat-probes.test.sh dev/tests/verify-compat-table-crosscheck.test.sh
       - name: lint-skills and release-checks regression tests
         run: dev/tests/lint-skills.test.sh
+      - name: check-catalog regression tests
+        run: dev/tests/check-catalog.test.sh
       - name: verify-compat-probes regression tests
         run: dev/tests/verify-compat-probes.test.sh
       - name: verify-compat-table-crosscheck regression tests
