@@ -149,6 +149,51 @@ printf -- '\n---\nname: late\ndescription: Use when testing.\n---\n' >"$r9_root/
 assert_output_contains "a frontmatter block that opens after line 1 is a violation" \
   "late/SKILL.md: frontmatter must open" "$lint_skills" "$r9_root"
 
+# --- each content rule fails the lint on a fixture that breaks only it ------
+assert_lint_fails() {
+  local desc="$1" needle="$2" root="$3"
+  assert_exit "$desc fails the lint" 1 "$lint_skills" "$root"
+  assert_output_contains "$desc is named in the violation" "$needle" "$lint_skills" "$root"
+}
+
+trigger_root="$tmp_dir/no-trigger"
+mkdir -p "$trigger_root/untriggered"
+printf -- '---\nname: untriggered\ndescription: Helps with testing.\n---\n' \
+  >"$trigger_root/untriggered/SKILL.md"
+assert_lint_fails "a description without \"Use when\"" \
+  "untriggered/SKILL.md: description does not start with a trigger-led phrase" "$trigger_root"
+
+# "Use when " plus 242 characters is 251, one over the limit.
+long_root="$tmp_dir/long-description"
+mkdir -p "$long_root/wordy"
+printf -- '---\nname: wordy\ndescription: Use when %s\n---\n' "$(printf 'x%.0s' {1..242})" \
+  >"$long_root/wordy/SKILL.md"
+assert_lint_fails "a description over 250 characters" \
+  "wordy/SKILL.md: description is 251 chars, exceeds 250" "$long_root"
+
+ref_root="$tmp_dir/dangling-reference"
+make_skill "$ref_root/dangling" "dangling" 'See `references/missing.md` for details.'
+assert_lint_fails "a backticked references/ path that does not exist" \
+  "dangling/SKILL.md: reference 'references/missing.md' does not resolve" "$ref_root"
+
+slash_root="$tmp_dir/slash-command"
+make_skill "$slash_root/selfcall" "selfcall" 'Run `/selfcall` first.'
+assert_lint_fails "a slash command for the skill's own name" \
+  "selfcall/SKILL.md: found slash-command invocation '/selfcall'" "$slash_root"
+
+skip_root="$tmp_dir/skipped-level"
+make_skill "$skip_root/skipper" "skipper" "## Top
+#### Deep"
+assert_lint_fails "a skipped heading level" \
+  "skipper/SKILL.md: heading level skips from 2 to 4" "$skip_root"
+
+digit_root="$tmp_dir/bare-digit"
+make_skill "$digit_root/numbered" "numbered" "## Steps
+### 1. First
+#### 2. Second"
+assert_lint_fails "a bare-digit sibling at another level" \
+  "numbered/SKILL.md: numbered heading \"2. Second\" at line 7 is level 4" "$digit_root"
+
 # --- the repo's own skills/ still lints clean ------------------------------
 assert_exit "the repo's real skills/ directory lints clean" 0 "$lint_skills" "$repo_root/skills"
 
