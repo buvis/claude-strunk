@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **python-patterns**: removed lines that restate a model's default (the PEP 8 case list, the resources and generators paragraph) and the bare-except trap, which `ruff check` reports with no config.
 - **rust-patterns**: removed the naming table and the `let mut` bullet, which the compiler warns on by default; the module layout ruling now sits under "Module layout" and no longer requires `mod.rs`.
 - **rust-testing**: removed the list of `cargo test` commands.
+- **web-performance**: removed the closing checklist.
 - **harvest-debt**: removed the unused "normal mode" revert phrase and the ponytail port-history note.
 - **review-overengineering**, **audit-overengineering**: removed the unused "normal mode" revert phrases.
 - **readme**: added a Credits section naming the ponytail plugin and its license as the source of the doctrine and the three over-engineering skills.

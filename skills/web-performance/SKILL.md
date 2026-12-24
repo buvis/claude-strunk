@@ -44,11 +44,4 @@ Max two families unless there is a clear exception. `font-display: swap`. Subset
 
 Compositor-friendly properties only. Use `will-change` narrowly and remove it when done. CSS for simple transitions; `requestAnimationFrame` or an established library for JS motion. Never churn a scroll handler — use `IntersectionObserver`.
 
-## Checklist
-
-- [ ] Every image has explicit dimensions
-- [ ] No accidental render-blocking resources
-- [ ] No layout shift from dynamic content
-- [ ] Motion stays on compositor-friendly properties
-- [ ] Third-party scripts load async/defer, and only when needed
 <!-- facts checked: 2026-12-22 -->
