@@ -14,6 +14,6 @@ Status on 2026-12-22 (v0.3.0, commit `e02e37f`):
 | 6 | The CHANGELOG entry is in the commit of the change | partly | the release script refuses an empty `[Unreleased]` section | Nothing checks that the entry is in the same commit. It stays a review rule. |
 | 7 | Master is live | gap | nothing | Intake 00025 (a decision for the owner). Until then the rule in `AGENTS.md` is the only guard. |
 | 8 | The release is attended | holds | the release script needs a clean tree and a person; no PRD has a release task | - |
-| 9 | Hooks are Python, isolated, fail open; the doctrine is small ASCII | partly | `dev/tests/hooks.test.sh` (isolated mode, fail open, 600 bytes), in CI only | The release gate does not run that test, and nothing checks "not empty" or ASCII: PRD 00019. |
+| 9 | Hooks are Python, isolated, fail open; the doctrine is small ASCII | holds | `dev/tests/hooks.test.sh` (isolated mode, fail open, 600 bytes, not empty, ASCII), run by `dev/bin/release-checks` | - |
 
 How the gaps were found: `docs/dev/project-management/audit-results/evolution-assessment-2026-12-22.md`.
