@@ -7,7 +7,7 @@ description: Use when building framework-agnostic web UI - CSS, semantic HTML, c
 
 Framework-agnostic web craft. Pick a side. These are the rulings, not a tutorial.
 
-> Svelte 5 / SvelteKit specifics live in `frontend-patterns`; tokens, visual audits and slop checks in `apply-design-system`; Core Web Vitals and budgets in `web-performance`.
+> Svelte 5 / SvelteKit specifics live in `frontend-patterns`, and for Svelte it wins where the two differ; tokens, visual audits and slop checks in `apply-design-system`; Core Web Vitals and budgets in `web-performance`; CSP, headers and cookies in `web-security`.
 
 ## CSS
 
@@ -15,7 +15,7 @@ Framework-agnostic web craft. Pick a side. These are the rulings, not a tutorial
 |------|-----|
 | **Never use px for sizing** | font-size, padding, margin, width, height, border-radius — all `rem` on a 16px base (4px = 0.25rem, 8px = 0.5rem, 16px = 1rem). px is acceptable only for border-width, box-shadow offsets, and media-query breakpoints. |
 | Design tokens are CSS custom properties | Palette, type scale, spacing, duration and easing defined once in `:root`. Never repeat a raw value. |
-| Animate compositor-friendly properties only | `transform`, `opacity`, `clip-path`, `filter` (sparingly). Never animate `width`, `height`, `top`, `left`, `margin`, `padding`, `border`, `font-size` — they hit layout. |
+| Animate compositor-friendly properties only | `transform` and `opacity`; `filter` and `clip-path` sparingly (they skip layout but are not always compositor-only). Never animate `width`, `height`, `top`, `left`, `margin`, `padding`, `border`, `font-size` — they hit layout. |
 
 Notification badges: wrap icon and badge in a `position: relative` inline-block container, then `position: absolute; top: 0; right: 0; transform: translate(40%, -20%)` on the badge.
 
@@ -25,10 +25,10 @@ Notification badges: wrap icon and badge in a `position: relative` inline-block 
 
 ## Organization and naming
 
-Organize by feature or surface area, not by file type — `components/hero/`, `components/scrolly-section/`, `stores/`, `actions/`, `styles/tokens.css`.
+Organize by feature or surface area, not by file type — `components/hero/`, `components/scrolly-section/`, `state/`, `actions/`, `styles/tokens.css`.
 
 - Components: PascalCase filenames (`ScrollySection.svelte`)
-- Stores: camelCase (`reducedMotion`, `scrollProgress`)
+- Shared state: camelCase (`reducedMotion`, `scrollProgress`)
 - Actions: camelCase with a verb (`clickOutside`, `trapFocus`)
 - Animation timelines: camelCase with intent (`heroRevealTl`)
 - CSS classes: kebab-case or utility classes
@@ -36,14 +36,14 @@ Organize by feature or surface area, not by file type — `components/hero/`, `c
 ## Composition
 
 - **Compound components** when related UI shares state and interaction semantics (`<Tabs>` / `<Tabs.List>` / `<Tabs.Trigger>`): the parent owns state, children consume via context. Beats prop drilling for complex widgets.
-- **Render props / slots** when behaviour is shared but markup must vary. Keyboard handling, ARIA and focus logic stay in the headless layer.
+- **Render props, slots or snippets** when behaviour is shared but markup must vary. Keyboard handling, ARIA and focus logic stay in the headless layer.
 - **Container / presentational split**: containers own data loading and side effects; presentational components take props and stay pure.
 
 ## State
 
 | Concern | Tooling |
 |---------|---------|
-| Server state | TanStack Query, SWR, tRPC |
+| Server state | the framework's loader first (SvelteKit `load`, route loaders); TanStack Query or SWR for data that the client fetches |
 | Client state | Zustand, Jotai, signals |
 | URL state | search params, route segments |
 

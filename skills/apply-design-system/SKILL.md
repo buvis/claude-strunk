@@ -12,7 +12,7 @@ Pick a side. These are the rulings, not a tutorial. Framework-agnostic — the v
 | Rule | Why |
 |------|-----|
 | Extract before you invent | Read existing CSS/Tailwind/styled-components first; the codebase is the source of truth, not your taste. |
-| One scale per axis | Spacing on a 4px/8px step, type on a modular scale. No arbitrary values. |
+| One scale per axis | Spacing on a 0.25rem/0.5rem step (4px/8px at a 16px base), type on a modular scale. No arbitrary values. |
 | Name by role, not value | `--color-surface`, not `--color-gray-100`. Values change; roles don't. |
 | Ship three artifacts | `design-tokens.json`, CSS custom properties, and a `DESIGN.md` stating the rationale for each decision. |
 

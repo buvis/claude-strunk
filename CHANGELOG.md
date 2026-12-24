@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **rust-testing**: dropped the blanket coverage target in favor of reading uncovered lines and gating by crate criticality.
 - **rust-patterns**: fixed the `.with_context` example - the format string now compiles for a `Path` argument.
 - **e2e-testing**: fixed the page object example to start the response wait before the triggering action, closing a race; "supplements unit tests" replaces a stray coverage-target mention; the config example now covers Firefox and WebKit, matching the stated cross-browser minimum.
+- **web-patterns**: resolved the Svelte conflict with `frontend-patterns` by deferring to it; `Stores`/`stores/` renamed to `Shared state`/`state/`; slots ruling now allows snippets; server state now points to the framework's loader before a client-fetch library; the compositor-friendly animation row no longer calls `clip-path`/`filter` unconditionally compositor-only.
+- **apply-design-system**: spacing step now states the rem value (`0.25rem`/`0.5rem`) alongside the px reference, matching `web-patterns`' rem-first sizing rule.
 
 ## [0.3.0] - 2026-12-14
 
