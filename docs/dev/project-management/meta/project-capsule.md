@@ -28,7 +28,10 @@ Generated: 2026-12-22
 
 ## Active Work
 
-- PRD 00016 in `wip/` (batch 202612241334): fix wrong/conflicting rulings in testing and Rust skills plus one new probe `dev/tests/rulings.test.sh`. Fast-track lane was tried and fell back to full (`uncardable`: the card renderer found no `test_*.py`/`test_*.sh` named in the PRD). Remaining backlog: 00017 to 00024, from the evolution assessment of 2026-12-22. Order and release points: `docs/dev/project-management/audit-results/evolution-roadmap-2026-12-22.md`.
+### Batch 202612241334
+- [x] 00016-fix-testing-rulings-v1.md (1 cycle)
+
+Observations: lane classification is not sticky across re-entry — `autopilot enter`'s frontmatter normalization re-derives `lane`/`lane_effective` from the PRD text on every Phase 0 pass, which overwrote this PRD's `full`/`uncardable` fallback (set after the fast-track card renderer found it uncardable) back to `fast-track`/`card_sized` mid-review, after tasks 1-8 had already run in the full lane and cycle 1 had converged with tasks 7-8 queued for the Tail sweep. Restored `lane_effective`/`lane_reason` by hand before resuming; a PRD re-entered mid-build after this reclassification should be checked against its actual task/review state before trusting the lane the entry step reports. Remaining backlog: 00017 to 00024, from the evolution assessment of 2026-12-22. Order and release points: `docs/dev/project-management/audit-results/evolution-roadmap-2026-12-22.md`.
 - Intake: 00015 (probe every compat row, deferred), 00025 (install channel, owner decision), 00026 (ship ruling delivery, owner decision).
 - The worktree plan `plans/next-master.md` has no open step. Its scope is the follow-ups of the backlog review of 2026-12-10; the roadmap is not in it.
 - Done since the last capsule: batch 202612130934 (PRDs 00003, 00004, 00007, 00009), its triage, v0.3.0 (2026-12-14), the cutover from ponytail (2026-12-22).
