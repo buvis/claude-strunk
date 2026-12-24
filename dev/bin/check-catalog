@@ -131,18 +131,25 @@ def check_marketplace(root, text):
         yield f"{MARKETPLACE}: no plugins list"
 
 
-def check_hooks(root, text):
-    data = json.loads(text)
+def hook_commands(data):
+    """Return the command of every hook, or None if the data has the wrong shape."""
     try:
-        commands = [
-            hook["command"]
-            for groups in data["hooks"].values()
-            for group in groups
-            for hook in group["hooks"]
-        ]
+        group_lists = list(data["hooks"].values())
+        hook_lists = [group["hooks"] for groups in group_lists for group in groups]
+        commands = [hook["command"] for hooks in hook_lists for hook in hooks]
     except (AttributeError, KeyError, TypeError):
-        commands = [None]
+        return None
+    # An empty object or string iterates like an empty list, so check the types too.
+    if not all(isinstance(entries, list) for entries in group_lists + hook_lists):
+        return None
     if not all(isinstance(command, str) for command in commands):
+        return None
+    return commands
+
+
+def check_hooks(root, text):
+    commands = hook_commands(json.loads(text))
+    if commands is None:
         yield f"{HOOKS}: does not have the shape hooks.<event>[].hooks[].command"
         return
     for command in commands:

@@ -393,6 +393,15 @@ new_tree hooks-no-key
 printf '{}\n' >"$tree/hooks/hooks.json"
 assert_rejects "a hooks.json with no hooks object" "hooks/hooks.json: "
 
+# An empty object or string iterates zero times, so it can pass for an empty array.
+for text in '{"hooks": {"SessionStart": {}}}' '{"hooks": {"SessionStart": ""}}' \
+  '{"hooks": {"SessionStart": [{"hooks": {}}]}}'; do
+  rm -rf "$tmp_dir/fixture trees/hooks-not-a-list"
+  new_tree hooks-not-a-list
+  printf '%s\n' "$text" >"$tree/hooks/hooks.json"
+  assert_rejects "a hooks.json with another type in place of an array: $text" "hooks/hooks.json: "
+done
+
 new_tree second-token
 cat >"$tree/hooks/hooks.json" <<'EOF'
 {"hooks": {"SessionStart": [{"hooks": [
