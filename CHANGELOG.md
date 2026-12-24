@@ -20,6 +20,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **frontend-patterns**: the shared-state ruling now names where runes compile and warns that a module-level rune instance is shared across requests under SSR.
 - **web-security**: the CSP ruling no longer demands a per-request nonce on pages that cannot make one (static/prerendered use hashes); the example policy adds `frame-ancestors 'none'` and `form-action 'self'`; the SRI note states the required `crossorigin="anonymous"`; HSTS no longer ships `preload` by default; added a session-cookie ruling (`Secure; HttpOnly; SameSite`).
 - **e2e-testing**: the CI artifact upload now sets a 7-day retention, since traces and videos can hold cookies and typed credentials.
+- **harvest-debt**: the scan pattern now also matches a marker at the start of an indented line (e.g. inside a docstring) and a marker preceded by other text inside a `#`/`//`/`/*`/`--` comment; fixed the `git blame` example to include the file argument.
+
+### Changed
+
+- **harvest-debt**: removed the unused "normal mode" revert phrase and the ponytail port-history note.
 
 ## [0.3.0] - 2026-12-14
 
