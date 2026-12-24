@@ -30,5 +30,9 @@ End with `net: -<N> lines, -<M> deps possible.` Nothing to cut: `Lean already. S
 ## Boundaries
 
 Complexity only, correctness bugs, security holes, and performance go to a
-normal review pass. Lists findings, applies nothing. One-shot.
-"stop audit-overengineering" or "normal mode" to revert.
+normal review pass. Never list for deletion: input validation at a trust
+boundary, error handling that prevents data loss, security controls,
+accessibility, anything the user asked for by name, hardware calibration
+values. A single smoke test or `assert`-based self-check is the strunk
+minimum, not bloat, never flag it for deletion. Lists findings, applies
+nothing. One-shot.
