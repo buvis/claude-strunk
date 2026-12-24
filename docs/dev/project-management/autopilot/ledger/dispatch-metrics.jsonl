@@ -297,3 +297,5 @@
 {"id":"564b8780","ended_at":1798130679,"elapsed_s":155,"outcome":"ok","detail":null}
 {"id":"c1590bce","ended_at":1798130692,"elapsed_s":20,"outcome":"error","detail":"retry: exit 1"}
 {"kind":"handoff","site":"review","edge":"leave","at":1798130788,"phase":"build","prd":"00023-add-shell-patterns-skill-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798130798,"phase":"build","prd":"00024-trim-textbook-rulings-v1.md"}
+{"kind":"handoff","site":"build","edge":"leave","at":1798131063,"phase":"done","prd":"00024-trim-textbook-rulings-v1.md"}

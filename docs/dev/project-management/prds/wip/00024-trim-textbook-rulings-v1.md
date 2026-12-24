@@ -43,6 +43,11 @@ Line numbers are those of 2026-12-22 and can shift after PRDs 00016 to 00023. Fi
 - `README.md` and the frontmatter descriptions do not change. `skills/python-patterns/SKILL.md:3` still names "naming": the kebab-case ruling stays.
 - `CHANGELOG.md` gains "Changed" entries under `[Unreleased]`: one for each of the four skills, and the ruff line as its own entry, because it changes advice.
 
+### Deviations (2026-12-24, build)
+
+- Not deleted: `if value is None: ...` and the `from module import *` / `type(x) ==` line. Ruff 0.17.8 with no config does not report E711, E721 or F403, so the reason given above is false.
+- The new Toolchain line says `ruff check --fix`, not `ruff check`: only `--fix` sorts imports.
+
 ### Nice to have
 
 - None.
