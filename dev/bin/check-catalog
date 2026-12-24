@@ -72,6 +72,8 @@ def check_phrases(root, name, row):
     elif description[0] in "\"'":
         yield f"{path}: quoted description is not supported"
     else:
+        if row.count('"') % 2:
+            yield f"{README}: row '{name}' has an unpaired double quote"
         for phrase in re.findall(r'"([^"]+)"', row):
             if phrase not in description:
                 yield f"{README}: row '{name}' phrase \"{phrase}\" is not in the skill description"

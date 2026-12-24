@@ -272,6 +272,11 @@ for phrase in "absent words" "body words" "First rule"; do
     "README.md: row 'alpha' phrase \"$phrase\" is not in the skill description"
 done
 
+new_tree unclosed-phrase-quote
+write_readme "$tree" $'| `alpha` | "first rule", "absent words |'
+assert_violations "an unpaired double quote in a row is a violation" \
+  "README.md: row 'alpha' has an unpaired double quote"
+
 new_tree phrase-of-other-skill
 add_beta
 write_readme "$tree" "$alpha_row"$'\n| `beta` | "other topic", "first rule" |'
