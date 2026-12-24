@@ -37,6 +37,7 @@ fail_test() {
 #     `uv python list --only-installed` during test authoring); on a machine
 #     where one is not cached, `uv run --python <ver>` downloads it on first
 #     use, which is expected to take minutes and is not a test failure.
+te_pin=$(grep -o 'typing_extensions==[0-9.]*' "$repo_root/dev/bin/verify-compat")
 matrix_versions=(3.11 3.12 3.13 3.14 3.15)
 matrix_out=()
 matrix_exit=()
@@ -54,7 +55,7 @@ matrix_index_of() {
 
 for v in "${matrix_versions[@]}"; do
   ec=0
-  out=$(uv run --python "$v" --no-project --with typing_extensions==4.16.0 "$probes" 2>&1) || ec=$?
+  out=$(uv run --python "$v" --no-project --with "$te_pin" "$probes" 2>&1) || ec=$?
   matrix_out+=("$out")
   matrix_exit+=("$ec")
 done
