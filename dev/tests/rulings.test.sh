@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Regression tests binding two pytest facts to skills/python-testing/SKILL.md's
-# async and --strict-markers rulings (PRD 00016). Needs uv and rg.
+# async and --strict-markers rulings (PRD 00016). Needs uv.
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -45,6 +45,7 @@ EOF
 unmarked_out=$(cd "$async_dir" && run_pytest test_unmarked.py 2>&1) || true
 check "an unmarked async test is collected" contains "$unmarked_out" "collected 1 item"
 check "an unmarked async test does not pass" lacks "$unmarked_out" "1 passed"
+check "strict mode does not run the coroutine" contains "$unmarked_out" "async def functions are not natively supported"
 
 # --- case 2: asyncio_mode=auto makes the same test run and fail -------------
 auto_out=$(cd "$async_dir" && run_pytest -o asyncio_mode=auto test_unmarked.py 2>&1) || true
@@ -69,8 +70,9 @@ check "an unregistered marker exits 0 without --strict-markers" [ "$marker_exit"
 check "an unregistered marker warns PytestUnknownMarkWarning" contains "$marker_out" "PytestUnknownMarkWarning"
 
 strict_exit=0
-(cd "$marker_dir" && run_pytest --strict-markers test_marker.py) >/dev/null 2>&1 || strict_exit=$?
+strict_out=$(cd "$marker_dir" && run_pytest --strict-markers test_marker.py 2>&1) || strict_exit=$?
 check "--strict-markers turns the unregistered marker into a failure" [ "$strict_exit" -ne 0 ]
+check "--strict-markers names the unregistered marker" contains "$strict_out" "slowx"
 
 # --- text checks: the skill states the corrected ruling, not the old one ----
 skill_text=$(cat "$skill")
