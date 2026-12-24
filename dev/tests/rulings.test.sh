@@ -320,9 +320,9 @@ check "shell-patterns holds no invocation-argument placeholder" [ "$status" -eq 
 
 # --- python-patterns toolchain (PRD 00024): `ruff check` sorts imports -------
 printf 'import sys\nimport os\n\nprint(os, sys)\n' >unsorted.py
-ruff_out=$(uv run --no-project --with ruff ruff check --isolated --no-cache --output-format concise unsorted.py 2>&1) || true
-check "ruff check reports unsorted imports with no config" contains "$ruff_out" "I001"
-check "python-patterns states that ruff sorts imports" rg -F -q -- "format, sort imports and lint" \
+uv run --no-project --with ruff ruff check --fix --isolated --no-cache unsorted.py >/dev/null 2>&1 || true
+check "ruff check --fix sorts imports with no config" contains "$(<unsorted.py)" $'import os\nimport sys'
+check "python-patterns states the command that sorts imports" rg -F -q -- '`ruff check --fix`' \
   "$repo_root/skills/python-patterns/SKILL.md"
 
 echo "rulings.test.sh: $pass passed, $fail failed, $skip skipped"

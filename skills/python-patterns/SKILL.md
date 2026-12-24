@@ -43,7 +43,7 @@ Avoid `from module import *`. Use `isinstance`, never `type(x) ==`.
 
 ## Toolchain
 
-**ruff** to format, sort imports and lint (`ruff format`, `ruff check`). Type annotations on every function signature — no exceptions for "obvious" returns.
+**ruff** to format, sort imports and lint (`ruff format`, `ruff check --fix`). Type annotations on every function signature — no exceptions for "obvious" returns.
 
 ## Security
 

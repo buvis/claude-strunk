@@ -31,7 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **python-patterns**: the toolchain ruling now names `ruff` alone for formatting, import sorting and linting, in place of `black`, `isort` and `ruff`.
+- **python-patterns**: the toolchain ruling now names `ruff` alone for formatting, import sorting and linting, in place of `black`, `isort` and `ruff`; imports are sorted by `ruff check --fix`.
 - **python-patterns**: removed lines that restate a model's default (the PEP 8 case list, the resources and generators paragraph) and the bare-except trap, which `ruff check` reports with no config.
 - **rust-patterns**: removed the naming table and the `let mut` bullet, which the compiler warns on by default; the module layout ruling now sits under "Module layout" and no longer requires `mod.rs`.
 - **rust-testing**: removed the list of `cargo test` commands.
