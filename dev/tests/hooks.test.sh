@@ -46,6 +46,9 @@ check "STRUNK_NO_DOCTRINE=1 prints nothing" [ -z "$optout_out" ]
 
 doctrine_bytes=$(wc -c <"$doctrine")
 check "the doctrine stays within its 600-byte budget (is $doctrine_bytes)" [ "$doctrine_bytes" -le 600 ]
+check "the doctrine is not empty" [ -s "$doctrine" ]
+non_ascii_bytes=$(LC_ALL=C tr -d '\000-\177' <"$doctrine" | wc -c)
+check "the doctrine holds only ASCII bytes" [ "$non_ascii_bytes" -eq 0 ]
 
 # An empty PYTHONPATH entry means the working directory. Without `-I`, Python
 # imports a sitecustomize.py from there at session start.

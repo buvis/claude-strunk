@@ -14,7 +14,7 @@ def main() -> int:
         return 0
     try:
         doctrine_path = pathlib.Path(__file__).parent / "doctrine.txt"
-        sys.stdout.write(doctrine_path.read_text())
+        sys.stdout.write(doctrine_path.read_text(encoding="utf-8"))
     except Exception:
         pass
     return 0
