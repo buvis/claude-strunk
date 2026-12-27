@@ -8,6 +8,10 @@ The autopilot takes the lowest PRD number in `docs/dev/project-management/prds/b
 
 Root cause behind most findings: a fact is written by hand in several places, and at most one place has a check. Phase P2 gives the facts their checks. P0 and P1 come first because wrong rulings reach sessions each day.
 
+## Remaining work after batch 202612241334
+
+On 2026-12-27 the [backlog review](backlog-review-2026-12-27.md) returned three revised PRDs to the queue. Run 00018 v2 (harvest scan and ledger), 00021 v2 (Python probes), then 00023 v2 (EXIT trap). The v1 safety limits and shell skill already exist. The table below describes the original batch. The release stays attended.
+
 ## PRDs
 
 | # | PRD | Phase | Findings | Depends on | Size |
