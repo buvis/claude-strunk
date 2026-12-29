@@ -301,3 +301,22 @@
 {"kind":"handoff","site":"build","edge":"leave","at":1798131063,"phase":"done","prd":"00024-trim-textbook-rulings-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1798131076,"phase":"done","prd":"00024-trim-textbook-rulings-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1798131101,"phase":"done","prd":"00024-trim-textbook-rulings-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798551721,"phase":"build","prd":"00018-harden-overengineering-skills-v2.md"}
+{"id":"a36ffbc1","kind":"ivan","task":"1","queued_at":1798551975,"prompt_bytes":8771}
+{"id":"a36ffbc1","ended_at":1798552027,"elapsed_s":52,"outcome":"ok","detail":"native gpt-6.3-astra high /root/ivan1 attempt 1, scratch 19 passed 11 expected failures"}
+{"id":"9b21dd33","kind":"tess","task":"2","queued_at":1798552038,"prompt_bytes":18212}
+{"id":"9b21dd33","ended_at":1798552100,"elapsed_s":62,"outcome":"ok","detail":"native gpt-6.3-astra high /root/tess attempt 1 24 passed 11 failed"}
+{"id":"11f8aa03","kind":"devon","task":"2","queued_at":1798552100,"prompt_bytes":8935}
+{"id":"11f8aa03","ended_at":1798552165,"elapsed_s":65,"outcome":"ok","detail":"native gpt-6.3-astra high /root/devon attempt 1, eight wrong variants went green in scratch"}
+{"id":"d412653b","kind":"tess","task":"2","queued_at":1798552165,"prompt_bytes":11158}
+{"id":"d412653b","ended_at":1798552205,"elapsed_s":40,"outcome":"ok","detail":"native gpt-6.3-astra high /root/tess strengthen 7 cases, manual ledger decision. 26 passed 12 expected failures"}
+{"id":"5dc5fd35","kind":"ivan","task":"2","queued_at":1798552205,"prompt_bytes":15513}
+{"id":"5dc5fd35","ended_at":1798552239,"elapsed_s":34,"outcome":"ok","detail":"native gpt-6.3-astra high /root/ivan2 attempt 1 skill and changelog"}
+{"id":"a34f4f28","kind":"pat","task":"2","queued_at":1798552271,"prompt_bytes":14787}
+{"id":"a34f4f28","ended_at":1798552313,"elapsed_s":42,"outcome":"ok","detail":"Claude CLI claude-sonnet-5-6 high c0e28dd5-d255-4596-9f9f-6fec13558843 Pat T2, two LOW findings"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798575144,"phase":"build","prd":"00018-harden-overengineering-skills-v2.md"}
+{"id":"3edb7d61","kind":"pat","task":"2","queued_at":1798575202,"prompt_bytes":14888}
+{"id":"3edb7d61","ended_at":1798575218,"elapsed_s":16,"outcome":"error","detail":"Claude CLI Sonnet high weekly limit resets 2027-01-03 10:00 Europe/Prague"}
+{"id":"78c6821c","kind":"pat","task":"2","queued_at":1798575229,"prompt_bytes":14888}
+{"id":"78c6821c","ended_at":1798575286,"elapsed_s":57,"outcome":"ok","detail":"Pat via Kiro claude-sonnet-5.6 high sess_fc26ca12-568e-46a7-8090-991ee46e9eb6 two LOW findings"}
+{"kind":"handoff","site":"build","edge":"leave","at":1798575326,"phase":"review","prd":"00018-harden-overengineering-skills-v2.md"}
