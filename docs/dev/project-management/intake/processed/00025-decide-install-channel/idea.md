@@ -1,6 +1,6 @@
 # Decide the install channel: master is live to new installers
 
-Status: new. Recorded 2026-12-22.
+Status: processed, specced as PRD 00025. Recorded 2026-12-22.
 
 Source: `docs/dev/project-management/audit-results/evolution-assessment-2026-12-22.md`, findings M11 and L10. The QA report of 2026-12-13 had one instance of this (finding 9); the triage closed the instance, not the class.
 
