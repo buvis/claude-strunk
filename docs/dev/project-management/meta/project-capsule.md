@@ -1,11 +1,11 @@
 # Project Capsule: claude-strunk
 
-Generated: 2026-12-22 (full catchup 2026-12-24)
+Generated: 2026-12-22 (full catchup 2026-12-29, 22:03 CET)
 
 ## Key Invariants
 
 - The rules are in `AGENTS.md`; their status (check or gap) is in `docs/invariants.md`. This capsule holds only what those two files do not.
-- Root cause of most past defects: a fact written by hand in several places, with a check on at most one. The compat table got probes in v0.3.0; the other 13 skills, the README table and the descriptions have none yet.
+- Past defects often came from checking only one copy of a fact. The gate now checks the catalog and selected skill examples. Test each example against its own sentence so a second occurrence cannot mask a deletion.
 - Master is the install channel. The central marketplace entry has a URL and no tag, and its validator refuses a pin. A push to master reaches new installers under the old version label.
 - The repo is not docs-only any more: `hooks/`, `dev/bin/` and `dev/tests/` hold code and tests. A change there needs a test.
 - Skills are model-invoked; firing is not guaranteed. There are no `commands/`.
@@ -20,13 +20,15 @@ Generated: 2026-12-22 (full catchup 2026-12-24)
 
 ## Component Boundaries
 
-- `skills/` (14 skills) is the product. `hooks/` is the only code that runs in a user's session.
+- `skills/` (15 skills) is the product. `hooks/` is the only code that runs in a user's session.
 - Consumers outside the repo, none with a contract:
   - `~/.claude/hooks/strunk-ruling-inject.py` injects the skill bodies by file extension (7,760 deliveries by 2026-12-22). It names 11 skills and reads the plugin cache.
   - `buvis/agent-skills` holds 11 compatibility copies for other hosts. Four are stale.
   - `buvis/claude-plugins` holds the marketplace entry and the shared release script.
 
 ## Active Work
+
+Batch 202612292112 covers only PRD 00023 v2 on `feature/00023-add-shell-patterns-skill`. Build evidence lives in `reviews/00023-add-shell-patterns-skill-v2-build.md`. The owner authorized signed commits and pushes to this feature branch without release for this PRD only. Do not merge or release. PRD 00021 edits the Python section of the same test file in another worktree. Locate the shell section by name.
 
 ### Batch 202612241334 and recovery on 2026-12-27
 - [x] 00016-fix-testing-rulings-v1.md (1 cycle)
@@ -45,15 +47,18 @@ Observations: lane classification is not sticky across re-entry — `autopilot e
 
 ## Related context
 
-- topic: "Check the catalog facts and say what the plugin is" (PRD 00020). Repo hits: only the PRD itself. Portfolio hits (score 0.016) are unrelated. `engram status --scope portfolio`: memory stale=24 dead=1; prd stale=66 dead=553; code stale=282 dead=690.
+Repo and portfolio returned the same v1 reviews in the 00018 and 00023 checkouts.
 
-- Review harvest: several `docs/dev/tmp/*review*.md` scratch files failed to parse (missing frontmatter) — expected, they are scratch, not durable review files.
+- Review 1 line 19 (0.0164 and 0.0161) identifies the original review.
+- Review 2 line 19 (0.0159 and 0.0156) identifies the rework review.
+- Review 2 line 30 (0.0154) names the reviewed PRD.
+
+Topic was “00023 add shell patterns skill Correct the shell-patterns EXIT trap”. Portfolio stale/dead counts were memory 21/0, transcripts 1/28110, findings 0/0, PRDs 5/1111, discovery 0/0, code 191/718 and decisions 0/0. Harvest could not parse records without frontmatter, including the build notes, triage and scratch task review.
 
 ## GitHub State
 
-- 2026-12-22: 0 open issues, 0 open PRs, no branch but master. Tags v0.1.0 to v0.3.0; no GitHub Release. The repository description still says "Svelte".
-- CI: `lint` green on master (latest 2026-12-22); CodeQL default setup green. One old red run: `ff283ec` (2026-12-13), fixed by `5170156`.
-- Master is not protected.
+- 2026-12-29 22:03 CET. No open issues, pull requests or GitHub Releases. Active remote branches were master and the feature branches for 00018 and 00021.
+- Lint and CodeQL passed on master. Commit 3fef7b2 fixed the ShellCheck SC2016 failure from 9567ff0.
 
 ## Project Health
 

@@ -21,8 +21,34 @@ FAIL: under pipefail a pipe into head exits 141
 FAIL: the read remedy stops on endless output
 ```
 
-The corrected skill has 28 lines. With `nope` exported and an inherited directory, ShellCheck and the release gate exited 0. Both shells preserved the sentinel and printed the owned path once. The Bash 3.2 control ran. Rulings: 137 passed, 0 failed, 0 skipped. Hooks: 19 passed. Compatibility: 43 assertions on each of five interpreters, 0 failures.
+The first uncommitted draft had 28 lines. With `nope` exported and an inherited directory, ShellCheck and the release gate exited 0. Both shells preserved the sentinel and printed the owned path once. The Bash 3.2 control ran. Rulings: 137 passed, 0 failed, 0 skipped. Hooks: 19 passed. Compatibility: 43 assertions on each of five interpreters, 0 failures.
 
 ## Secondary verification (2026-12-29)
 
 The coordinator confirmed that line 24 at 9feb4a8 matched 9567ff0. It put `finished=1` last and deleted `"$tmp_dir"` in the EXIT trap. I replaced only the deletion with `printf` in a scratch script. PATH Bash 5.3.20 and /bin/bash 3.2.57 each returned 0 instead of 1 for both `! true` and `false && true`. All four runs printed the inherited directory `docs/dev/tmp/tmp2r4q431p/caller storage`. Its `sentinel` file stayed intact. I confirmed the scratch directory was gone after the replay.
+
+## Pre-commit checks (2026-12-29)
+
+Pat flagged the missing revision of the first draft. The direct build record now identifies that draft as uncommitted. The checks below apply to the revised working files (skill blob `c9e8d53`, test blob `452f868`, changelog blob `eff6b8f`).
+
+On both shells, failed cleanup under `set -e` masked exit 3. The revised trap preserves 3 and reports 1 if cleanup alone fails. It runs only after successful creation. Eight contradictory versions of the advice passed the fragment checks. The new whole-ruling check rejected each version in a separate scratch run. The test scanner recognized zero Bash functions, so the coordinator also checked the assertions by hand.
+
+Before the revision, the strengthened runner failed three checks on v1 and one on the first draft. After the revision, the release checks ran with `nope=exported` and `finished=1`. All 163 ruling checks and 19 hook checks passed with no skips. All 43 compatibility assertions passed on each of five interpreters. ShellCheck and the four other CI scripts passed (126, 136, 22 and 6 checks). This was a working-tree run. Autopilot still requires verification at the completed build revision.
+
+Separate scratch runs installed the trap too early, dropped the cleanup guard, let the completion flag come from the caller and removed only the local keyword. Each failed as expected. Examples from the system shell follow.
+
+```text
+FAIL: /bin/bash skips cleanup when mktemp fails
+FAIL: /bin/bash exits 3 for script status 3 and cleanup status 7
+FAIL: /bin/bash exits 1 for script status 0 and cleanup status 7
+FAIL: /bin/bash rejects an unbound variable
+FAIL: that trap finds the local unbound
+```
+
+## Task 2 review at 5af127e
+
+The narrow run passed all 163 checks with no skips. The cleanup pass found no unused changes. Pat (Kiro, Claude Sonnet 5.6, high, session `sess_ddbee549-325f-472d-b8d4-2c407e8321be`) returned seven LOW findings. The task review procedure sends LOW findings to the task record.
+
+- Two wording issues concern the same instruction. The skill names a line number and has two occurrences of `rc=$?`. Identify the temporary directory rule by its command and specify the capture inside the trap.
+- One coverage gap reproduced. Removing the completion guard only from the combined print-only fixture still passed all 163 checks. Its successful creation cases always set the flag before exit. The status-only fixture does test an unfinished script. Check the combined case with the flag clear during fixture verification.
+- Four suggestions concern test labels, duplicate checks, positional arguments and comment placement. The sentinel and stdout checks together cover inherited storage. The separate text checks diagnose specific failures. The section comment explicitly limits its two-shell claim to EXIT advice. No change for these four.

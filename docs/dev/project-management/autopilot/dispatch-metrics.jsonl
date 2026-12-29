@@ -301,3 +301,22 @@
 {"kind":"handoff","site":"build","edge":"leave","at":1798131063,"phase":"done","prd":"00024-trim-textbook-rulings-v1.md"}
 {"kind":"handoff","site":"done","edge":"resume","at":1798131076,"phase":"done","prd":"00024-trim-textbook-rulings-v1.md"}
 {"kind":"handoff","site":"done","edge":"leave","at":1798131101,"phase":"done","prd":"00024-trim-textbook-rulings-v1.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798575177,"phase":"build","prd":"00023-add-shell-patterns-skill-v2.md"}
+{"id":"21b4dd2e","kind":"ivan","task":"1","queued_at":1798575852,"prompt_bytes":9294}
+{"id":"21b4dd2e","ended_at":1798575894,"elapsed_s":42,"outcome":"ok","detail":"Native Codex gpt-6.3-astra high /root/ivan1, see 00023-add-shell-patterns-skill-v2-build.md"}
+{"id":"46263604","kind":"pat","task":"1","queued_at":1798575924,"prompt_bytes":7803}
+{"id":"46263604","ended_at":1798575953,"elapsed_s":29,"outcome":"ok","detail":"Kiro claude-sonnet-5.6 high sess_394ee8c0-3857-4ad4-b9e9-4e72485006d3"}
+{"id":"7a48d83b","kind":"tess","task":"2","queued_at":1798575990,"prompt_bytes":28327}
+{"id":"7a48d83b","ended_at":1798576113,"elapsed_s":123,"outcome":"ok","detail":"Native Codex gpt-6.3-astra high /root/tess2, direct-build advice failed guard, both failed-creation mutations detected"}
+{"id":"c51bd42c","kind":"devon","task":"2","queued_at":1798576133,"prompt_bytes":22397}
+{"id":"c51bd42c","ended_at":1798576213,"elapsed_s":80,"outcome":"ok","detail":"Native Codex gpt-6.3-astra high /root/devon2, eight contradictory wordings passed 171 checks each"}
+{"id":"22544a86","kind":"tess","task":"2","queued_at":1798576230,"prompt_bytes":9712}
+{"id":"22544a86","ended_at":1798576344,"elapsed_s":114,"outcome":"ok","detail":"Native Codex gpt-6.3-astra high /root/tess2 strengthened all eight numbered weak points. ShellCheck clean. Red 162 passed 1 failed 0 skipped."}
+{"id":"21111365","kind":"ivan","task":"2","queued_at":1798576356,"prompt_bytes":27395}
+{"id":"21111365","ended_at":1798576417,"elapsed_s":61,"outcome":"ok","detail":"Native Codex gpt-6.3-astra high /root/ivan2 changed only line 24. Changelog draft accurate. 163 passed 0 failed 0 skipped."}
+{"kind":"handoff","site":"build","edge":"resume","at":1798578176,"phase":"build","prd":"00023-add-shell-patterns-skill-v2.md"}
+{"id":"d791a3f1","kind":"deslop","task":"2","queued_at":1798578260,"prompt_bytes":11293}
+{"id":"d791a3f1","ended_at":1798578289,"elapsed_s":29,"outcome":"ok","detail":"Native Codex gpt-6.3-astra high /root/deslop2 task 2 attempt 1 no slop found at 5af127e. docs/dev/tmp/deslop-2.txt"}
+{"id":"b98a283d","kind":"pat","task":"2","queued_at":1798578289,"prompt_bytes":21640}
+{"id":"b98a283d","ended_at":1798578347,"elapsed_s":58,"outcome":"ok","detail":"Pat task 2 attempt 1 Kiro claude-sonnet-5.6 high sess_ddbee549-325f-472d-b8d4-2c407e8321be no tools. docs/dev/tmp/review-task-2.md parsed 7 LOW only."}
+{"kind":"handoff","site":"build","edge":"leave","at":1798578400,"phase":"build","prd":"00023-add-shell-patterns-skill-v2.md"}
