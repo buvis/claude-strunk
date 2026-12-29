@@ -52,3 +52,25 @@ The narrow run passed all 163 checks with no skips. The cleanup pass found no un
 - Two wording issues concern the same instruction. The skill names a line number and has two occurrences of `rc=$?`. Identify the temporary directory rule by its command and specify the capture inside the trap.
 - One coverage gap reproduced. Removing the completion guard only from the combined print-only fixture still passed all 163 checks. Its successful creation cases always set the flag before exit. The status-only fixture does test an unfinished script. Check the combined case with the flag clear during fixture verification.
 - Four suggestions concern test labels, duplicate checks, positional arguments and comment placement. The sentinel and stdout checks together cover inherited storage. The separate text checks diagnose specific failures. The section comment explicitly limits its two-shell claim to EXIT advice. No change for these four.
+
+## Task 3 fixture checks at c340a73
+
+Only line 24 of the skill changed since 9feb4a8. Each run used a fresh copy of the runner and skills, with print-only cleanup in the combined trap. PATH Bash 5.3.20 and /bin/bash 3.2.57 ran with `nope=exported` and `finished=1`. The final unmodified control exited 0 with 163 passed, 0 failed, 0 skipped. All 11 scratch directories were gone after the runs.
+
+Nine mutations exited 1. One failure per run follows in order for the missing array warning, missing local declaration, missing `local` keyword, early trap, missing status-only reset, reversed ownership rule, missing cleanup guard and inverted head and endless-read checks.
+
+```text
+FAIL: shell-patterns states the empty array trap
+FAIL: the function sees its local value
+FAIL: that trap finds the local unbound
+FAIL: /bin/bash skips cleanup when mktemp fails
+FAIL: /bin/bash rejects an unbound variable
+FAIL: shell-patterns preserves exit status and limits cleanup to owned storage
+FAIL: /bin/bash exits 3 for script status 3 and cleanup status 7
+FAIL: under pipefail a pipe into head exits 141
+FAIL: the read remedy stops on endless output
+```
+
+Removing only the completion check from the combined trap still passed all 163 checks with no skips. Pat's correction task needs an unfinished case after successful creation.
+
+The coordinator confirmed the prior inversion records were unchanged (v1 review 1, lines 76-81 and triage 00031, line 19). All eight contradictory bullet continuations from Devon passed 163 checks before c340a73. Each now fails the ownership check shown above.
