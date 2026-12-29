@@ -350,5 +350,57 @@ check_ruling "$patterns" \
 check "$patterns: the historical union ruling requires a facts checked date" \
   rg -x -q -- '<!-- facts checked: [0-9]{4}-[0-9]{2}-[0-9]{2} -->' "$patterns"
 
+# --- text checks: check-python-compat quick reference (PRD 00021) ------------
+compat="$repo_root/skills/check-python-compat"
+check_compat_row() {
+  local file="$1" section="$2" category="$3" row="$4"
+  local line h2='' h3='' hidden=0 found=0
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    [[ "$line" == *'<!--'* ]] && hidden=1
+    if ((hidden)); then
+      [[ "$line" == *'-->'* ]] && hidden=0
+      continue
+    fi
+    case "$line" in
+      '# '*) h2=''; h3='' ;;
+      '## '*) h2="$line"; h3='' ;;
+      '### '*) h3="$line" ;;
+      "$row")
+        if [[ "$h2" == "$section" && "$h3" == "$category" ]]; then
+          found=1
+          break
+        fi ;;
+    esac
+  done <"$file"
+  if ((found)); then
+    check_ruling "$file" "$row"
+  else
+    fail_test "$file: $section $category: ruling text changed: update the probe or the ruling: $row"
+  fi
+}
+
+check_compat_pair() {
+  check_compat_row "$compat/SKILL.md" '## Quick reference — most common traps' '' "$3"
+  check_compat_row "$compat/references/compat-table.md" "$1" "$2" "$4"
+}
+
+added_312='## Added in 3.12 (unavailable on 3.11)'
+added_314='## Added in 3.14 (unavailable on 3.11, 3.12, 3.13)'
+check_compat_pair "$added_312" '### New syntax' \
+  $'| `type X = ...` statement | 3.12+ | `TypeAlias` annotation |' \
+  $'| `type X = int` (PEP 695) | `X: TypeAlias = int` |'
+check_compat_pair "$added_312" '### New syntax' \
+  $'| `f"{x:{"y"}}"` nested quotes | 3.12+ | avoid quote reuse in f-strings |' \
+  $'| f-string quote reuse: `f"{",".join(x)}"` | use different quotes (`f"{\',\'.join(x)}"`) or variables |'
+check_compat_pair "$added_312" '### Removed modules (existed in 3.11, gone in 3.12)' \
+  $'| `distutils` | removed 3.12 | `setuptools` |' \
+  $'| `distutils` | `setuptools` |'
+check_compat_pair "$added_314" '### New syntax' \
+  $'| `except A, B:` (no parens, no `as`) (PEP 758) | 3.14+ | `except (ValueError, TypeError):` |' \
+  $'| `except A, B:` (unparenthesized, no `as` clause) (PEP 758) | `except (A, B):` |'
+check_compat_pair "$added_314" '### New syntax' \
+  $'| `t"..."` template strings (PEP 750) | 3.14+ | use f-strings or explicit string building |' \
+  $'| `t"..."` template strings (PEP 750) — `t` prefix returns `string.templatelib.Template` preserving static parts and interpolations separately | No backport; use f-strings or explicit string building |'
+
 echo "rulings.test.sh: $pass passed, $fail failed, $skip skipped"
 [ "$fail" -eq 0 ]
