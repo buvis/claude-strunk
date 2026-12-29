@@ -1,11 +1,11 @@
 # Project Capsule: claude-strunk
 
-Generated: 2026-12-22 (full catchup 2026-12-29, 20:12 UTC)
+Generated: 2026-12-22 (full catchup 2026-12-29)
 
 ## Key Invariants
 
 - The rules are in `AGENTS.md`; their status (check or gap) is in `docs/invariants.md`. This capsule holds only what those two files do not.
-- Root cause of most past defects: a fact written by hand in several places, with a check on at most one. The compat table got probes in v0.3.0; the gate now checks the catalog and selected Python, shell and web rulings.
+- Past defects often came from checking only one copy of a fact. The gate now checks the catalog and selected skill examples. Test each example against its own sentence so a second occurrence cannot mask a deletion.
 - Master is the install channel. The central marketplace entry has a URL and no tag, and its validator refuses a pin. A push to master reaches new installers under the old version label.
 - The repo is not docs-only any more: `hooks/`, `dev/bin/` and `dev/tests/` hold code and tests. A change there needs a test.
 - Skills are model-invoked; firing is not guaranteed. There are no `commands/`.
@@ -28,17 +28,16 @@ Generated: 2026-12-22 (full catchup 2026-12-29, 20:12 UTC)
 
 ## Active Work
 
-### Batch 202612291442
-
+### Batches 202612291441, 202612291442 and 202612292112
+- [x] 00018-harden-overengineering-skills-v2.md (1 cycle)
+- [x] 00023-add-shell-patterns-skill-v2.md (2 cycles, EXIT status and cleanup, triage 00028 through 00030)
 - [x] [00021-probe-python-rulings-v2.md](../prds/done/00021-probe-python-rulings-v2.md) (2 cycles)
+
+The shell PRD was authorized on `feature/00023-add-shell-patterns-skill`. See its build checks and second review.
 
 The [probe report](../reviews/00021-probe-python-rulings-v2-build.md) lists the rulings and checks. For a clean run, deactivate any virtual environment and unset `PYTEST_DISABLE_PLUGIN_AUTOLOAD`. See [cycle 2, R3 and R4](../reviews/00021-probe-python-rulings-v2-review-2.md#decisions). Release stays attended.
 
-### Batch 202612291441
-
-- [x] 00018-harden-overengineering-skills-v2.md (1 cycle)
 - [ ] 00015-probe-compat-table-rows-v1.md
-- [ ] 00023-add-shell-patterns-skill-v2.md
 - [ ] 00025-pin-central-install-to-release-tag-v1.md
 - [ ] 00026-ship-ruling-delivery-hook-v1.md
 - [ ] 00032-probe-compat-alternatives-v1.md
@@ -51,6 +50,18 @@ Check the saved lane against completed work on re-entry. Phase 0 once reset a fu
 
 ## Related context
 
+Repo and portfolio returned the same v1 reviews in the 00018 and 00023 checkouts.
+
+- Review 1 line 19 (0.0164 and 0.0161) identifies the original review.
+- Review 2 line 19 (0.0159 and 0.0156) identifies the rework review.
+- Review 2 line 30 (0.0154) names the reviewed PRD.
+
+Topic was “00023 add shell patterns skill Correct the shell-patterns EXIT trap”. Portfolio stale/dead counts were memory 21/0, transcripts 1/28110, findings 0/0, PRDs 5/1111, discovery 0/0, code 191/718 and decisions 0/0. Harvest could not parse records without frontmatter, including the build notes, triage and scratch task review.
+
+## GitHub State
+
+- 2026-12-29 22:08 CET. No open issues, pull requests or GitHub Releases. Active remote branches were master and the feature branches for 00018, 00021 and 00023.
+- Lint and CodeQL passed on master. Commit 3fef7b2 fixed the ShellCheck SC2016 failure from 9567ff0.
 Repo and portfolio returned the same hits for "00018 harden overengineering skills Correct the harvest-debt scan and ledger rules".
 
 - 00018 v1 review 1, line 18 (0.0164, worktree 0.0161) and line 29 (0.0156) cover the first scan changes.
