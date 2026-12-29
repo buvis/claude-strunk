@@ -4,23 +4,30 @@ Scope: Deliver the six reviewed PRDs and their recorded release checks. Reuse th
 
 The [backlog review](../audit-results/backlog-review-2026-12-29.md) records the current NO-GO. Use the named steps. A generic batch can select 00021 or 00023 and rebuild work that already exists.
 
+All four unimplemented PRDs have implementation steps below: 00025, 00015, 00032 and 00026. This plan tracks 00025 through review and delivery even though its code belongs to the central marketplace repo.
+
 >>> 1. [ ] Prepare 00021 and 00023 for integration on one branch
    run: session
    Start with the reviewed 00021 branch at `3970dad`, then bring in 00023 at `a915dd1`. Reconcile the shared ruling tests, changelog, Autopilot logs and project notes against current master. Keep both sets of regression tests and done records. Verify the combined diff against both reviewed branches.
    check: test -f docs/dev/project-management/prds/done/00021-probe-python-rulings-v2.md && test -f docs/dev/project-management/prds/done/00023-add-shell-patterns-skill-v2.md && dev/bin/release-checks
-2. [ ] Deliver 00025 in buvis/claude-plugins
+2. [ ] Implement and deliver 00025 release-tag pinning in buvis/claude-plugins
    run: session
-   Use the [held spec](../prds/hold/00025-pin-central-install-to-release-tag-v1.md) in a worktree of the target repo. Allocate an ID there if needed. Re-ground against that repo before planning. Use the fresh review workflow. Verify the validator and release-script tests on the delivered revision before the Strunk release.
+   Use the [held spec](../prds/hold/00025-pin-central-install-to-release-tag-v1.md) in a worktree of the target repo. Allocate an ID there if needed and re-ground before planning.
+   Implement tag-specific manifest validation and the release stamp that updates the version and tag together. Update recovery messages and cover first pins, later pins and failed validation with offline tests.
+   Use the fresh review workflow. Verify `node --test scripts/validate-versions.test.mjs` and `bash scripts/test_release_plugin.sh` on the delivered target revision. Record its commit and any destination PRD ID here before completing this step.
 3. [ ] Implement 00015 compat row coverage
    run: prd 00015
-   check: test -f docs/dev/project-management/prds/done/00015-probe-compat-table-rows-v1.md && dev/tests/sweep-compat-table.test.sh
+   Follow [00015](../prds/backlog/00015-probe-compat-table-rows-v1.md). Measure the baseline, give each row and PEP 594 module a stable identity, then require a probe or a checked exemption for each item. Record exemption evidence for the attended stamp.
+   check: test -f docs/dev/project-management/prds/done/00015-probe-compat-table-rows-v1.md && dev/tests/sweep-compat-table.test.sh && dev/bin/release-checks
 4. [ ] Implement 00032 compat alternative coverage
    run: prd 00032
-   Before adding the manifest, check the real 3.11 alternatives and their version marks. Follow the PRD stop rule if a ruling needs correction. Bring both PRDs' verified exemption evidence into the attended skill stamp.
-   check: test -f docs/dev/project-management/prds/done/00032-probe-compat-alternatives-v1.md && dev/bin/verify-compat
+   Follow [00032](../prds/backlog/00032-probe-compat-alternatives-v1.md) after 00015. Check the real 3.11 alternatives and their version marks. Follow the PRD stop rule if a ruling needs correction.
+   Match every alternative span to its probe or exemption. Exercise the version boundaries in the existing matrix and verify that changed spans and marks fail. Carry both PRDs' exemption evidence into the attended skill stamp.
+   check: test -f docs/dev/project-management/prds/done/00032-probe-compat-alternatives-v1.md && dev/tests/verify-compat-table-crosscheck.test.sh && dev/bin/release-checks
 5. [ ] Implement 00026 ruling delivery in the attended release sitting
    run: prd 00026
-   Check the corrected shell skill before enabling its map. Keep the host contract, the recorded per-agent behavior and the full review.
+   Follow [00026](../prds/backlog/00026-ship-ruling-delivery-hook-v1.md) after 00023 reaches done in this worktree. Check the corrected shell skill before enabling its map.
+   Implement the PreToolUse hook, opt-out and once-per-agent delivery. Test the shipped command, concurrent calls, retry after failures and the map against the shipped skills. Keep the full review.
    check: test -f docs/dev/project-management/prds/done/00026-ship-ruling-delivery-hook-v1.md && dev/bin/release-checks
 6. [ ] Stamp compat exemption facts, verify delivery and release
    From the live checkout with the central marketplace repo beside it, use the attended release path. Apply the checked dates to the compat skill, run the gate and verify the combined work reached master. Confirm the new tag, matching central pin, and isolated install and update. Update invariant 7 and its status after the probes pass. Mark the held copy of 00025 complete when its target work and these checks are verified.
