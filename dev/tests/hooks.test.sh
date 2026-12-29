@@ -133,6 +133,12 @@ check "each hit needs review" contains "$skill" "Treat every hit as a candidate.
 check "the skill excludes false positives" contains "$skill" "Drop header prose, quoted examples and YAML settings"
 check "a comment prefix does not prove debt" lacks "$skill" "always real debt"
 check "a match does not guarantee a row" lacks "$skill" "Each hit is one ledger row"
+# These rules wrap across lines in the skill, so match them unwrapped.
+unwrapped=$(tr -s '[:space:]' ' ' <<<"$skill")
+check "exclusions apply even after a comment prefix" \
+  contains "$unwrapped" "Drop header prose, quoted examples and YAML settings even after a comment prefix."
+check "shortcut notes are kept, including legacy notes without a trigger" \
+  contains "$unwrapped" "Keep only notes that describe a shortcut in the code, including legacy notes without a trigger."
 
 echo "hooks.test.sh: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
