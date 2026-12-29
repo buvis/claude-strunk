@@ -17,7 +17,7 @@ The central entry for strunk in `.claude-plugin/marketplace.json` names the repo
 
 ## Solution
 
-Owner decision: option 1 of the intake item, pin the central entry to the release tag. Decided: option 1. Why: it is the discovery's recommendation, the user asked for this PRD from it, and options 2 and 3 leave installers on unreleased content. Undo: edit this PRD before the build starts.
+Owner decision (2026-12-29, recorded in the discovery): option 1, pin the central entry to the release tag. Options 2 and 3 are out of scope.
 
 The validator reads the root manifest at the tag named by `source.ref`. The release script writes `version` and `source.ref` (`v<version>`) into the entry together. Probes on 2026-12-29 (Claude Code 2.1.358) showed that a pin changed together with the version installs the tagged commit, and that a pin alone on an unchanged version does not update an install.
 
