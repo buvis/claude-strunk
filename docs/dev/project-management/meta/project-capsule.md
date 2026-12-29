@@ -1,6 +1,6 @@
 # Project Capsule: claude-strunk
 
-Generated: 2026-12-22 (full catchup 2026-12-24)
+Generated: 2026-12-22 (full catchup 2026-12-29, 20:12 UTC)
 
 ## Key Invariants
 
@@ -20,7 +20,7 @@ Generated: 2026-12-22 (full catchup 2026-12-24)
 
 ## Component Boundaries
 
-- `skills/` (14 skills) is the product. `hooks/` is the only code that runs in a user's session.
+- `skills/` (15 skills) is the product. `hooks/` is the only code that runs in a user's session.
 - Consumers outside the repo, none with a contract:
   - `~/.claude/hooks/strunk-ruling-inject.py` injects the skill bodies by file extension (7,760 deliveries by 2026-12-22). It names 11 skills and reads the plugin cache.
   - `buvis/agent-skills` holds 11 compatibility copies for other hosts. Four are stale.
@@ -28,31 +28,33 @@ Generated: 2026-12-22 (full catchup 2026-12-24)
 
 ## Active Work
 
-### Batch 202612241334 and recovery on 2026-12-27
-- [x] 00016-fix-testing-rulings-v1.md (1 cycle)
-- [x] 00017-fix-web-rulings-v1.md (1 cycle, lane: solo/no_production_code)
-- [ ] 00018-harden-overengineering-skills-v2.md (harvest scan and ledger, triage 00025 through 00027)
-- [x] 00019-harden-release-gate-v1.md (1 cycle)
-- [x] 00020-add-catalog-check-v1.md (1 cycle)
-- [ ] 00021-probe-python-rulings-v2.md (whole-line guards and current Python facts)
-- [x] 00022-add-scheduled-run-and-freshness-v1.md (1 cycle, lane: full/uncardable; ui lens failed, fable lens lost)
-- [ ] 00023-add-shell-patterns-skill-v2.md (EXIT status and cleanup, triage 00028 through 00030)
-- [x] 00024-trim-textbook-rulings-v1.md (1 cycle, lane: solo; one MEDIUM deferred)
+### Batch 202612291441
 
-Observations: lane classification is not sticky across re-entry — `autopilot enter`'s frontmatter normalization re-derives `lane`/`lane_effective` from the PRD text on every Phase 0 pass, which overwrote 00016's `full`/`uncardable` fallback (set after the fast-track card renderer found it uncardable) back to `fast-track`/`card_sized` mid-review, after tasks 1-8 had already run in the full lane and cycle 1 had converged with tasks 7-8 queued for the Tail sweep. Restored `lane_effective`/`lane_reason` by hand before resuming; a PRD re-entered mid-build after this reclassification should be checked against its actual task/review state before trusting the lane the entry step reports. The v2 backlog supersedes the stalled v1 specs. See `audit-results/backlog-review-2026-12-27.md`. Triage 00031 closed with the locale inversion proof. `dev/bin/check-catalog` now runs in the release gate: a new skill needs its README row and matching phrases. Order and release points: `docs/dev/project-management/audit-results/evolution-roadmap-2026-12-22.md`.
-- Intake: 00015 (probe every compat row, deferred), 00025 (install channel, owner decision), 00026 (ship ruling delivery, owner decision).
-- Done since the last capsule: batch 202612130934 (PRDs 00003, 00004, 00007, 00009), its triage, v0.3.0 (2026-12-14), the cutover from ponytail (2026-12-22).
+- [x] 00018-harden-overengineering-skills-v2.md (1 cycle)
+- [ ] 00015-probe-compat-table-rows-v1.md
+- [ ] 00021-probe-python-rulings-v2.md
+- [ ] 00023-add-shell-patterns-skill-v2.md
+- [ ] 00025-pin-central-install-to-release-tag-v1.md
+- [ ] 00026-ship-ruling-delivery-hook-v1.md
+- [ ] 00032-probe-compat-alternatives-v1.md
+
+The harvest scan finds candidates. Read the surrounding lines to distinguish shortcuts from quoted examples and release headers.
+
+The [cycle 1 review](../reviews/00018-harden-overengineering-skills-v2-review-1.md) records the test sweep and the actual reviewers. This interactive run has no loop metrics. Kiro ran Claude Opus 5.5 at high effort for the report's Fable slot.
+
+Check the saved lane against completed work on re-entry. Phase 0 once reset a full review to fast-track for 00016. See the [backlog review](../audit-results/backlog-review-2026-12-27.md) and [roadmap](../audit-results/evolution-roadmap-2026-12-22.md) for scope and release order.
 
 ## Related context
 
-- topic: "Check the catalog facts and say what the plugin is" (PRD 00020). Repo hits: only the PRD itself. Portfolio hits (score 0.016) are unrelated. `engram status --scope portfolio`: memory stale=24 dead=1; prd stale=66 dead=553; code stale=282 dead=690.
+Repo and portfolio returned the same hits for "00018 harden overengineering skills Correct the harvest-debt scan and ledger rules".
 
-- Review harvest: several `docs/dev/tmp/*review*.md` scratch files failed to parse (missing frontmatter) — expected, they are scratch, not durable review files.
+- 00018 v1 review 1, line 18 (0.0164, worktree 0.0161) and line 29 (0.0156) cover the first scan changes.
+- 00018 v1 review 2, line 30 (0.0159, worktree 0.0154) identifies the false ledger rule and missed markers.
+- Portfolio stale/dead counts were memory 21/0, transcripts 1/28110, findings 0/0, PRDs 5/1093 and code 187/718. Harvest could not parse the empty 00017 audit or the 202612130934 triage without frontmatter.
 
 ## GitHub State
 
-- 2026-12-22: 0 open issues, 0 open PRs, no branch but master. Tags v0.1.0 to v0.3.0; no GitHub Release. The repository description still says "Svelte".
-- CI: `lint` green on master (latest 2026-12-22); CodeQL default setup green. One old red run: `ff283ec` (2026-12-13), fixed by `5170156`.
+- 2026-12-29: 0 open issues, 0 open PRs, master and the 00021 branch active on origin. Lint and CodeQL passed on master. No GitHub Release.
 - Master is not protected.
 
 ## Project Health
