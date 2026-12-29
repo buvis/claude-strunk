@@ -165,6 +165,20 @@ def test_files(tmp_path, value):
     assert len(set(paths)) == len(paths) == 2, paths
     assert all(not path.exists() for path in paths), paths
 
+    root = directory.resolve() / "default"
+    root.mkdir()
+    runs = []
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("PYTEST_DEBUG_TEMPROOT", str(root))
+        for _ in range(4):
+            output = run_pytest(directory)
+            assert "2 passed" in output, output
+            run = Path((directory / "paths").read_text().splitlines()[-1]).parent
+            assert run.is_relative_to(root) and run not in runs, run
+            runs.append(run)
+            assert all(path.is_dir() for path in runs[-3:]), runs
+    assert not runs[0].exists(), runs
+
 
 def probe_parametrize_collected_ids_and_k_selection() -> None:
     directory = Path("ids")
@@ -384,16 +398,17 @@ def probe_kebab_case_rejects_import_syntax_but_loads_dynamically() -> None:
 
 
 def probe_mutable_default_is_shared_but_none_creates_fresh_lists() -> None:
-    shared = []
-
-    def bad(items=shared):
+    def bad(items=[]):
         return items
 
     def good(items=None):
         items = [] if items is None else items
         return items
 
-    bad().extend(["one", "two"])
+    shared = bad()
+    shared.append("one")
+    assert bad() == ["one"]
+    bad().append("two")
     assert bad() is bad() is shared
     assert bad() == ["one", "two"]
     good().append("one")
@@ -483,8 +498,7 @@ def probe_ruff_sorts_used_imports_with_default_and_f_only_config() -> None:
         if config == "isolated":
             assert actual == sorted_source, actual
         else:
-            assert actual in (unsorted, sorted_source), actual
-            print(f"F-only: ruff check --fix sorted imports: {actual == sorted_source}")
+            assert actual == unsorted, actual
         source.write_text(unsorted)
         run_tool(directory, "ruff", "check", "--extend-select", "I", "--fix", *options, "--no-cache", source.name)
         assert source.read_text() == sorted_source, (config, source.read_text())
