@@ -4,7 +4,7 @@
 # skills/shell-patterns/SKILL.md (PRD 00023). Needs uv, rg and python3.
 set -euo pipefail
 
-repo_root="$(cd "$(dirname "$0")/../.." && pwd)"
+repo_root="$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)"
 skill="$repo_root/skills/python-testing/SKILL.md"
 
 tmp_dir=$(mktemp -d)
@@ -38,6 +38,19 @@ contains() { [[ "$1" == *"$2"* ]]; }
 lacks() { [[ "$1" != *"$2"* ]]; }
 rg_absent() { ! rg -F -q -- "$1" "$2"; }
 
+check_ruling() {
+  local file="$1" line block=$'\n'
+  local message="ruling text changed: update the probe or the ruling"
+  shift
+  for line in "$@"; do
+    check "$file: $message: $line" rg -F -x -q -- "$line" "$file"
+    block+="$line"$'\n'
+  done
+  if [ "$#" -gt 1 ]; then
+    check "$file: $message: block starting with $1" contains $'\n'"$(<"$file")"$'\n' "$block"
+  fi
+}
+
 run_pytest() {
   uv run --no-project --with pytest --with pytest-asyncio pytest --no-header "$@"
 }
@@ -61,31 +74,17 @@ check "asyncio_mode=auto runs the test (1 failed)" contains "$auto_out" "1 faile
 check "asyncio_mode=auto surfaces the assertion error" contains "$auto_out" "assert False"
 
 # --- case 3: a mistyped marker warns without --strict-markers, fails with ---
-marker_dir="$tmp_dir/marker"
-mkdir -p "$marker_dir"
-cat >"$marker_dir/test_marker.py" <<'EOF'
-import pytest
-
-
-@pytest.mark.slowx
-def test_marker():
-    assert True
-EOF
-
-marker_exit=0
-marker_out=$(cd "$marker_dir" && run_pytest test_marker.py 2>&1) || marker_exit=$?
-check "an unregistered marker exits 0 without --strict-markers" [ "$marker_exit" -eq 0 ]
-check "an unregistered marker warns PytestUnknownMarkWarning" contains "$marker_out" "PytestUnknownMarkWarning"
-
-strict_exit=0
-strict_out=$(cd "$marker_dir" && run_pytest --strict-markers test_marker.py 2>&1) || strict_exit=$?
-check "--strict-markers turns the unregistered marker into a failure" [ "$strict_exit" -ne 0 ]
-check "--strict-markers names the unregistered marker" contains "$strict_out" "slowx"
+run_python_probes() (
+  cd "$tmp_dir" || exit 1
+  unset PYTEST_ADDOPTS PYTEST_PLUGINS
+  uv run --no-project --with pytest --with pytest-asyncio python -I "$repo_root/dev/tests/ruling_probes.py"
+)
+check "Python ruling probes" run_python_probes
 
 # --- text checks: the skill states the corrected ruling, not the old one ----
 skill_text=$(cat "$skill")
 check "the skill states the corrected async ruling" contains "$skill_text" "does not run. pytest 8.4+ fails it"
-check "the skill names the unknown-mark warning" contains "$skill_text" "PytestUnknownMarkWarning"
+check_ruling "$skill" $'- `--strict-markers` so a typo\'d marker fails instead of passing with only a `PytestUnknownMarkWarning`.'
 check "the skill no longer states the wrong async ruling" lacks "$skill_text" "silently not collected"
 
 # --- text checks: PRD 00017 web ruling corrections ---------------------------
