@@ -37,22 +37,23 @@ lacks() { [[ "$1" != *"$2"* ]]; }
 rg_absent() { ! rg -F -q -- "$1" "$2"; }
 
 check_ruling() {
-  local file="$1" line block=$'\n'
+  local file="$1" line block=$'\n' visible
   local message="ruling text changed: update the probe or the ruling"
   shift
   for line in "$@"; do
     check "$file: $message: $line" rg -F -x -q -- "$line" "$file"
     block+="$line"$'\n'
   done
-  if [ "$#" -gt 1 ]; then
-    check "$file: $message: block starting with $1" contains $'\n'"$(<"$file")"$'\n' "$block"
-  fi
+  # Keep a boundary where a comment hides lines, even for a single ruling.
+  visible=$(awk '/<!--/ { hidden=1 } { print hidden ? "<!-- -->" : $0 } /-->/ { hidden=0 }' "$file") || visible=''
+  check "$file: $message: block starting with $1" contains $'\n'"$visible"$'\n' "$block"
 }
 
 run_python_probes() (
   cd "$tmp_dir" || exit 1
   unset PYTEST_ADDOPTS PYTEST_PLUGINS
-  uv run --no-project --with pytest --with pytest-asyncio --with pytest-cov python -I "$repo_root/dev/tests/ruling_probes.py"
+  uv run --no-project --with pytest --with pytest-asyncio --with pytest-cov \
+    --with ruff --with python-dotenv --with bandit python -I "$repo_root/dev/tests/ruling_probes.py"
 )
 check "Python ruling probes" run_python_probes
 
@@ -314,12 +315,40 @@ status=0
 rg -q -- '\$[0-9]|\$ARGUMENTS' "$shell_skill" || status=$?
 check "shell-patterns holds no invocation-argument placeholder" [ "$status" -eq 1 ]
 
-# --- python-patterns toolchain (PRD 00024): `ruff check` sorts imports -------
-printf 'import sys\nimport os\n\nprint(os, sys)\n' >unsorted.py
-uv run --no-project --with ruff ruff check --fix --isolated --no-cache unsorted.py >/dev/null 2>&1 || true
-check "ruff check --fix sorts imports with no config" contains "$(<unsorted.py)" $'import os\nimport sys'
-check "python-patterns states the command that sorts imports" rg -F -q -- $'`ruff check --fix`' \
-  "$repo_root/skills/python-patterns/SKILL.md"
+# --- text checks: python-patterns (PRD 00021) --------------------------------
+patterns="$repo_root/skills/python-patterns/SKILL.md"
+check_ruling "$patterns" \
+  $'| `X \\| Y`, not `Union[X, Y]` | Runtime syntax since 3.10; clearer. |' \
+  $'| `Protocol`, not `ABC`, for duck typing | Structural typing; no inheritance you don\'t control. |' \
+  $'| `@dataclass(frozen=True)` for immutable records, plain `dataclass` only when you must mutate, `NamedTuple` for lightweight immutable rows | Pydantic only when you need validation. |' \
+  $'| `raise New(...) from e` | Marks the explicit cause. A bare `raise New()` still chains implicitly ("During handling..."); use `from None` to suppress. |' \
+  $'| `@functools.wraps` on every decorator | Without it the wrapper loses `__name__`, `__doc__`, signature. |' \
+  $'| `pathlib.Path`, not `os.path` | One object, no string surgery. |'
+check_ruling "$patterns" \
+  $'**Never name a `.py` file in kebab-case.** `import my-script` is a `SyntaxError`, though `importlib.import_module("my-script")` can load `my-script.py`. Use kebab-case for the `pyproject.toml` distribution name and CLI command, and map both to a `snake_case` module.'
+check_ruling "$patterns" \
+  $'# Mutable default argument — shared across calls' \
+  $'def bad(items=[]): ...' \
+  $'def good(items=None):' \
+  $'    items = [] if items is None else items' \
+  $'' \
+  $'# Without an inherited or declared __dict__, __slots__ blocks dynamic attributes.' \
+  $'# Use only on fixed, memory-sensitive classes you won\'t extend.' \
+  $'' \
+  $'# __double_leading is name-mangled to _Class__double_leading.' \
+  $'# Surprises you in subclasses, pickling, and monkey-patching.' \
+  $'' \
+  $'if value is None: ...             # never == None'
+check_ruling "$patterns" \
+  $'Avoid `from module import *`. Use `isinstance`, never `type(x) ==`.'
+check_ruling "$patterns" \
+  $'**ruff** to format, sort imports and lint (`ruff format`, `ruff check --extend-select I --fix`). Type annotations on every function signature — no exceptions for "obvious" returns.'
+check_ruling "$patterns" \
+  $'- Read secrets with `os.environ["API_KEY"]`, never `.get()` — a missing secret must raise `KeyError` at startup, not surface as `None` at request time.' \
+  $'- `python-dotenv` loads a local `.env` in development only. Never commit one.' \
+  $'- `bandit -r src/` for static security analysis.'
+check "$patterns: the historical union ruling requires a facts checked date" \
+  rg -x -q -- '<!-- facts checked: [0-9]{4}-[0-9]{2}-[0-9]{2} -->' "$patterns"
 
 echo "rulings.test.sh: $pass passed, $fail failed, $skip skipped"
 [ "$fail" -eq 0 ]

@@ -1,26 +1,41 @@
 """Run from the temporary directory created by rulings.test.sh."""
 
 import asyncio
+import importlib
+import inspect
+import operator
+import pickle
 import re
 import subprocess
 import sys
+import traceback
+from dataclasses import FrozenInstanceError, dataclass
+from functools import wraps
 from pathlib import Path
+from typing import NamedTuple, Protocol, get_args, get_type_hints, runtime_checkable
 from unittest.mock import AsyncMock
 
 import pytest
 
 
-def run_pytest(directory: Path, *args: str, expected: int = 0) -> str:
+def run_tool(directory: Path, *args: str, expected: int = 0) -> str:
     result = subprocess.run(
-        [sys.executable, "-I", "-m", "pytest", "-q", "--tb=line", "--color=no", *args],
+        args,
         cwd=directory,
+        check=False,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
         timeout=30,
     )
-    assert result.returncode == expected, (result.returncode, result.stdout)
+    assert result.returncode == expected, (args, result.returncode, result.stdout)
     return result.stdout
+
+
+def run_pytest(directory: Path, *args: str, expected: int = 0) -> str:
+    return run_tool(
+        directory, sys.executable, "-I", "-m", "pytest", "-q", "--tb=line", "--color=no", *args, expected=expected
+    )
 
 
 def probe_unregistered_marker() -> None:
@@ -263,6 +278,265 @@ async def test_consumer(payload):
     assert "'test_consumer' requested an async fixture 'payload', with no plugin or hook" in rejected, rejected
 
 
+def probe_union_annotations_evaluate_at_runtime() -> None:
+    def label(value: str | int) -> str | None:
+        return str(value) or None
+
+    hints = get_type_hints(label)
+    assert get_args(hints["value"]) == (str, int)
+    assert get_args(hints["return"]) == (str, type(None))
+
+
+def probe_protocol_accepts_unrelated_implementations() -> None:
+    @runtime_checkable
+    class Readable(Protocol):
+        def read(self) -> str: ...
+
+    class Reader:
+        def read(self) -> str:
+            return "data"
+
+    assert Readable not in Reader.__mro__
+    assert isinstance(Reader(), Readable)
+    assert not isinstance("read", Readable)
+
+
+def probe_only_plain_dataclass_allows_field_assignment() -> None:
+    @dataclass(frozen=True)
+    class Frozen:
+        value: int
+
+    @dataclass
+    class Mutable:
+        value: int
+
+    class Row(NamedTuple):
+        value: int
+
+    frozen, mutable, row = Frozen(1), Mutable(1), Row(1)
+    with pytest.raises(FrozenInstanceError):
+        frozen.value = 2
+    with pytest.raises(AttributeError):
+        row.value = 2
+    mutable.value = 2
+    assert (frozen.value, mutable.value, row.value) == (1, 2, 1)
+
+
+def probe_explicit_implicit_and_suppressed_exception_chains() -> None:
+    for mode in ("explicit", "implicit", "suppressed"):
+        original = ValueError("input")
+        with pytest.raises(RuntimeError) as caught:
+            try:
+                raise original
+            except ValueError as error:
+                if mode == "explicit":
+                    raise RuntimeError("output") from error
+                if mode == "suppressed":
+                    raise RuntimeError("output") from None
+                raise RuntimeError("output")
+        exc = caught.value
+        assert exc.__context__ is original
+        assert exc.__cause__ is (original if mode == "explicit" else None)
+        assert exc.__suppress_context__ is (mode != "implicit")
+        rendered = "".join(traceback.format_exception(exc))
+        assert ("During handling" in rendered) == (mode == "implicit"), rendered
+        assert ("ValueError: input" in rendered) == (mode != "suppressed"), rendered
+
+
+def probe_wraps_preserves_name_doc_and_signature() -> None:
+    def label(value: int) -> str:
+        """Label the value."""
+        return str(value)
+
+    def wrapper(*args, **kwargs):
+        return label(*args, **kwargs)
+
+    assert wrapper.__name__ != label.__name__
+    assert wrapper.__doc__ != label.__doc__
+    assert inspect.signature(wrapper) != inspect.signature(label)
+    decorated = wraps(label)(wrapper)
+    assert decorated.__name__ == label.__name__
+    assert decorated.__doc__ == label.__doc__
+    assert inspect.signature(decorated) == inspect.signature(label)
+    assert decorated(17) == "17"
+
+
+def probe_path_composes_and_reads_a_local_file() -> None:
+    folder = Path("local files")
+    folder.mkdir()
+    target = folder / "data.txt"
+    assert target.parts == ("local files", "data.txt")
+    target.write_text("data")
+    assert target.read_text() == "data"
+
+
+def probe_kebab_case_rejects_import_syntax_but_loads_dynamically() -> None:
+    Path("my-script.py").write_text("value = 'kebab'\n")
+    Path("my_script.py").write_text("value = 'snake'\n")
+    with pytest.raises(SyntaxError):
+        compile("import my-script", "<import>", "exec")
+    with pytest.MonkeyPatch.context() as patch:
+        patch.syspath_prepend(str(Path.cwd()))
+        import my_script
+
+        assert my_script.value == "snake"
+        assert importlib.import_module("my-script").value == "kebab"
+
+
+def probe_mutable_default_is_shared_but_none_creates_fresh_lists() -> None:
+    shared = []
+
+    def bad(items=shared):
+        return items
+
+    def good(items=None):
+        items = [] if items is None else items
+        return items
+
+    bad().extend(["one", "two"])
+    assert bad() is bad() is shared
+    assert bad() == ["one", "two"]
+    good().append("one")
+    assert good() == [] and good() is not good(None)
+    supplied = []
+    assert good(supplied) is supplied
+
+
+def probe_slots_block_dynamic_attributes_only_without_instance_dict() -> None:
+    class Fixed:
+        __slots__ = ("name",)
+
+    class Base:
+        pass
+
+    class Inherited(Base):
+        __slots__ = ("name",)
+
+    class Declared:
+        __slots__ = ("__dict__", "name")
+
+    fixed = Fixed()
+    fixed.name = "fixed"
+    assert fixed.name == "fixed" and not hasattr(fixed, "__dict__")
+    with pytest.raises(AttributeError):
+        fixed.extra = "new"
+    for instance in (Inherited(), Declared()):
+        instance.extra = "new"
+        assert instance.__dict__ == {"extra": "new"}
+
+
+class Class:
+    def __init__(self) -> None:
+        self.__double_leading = "base"
+
+    def read(self) -> str:
+        return self.__double_leading
+
+
+class Child(Class):
+    def __init__(self) -> None:
+        super().__init__()
+        self.__double_leading = "child"
+
+
+def probe_mangled_attributes_keep_separate_names_in_subclasses() -> None:
+    child = pickle.loads(pickle.dumps(Child()))
+    assert child._Class__double_leading == "base"
+    assert child._Child__double_leading == "child"
+    with pytest.raises(AttributeError):
+        _ = child.__double_leading
+    child.__double_leading = "unmangled"
+    assert child.read() == "base"
+    child._Class__double_leading = "patched"
+    assert child.read() == "patched"
+
+
+def probe_identity_ignores_overloaded_equality() -> None:
+    class Pretender:
+        def __eq__(self, other: object) -> bool:
+            return other is None
+
+    value = Pretender()
+    assert operator.eq(value, None)
+    assert value is not None
+
+
+def probe_isinstance_accepts_subclasses() -> None:
+    child = Child()
+    assert isinstance(child, Class) and type(child) is not Class
+    assert not isinstance(Class(), Child)
+
+
+def probe_ruff_sorts_used_imports_with_default_and_f_only_config() -> None:
+    directory = Path("sorting")
+    directory.mkdir()
+    source = directory / "unsorted.py"
+    unsorted = "import sys\nimport os\n\nprint(os, sys)\n"
+    sorted_source = "import os\nimport sys\n\nprint(os, sys)\n"
+    for config in ("isolated", "F-only"):
+        options = ["--isolated"] if config == "isolated" else []
+        if config == "F-only":
+            (directory / "pyproject.toml").write_text('[tool.ruff.lint]\nselect = ["F"]\n')
+        source.write_text(unsorted)
+        run_tool(directory, "ruff", "check", "--fix", *options, "--no-cache", source.name)
+        actual = source.read_text()
+        if config == "isolated":
+            assert actual == sorted_source, actual
+        else:
+            assert actual in (unsorted, sorted_source), actual
+            print(f"F-only: ruff check --fix sorted imports: {actual == sorted_source}")
+        source.write_text(unsorted)
+        run_tool(directory, "ruff", "check", "--extend-select", "I", "--fix", *options, "--no-cache", source.name)
+        assert source.read_text() == sorted_source, (config, source.read_text())
+
+
+def probe_ruff_formats_and_lints() -> None:
+    directory = Path("formatting")
+    directory.mkdir()
+    source = directory / "sample.py"
+    source.write_text("answer=  42\n")
+    run_tool(directory, "ruff", "format", "--isolated", source.name)
+    assert source.read_text() == "answer = 42\n"
+    source.write_text("import sys\n\nanswer = 42\n")
+    output = run_tool(directory, "ruff", "check", "--isolated", source.name, expected=1)
+    assert "F401" in output and "sys" in output, output
+    run_tool(directory, "ruff", "check", "--extend-select", "I", "--fix", "--isolated", source.name)
+    assert source.read_text().strip() == "answer = 42"
+
+
+def probe_missing_key_raises_until_dotenv_loads_local_values() -> None:
+    directory = Path("environment")
+    directory.mkdir()
+    (directory / ".env").write_text("API_KEY=local\nAPI_KEY_EXTRA=other\n")
+    subprocess.run(
+        [sys.executable, "-I", "-c", """import os
+import pytest
+from dotenv import load_dotenv
+
+assert os.environ.get("API_KEY") is None
+with pytest.raises(KeyError) as missing:
+    os.environ["API_KEY"]
+assert missing.value.args == ("API_KEY",)
+load_dotenv(".env")
+assert os.environ["API_KEY"] == "local"
+assert os.environ["API_KEY_EXTRA"] == "other"
+"""],
+        cwd=directory, env={}, check=True, timeout=30,
+    )
+
+
+def probe_bandit_reports_nested_source_findings() -> None:
+    directory = Path("security")
+    package = directory / "src" / "nested"
+    package.mkdir(parents=True)
+    target = package / "sample.py"
+    target.write_text("answer = 42\n")
+    run_tool(directory, "bandit", "-r", "src/")
+    target.write_text("answer = 42\nassert answer\n")
+    output = run_tool(directory, "bandit", "-r", "src/", expected=1)
+    assert "B101" in output and "src/nested/sample.py:2" in output, output
+
+
 if __name__ == "__main__":
     for probe in (
         probe_unregistered_marker,
@@ -275,6 +549,22 @@ if __name__ == "__main__":
         probe_coverage_term_missing_reports_unexecuted_lines,
         probe_async_strict_default_and_auto_override_and_config,
         probe_strict_async_fixture_decorator_for_marked_consumer,
+        probe_union_annotations_evaluate_at_runtime,
+        probe_protocol_accepts_unrelated_implementations,
+        probe_only_plain_dataclass_allows_field_assignment,
+        probe_explicit_implicit_and_suppressed_exception_chains,
+        probe_wraps_preserves_name_doc_and_signature,
+        probe_path_composes_and_reads_a_local_file,
+        probe_kebab_case_rejects_import_syntax_but_loads_dynamically,
+        probe_mutable_default_is_shared_but_none_creates_fresh_lists,
+        probe_slots_block_dynamic_attributes_only_without_instance_dict,
+        probe_mangled_attributes_keep_separate_names_in_subclasses,
+        probe_identity_ignores_overloaded_equality,
+        probe_isinstance_accepts_subclasses,
+        probe_ruff_sorts_used_imports_with_default_and_f_only_config,
+        probe_ruff_formats_and_lints,
+        probe_missing_key_raises_until_dotenv_loads_local_values,
+        probe_bandit_reports_nested_source_findings,
     ):
         probe()
         print(f"PASS: {probe.__name__}", flush=True)
