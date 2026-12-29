@@ -379,9 +379,16 @@ check "shell-patterns states that local hides the status" rg -F -q -- "hides the
 check "shell-patterns states the temporary directory" rg -F -q -- $'tmp_dir=$(mktemp -d)' "$shell_skill"
 check "shell-patterns states the global tmp_dir" rg -F -q -- "can run after a function's locals" "$shell_skill"
 check "shell-patterns states the read remedy" rg -F -q -- $'|| [ -n "$line" ]' "$shell_skill"
-exit_ruling=$(rg -F -m 1 'On bash 3.2 under `set -eu`' "$shell_skill") || exit_ruling=''
+# Include indented and unindented continuations up to a blank line or the next bullet.
+exit_ruling=$(awk '
+  found && (/^[[:space:]]*$/ || /^- /) { exit }
+  /On bash 3.2 under `set -eu`/ { found = 1 }
+  found { print }
+' "$shell_skill")
 check "shell-patterns gives the status-only trap" contains "$exit_ruling" "\`$(rg '^trap ' finished.sh)\`"
-check "shell-patterns keeps deletion out of the status example" rg -vqw rm <<<"$exit_ruling"
+status=0
+rg -qw rm <<<"$exit_ruling" || status=$?
+check "shell-patterns keeps deletion out of the status example" [ "$status" -eq 1 ]
 # A quoted example can also appear in advice to avoid it. Match the whole ruling.
 warning=$'- On bash 3.2 under `set -eu`, an unbound variable can make the script exit 0 and the EXIT trap see `$?` as 0.'
 setup="Start with \`finished=''\`, then install \`$(rg '^trap ' finished.sh)\`."
