@@ -357,3 +357,5 @@
 {"id":"3bb0d73f","kind":"ivan","task":"7","queued_at":1798576448,"prompt_bytes":17311}
 {"id":"3bb0d73f","ended_at":1798576472,"elapsed_s":24,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1798576543,"phase":"done","prd":"00021-probe-python-rulings-v2.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798576613,"phase":"done","prd":"00021-probe-python-rulings-v2.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798576731,"phase":"build","prd":"00021-probe-python-rulings-v2.md"}

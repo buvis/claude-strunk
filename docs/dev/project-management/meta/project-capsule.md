@@ -30,7 +30,11 @@ Generated: 2026-12-22 (full catchup 2026-12-29)
 
 ### Batch 202612291442
 
-- [ ] 00021-probe-python-rulings-v2.md on `feature/00021-probe-python-rulings`. Build passed the release gate. Fresh completion review pending. See [probe evidence](../reviews/00021-probe-python-rulings-v2-build.md). Release stays attended.
+- [x] [00021-probe-python-rulings-v2.md](../prds/done/00021-probe-python-rulings-v2.md) (2 cycles)
+- [ ] 00018-harden-overengineering-skills-v2.md
+- [ ] 00023-add-shell-patterns-skill-v2.md
+
+The [probe report](../reviews/00021-probe-python-rulings-v2-build.md) lists the rulings and checks. For a clean run, deactivate any virtual environment and unset `PYTEST_DISABLE_PLUGIN_AUTOLOAD`. See [cycle 2, R3 and R4](../reviews/00021-probe-python-rulings-v2-review-2.md#decisions). Release stays attended.
 
 ### Batch 202612241334 and recovery on 2026-12-27
 - [x] 00016-fix-testing-rulings-v1.md (1 cycle)
@@ -38,7 +42,6 @@ Generated: 2026-12-22 (full catchup 2026-12-29)
 - [ ] 00018-harden-overengineering-skills-v2.md (harvest scan and ledger, triage 00025 through 00027)
 - [x] 00019-harden-release-gate-v1.md (1 cycle)
 - [x] 00020-add-catalog-check-v1.md (1 cycle)
-- [ ] 00021-probe-python-rulings-v2.md (whole-line guards and current Python facts)
 - [x] 00022-add-scheduled-run-and-freshness-v1.md (1 cycle, lane: full/uncardable; ui lens failed, fable lens lost)
 - [ ] 00023-add-shell-patterns-skill-v2.md (EXIT status and cleanup, triage 00028 through 00030)
 - [x] 00024-trim-textbook-rulings-v1.md (1 cycle, lane: solo; one MEDIUM deferred)
