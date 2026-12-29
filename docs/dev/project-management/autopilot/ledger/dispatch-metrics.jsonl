@@ -357,3 +357,9 @@
 {"id":"d97bd831","kind":"pat","task":"6","queued_at":1798580333,"prompt_bytes":11806}
 {"id":"d97bd831","ended_at":1798580368,"elapsed_s":35,"outcome":"ok","detail":"Pat T6 attempt 1 Kiro claude-sonnet-5.6 high sess_96a79b87-1cc9-4fce-b95b-5271cd4b81a8. Verified before output. No tool calls. See 00023-add-shell-patterns-skill-v2-review-1.md"}
 {"kind":"handoff","site":"review","edge":"leave","at":1798580509,"phase":"review","prd":"00023-add-shell-patterns-skill-v2.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798580578,"phase":"review","prd":"00023-add-shell-patterns-skill-v2.md"}
+{"id":"b0f5cd0c","kind":"bob","task":"review-00023v2-c2","queued_at":1798580669,"prompt_bytes":17139}
+{"id":"1b51ad73","kind":"carl","task":"review-00023v2-c2","queued_at":1798580670,"prompt_bytes":10464}
+{"id":"1b51ad73","ended_at":1798580723,"elapsed_s":53,"outcome":"error","detail":"exit 3 guard in cycle 1, nested Gemini retry prohibited. Copilot 402 exhausted. No dispatch."}
+{"id":"b0f5cd0c","ended_at":1798580867,"elapsed_s":198,"outcome":"ok","detail":"native OpenAI gpt-6.3-astra high, 01a2c3c3-a91e-72f1-b700-dbff6110e935, static 95748 bytes"}
+{"kind":"handoff","site":"review","edge":"leave","at":1798581059,"phase":"done","prd":"00023-add-shell-patterns-skill-v2.md"}

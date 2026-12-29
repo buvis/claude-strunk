@@ -62,5 +62,45 @@
     "issue": "The runner extracts the status trap twice.",
     "file": "dev/tests/rulings.test.sh:390",
     "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The blind reviewer could not verify the suite, ShellCheck, both status matrices or the fail-first run.",
+    "file": "dev/tests/rulings.test.sh",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The blind copy omitted the build, inversion and inventory records.",
+    "file": "N/A",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Line 16 could lose the cleanup command without failing its text check.",
+    "file": "dev/tests/rulings.test.sh:186",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The stdout check cannot detect inherited cleanup.",
+    "file": "dev/tests/rulings.test.sh:273",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The extraction fallback might call an undefined fail_test function.",
+    "file": "dev/tests/rulings.test.sh:255",
+    "reason": "single-voice"
   }
 ]
