@@ -7,7 +7,8 @@ Scope: Finish PRD 00021 v2 on this feature branch. Exclude merge and release.
 >>> 2. [ ] Resume Autopilot review and close PRD 00021
    run: prd 00021
    Resume `00021-probe-python-rulings-v2.md` at review in a fresh session in this worktree.
-   Rerun `dev/bin/release-checks` through Autopilot verification. The build passed, but the parser saved no counts.
+   Cycle 1 fixed three findings in task 6. See the [review](../reviews/00021-probe-python-rulings-v2-review-1.md).
+   Autopilot saved 386 passed, 0 failed and 0 skipped at `055a313`. Cycle 2 is the last before the cap.
    Run every full review lens each cycle, including Alice, Blake and Bob (R1-R5).
    Keep reviewer contexts separate. Preserve model diversity and the Codex implementor guard.
    Verify findings, apply supported fixes and repeat review in fresh sessions. Follow the rework cap and recovery rules.
