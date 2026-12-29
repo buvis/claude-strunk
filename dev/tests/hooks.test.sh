@@ -75,7 +75,12 @@ scan_lines=$(printf '%s\n' "$scan_command" | grep -c . || true)
 check "harvest-debt states exactly one scan command" [ "$scan_lines" -eq 1 ]
 
 fixture="$tmp_dir/harvest"
-mkdir -p "$fixture/src" "$fixture/.github/workflows" "$fixture/.git"
+mkdir -p "$fixture/src/db/index" "$fixture/.github/workflows" "$fixture/.git" "$fixture/dev/bin"
+: >"$fixture/src/empty.py"
+scan_exit=0
+hits=$(cd "$fixture" && eval "$scan_command") || scan_exit=$?
+check "the scan reports no matches for empty input" [ "$scan_exit:$hits" = "1:" ]
+
 # The marker words come from variables, so that a harvest-debt scan of this
 # repo does not report the fixture lines below as debt.
 s=strunk
@@ -91,14 +96,43 @@ printf '# %s: inside the git directory, never a ledger row\n' "$s" >"$fixture/.g
 printf '    %s: docstring opener, no comment prefix at all\n' "$s" >"$fixture/src/f.py"
 printf 'x = 2  # see ticket  %s: trailing marker after other comment text\n' "$s" >"$fixture/src/g.py"
 printf '%s:\n' "$s" >"$fixture/src/h.yml"
+printf 'def lookup():\n    """%s: linear scan up to 10k rows, index above 10k rows"""\n' "$s" >"$fixture/src/doc.py"
+printf "    '''%s: fixed limit'''\n" "$p" >"$fixture/src/single.py"
+printf '    r"""%s: fixed limit"""\n' "$p" >"$fixture/src/raw_double.py"
+printf "    R'''%s: fixed limit'''\n" "$s" >"$fixture/src/raw_single.py"
+printf '/*\n * %s: linear scan\n */\n' "$s" >"$fixture/src/star.c"
+printf '# %s:linear scan\n' "$s" >"$fixture/src/compact.py"
+printf '// %s:\n// linear scan\n// %s:\n// fixed limit\n' "$p" "$s" >"$fixture/src/db/index/wrapped.rs"
+printf 'ignored.py\n' >"$fixture/.gitignore"
+printf '# %s: linear scan\n' "$s" >"$fixture/src/ignored.py"
+printf '# note: example\n' >"$fixture/src/unrelated.py"
+printf '"# %s: example"\n' "$s" >"$fixture/src/example.py"
+sed -n '1,2p' "$repo_root/dev/bin/release-checks" >"$fixture/dev/bin/release-checks"
+printf '%s: true\n' "$s" >"$fixture/src/setting.yml"
 
-hits=$(cd "$fixture" && eval "$scan_command") || true
+scan_exit=0
+hits=$(cd "$fixture" && eval "$scan_command") || scan_exit=$?
+check "the scan completes without errors when markers exist" [ "$scan_exit" -eq 0 ]
 for marked in src/a.py src/b.js src/c.css src/d.html src/e.sql .github/workflows/ci.yml src/f.py src/g.py; do
   check "the scan finds the marker in $marked" contains "$hits" "$marked:1:"
 done
 check "the scan leaves out prose that only names the convention" lacks "$hits" "README.md"
 check "the scan leaves out the .git directory" lacks "$hits" ".git/hook.py"
 check "the scan leaves out a bare YAML key with nothing after the colon" lacks "$hits" "h.yml"
+check "the scan respects .gitignore" lacks "$hits" "src/ignored.py"
+check "the scan leaves out unrelated labels" lacks "$hits" "src/unrelated.py"
+for marked in src/doc.py:2 src/single.py:1 src/raw_double.py:1 src/raw_single.py:1 \
+  src/star.c:2 src/compact.py:1 src/db/index/wrapped.rs:1 src/db/index/wrapped.rs:3 \
+  src/example.py:1 dev/bin/release-checks:2 src/setting.yml:1; do
+  line=$(sed -n "${marked##*:}p" "$fixture/${marked%:*}")
+  check "the scan preserves the candidate at $marked" contains "$hits"$'\n' "$marked:$line"$'\n'
+done
+
+skill=$(<"$repo_root/skills/harvest-debt/SKILL.md")
+check "each hit needs review" contains "$skill" "Treat every hit as a candidate."
+check "the skill excludes false positives" contains "$skill" "Drop header prose, quoted examples and YAML settings"
+check "a comment prefix does not prove debt" lacks "$skill" "always real debt"
+check "a match does not guarantee a row" lacks "$skill" "Each hit is one ledger row"
 
 echo "hooks.test.sh: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
