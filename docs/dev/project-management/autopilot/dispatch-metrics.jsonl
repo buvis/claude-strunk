@@ -363,3 +363,5 @@
 {"id":"1b51ad73","ended_at":1798580723,"elapsed_s":53,"outcome":"error","detail":"exit 3 guard in cycle 1, nested Gemini retry prohibited. Copilot 402 exhausted. No dispatch."}
 {"id":"b0f5cd0c","ended_at":1798580867,"elapsed_s":198,"outcome":"ok","detail":"native OpenAI gpt-6.3-astra high, 01a2c3c3-a91e-72f1-b700-dbff6110e935, static 95748 bytes"}
 {"kind":"handoff","site":"review","edge":"leave","at":1798581059,"phase":"done","prd":"00023-add-shell-patterns-skill-v2.md"}
+{"kind":"handoff","site":"done","edge":"resume","at":1798581124,"phase":"done","prd":"00023-add-shell-patterns-skill-v2.md"}
+{"kind":"handoff","site":"done","edge":"leave","at":1798581228,"phase":"build","prd":"00023-add-shell-patterns-skill-v2.md"}

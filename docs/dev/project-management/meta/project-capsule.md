@@ -28,17 +28,19 @@ Generated: 2026-12-22 (full catchup 2026-12-29, 22:08 CET)
 
 ## Active Work
 
-Batch 202612292112 covers only PRD 00023 v2 on `feature/00023-add-shell-patterns-skill`. Build evidence lives in `reviews/00023-add-shell-patterns-skill-v2-build.md`. The owner authorized signed commits and pushes to this feature branch without release for this PRD only. Do not merge or release. PRD 00021 edits the Python section of the same test file in another worktree. Locate the shell section by name.
+### Batch 202612292112
+- [x] 00023-add-shell-patterns-skill-v2.md (2 cycles, EXIT status and cleanup, triage 00028 through 00030)
+- [ ] 00018-harden-overengineering-skills-v2.md (harvest scan and ledger, triage 00025 through 00027)
+- [ ] 00021-probe-python-rulings-v2.md (whole-line guards and current Python facts)
+
+The owner authorized only PRD 00023 v2 on `feature/00023-add-shell-patterns-skill`. Do not merge or release. See the [build checks](../reviews/00023-add-shell-patterns-skill-v2-build.md) and [second review](../reviews/00023-add-shell-patterns-skill-v2-review-2.md). In the [batch report](../autopilot/reports/202612292112-report.md), `fable` identifies Eve's slot. Kiro ran Claude Opus 5.5 at high effort in that slot. PRD 00021 edits the Python section of the same test file in another worktree. Locate the shell section by name.
 
 ### Batch 202612241334 and recovery on 2026-12-27
 - [x] 00016-fix-testing-rulings-v1.md (1 cycle)
 - [x] 00017-fix-web-rulings-v1.md (1 cycle, lane: solo/no_production_code)
-- [ ] 00018-harden-overengineering-skills-v2.md (harvest scan and ledger, triage 00025 through 00027)
 - [x] 00019-harden-release-gate-v1.md (1 cycle)
 - [x] 00020-add-catalog-check-v1.md (1 cycle)
-- [ ] 00021-probe-python-rulings-v2.md (whole-line guards and current Python facts)
 - [x] 00022-add-scheduled-run-and-freshness-v1.md (1 cycle, lane: full/uncardable; ui lens failed, fable lens lost)
-- [ ] 00023-add-shell-patterns-skill-v2.md (EXIT status and cleanup, triage 00028 through 00030)
 - [x] 00024-trim-textbook-rulings-v1.md (1 cycle, lane: solo; one MEDIUM deferred)
 
 Observations: lane classification is not sticky across re-entry — `autopilot enter`'s frontmatter normalization re-derives `lane`/`lane_effective` from the PRD text on every Phase 0 pass, which overwrote 00016's `full`/`uncardable` fallback (set after the fast-track card renderer found it uncardable) back to `fast-track`/`card_sized` mid-review, after tasks 1-8 had already run in the full lane and cycle 1 had converged with tasks 7-8 queued for the Tail sweep. Restored `lane_effective`/`lane_reason` by hand before resuming; a PRD re-entered mid-build after this reclassification should be checked against its actual task/review state before trusting the lane the entry step reports. The v2 backlog supersedes the stalled v1 specs. See `audit-results/backlog-review-2026-12-27.md`. Triage 00031 closed with the locale inversion proof. `dev/bin/check-catalog` now runs in the release gate: a new skill needs its README row and matching phrases. Order and release points: `docs/dev/project-management/audit-results/evolution-roadmap-2026-12-22.md`.
