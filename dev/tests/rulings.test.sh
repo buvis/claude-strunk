@@ -81,6 +81,8 @@ check_ruling "$skill" \
   $'- Default mode is `strict`: an async test with no `@pytest.mark.asyncio` does not run. pytest 8.4+ fails it ("async def functions are not natively supported"); older pytest skips it with a warning. Set `asyncio_mode = "auto"` in `[tool.pytest.ini_options]` to drop the per-test marker.' \
   $'- Use `@pytest_asyncio.fixture` for async fixtures in strict mode.'
 check "the skill no longer states the wrong async ruling" lacks "$skill_text" "silently not collected"
+check "$skill: the historical pytest ruling requires a facts checked date" \
+  rg -x -q -- '<!-- facts checked: [0-9]{4}-[0-9]{2}-[0-9]{2} -->' "$skill"
 
 # --- text checks: PRD 00017 web ruling corrections ---------------------------
 web_security="$repo_root/skills/web-security/SKILL.md"
