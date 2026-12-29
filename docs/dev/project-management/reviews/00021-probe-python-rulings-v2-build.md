@@ -1,6 +1,6 @@
 # PRD 00021 Python ruling probes
 
-On 2026-12-29 the scratch uv environment used Python 3.15.2, pytest 9.2.0, pytest-asyncio 1.5.0 and Ruff 0.17.8. Line numbers refer to the skills before edits. Each result describes the example in the probe. Preferences on the same line remain policy.
+On 2026-12-29 the scratch uv environment used Python 3.15.2, pytest 9.2.0, pytest-asyncio 1.5.0 and Ruff 0.17.8. Line numbers refer to the skills before edits. The corrections record independent scratch examples run before editing [the original rulings](https://github.com/buvis/claude-strunk/blob/9feb4a87d98323134ede7a935ce31281e78fb901/skills/python-patterns/SKILL.md#L23-L46). The two skill tables describe the permanent probes. Preferences on the same line remain policy.
 
 ## Corrections to python-patterns
 
@@ -73,6 +73,31 @@ Both skills carry a 2026-12-29 facts checked date. The current interpreter and t
 
 ## Regression evidence
 
-The original marker checks ran without the Python helper. The baseline was 90 passed, 0 failed, 0 skipped in 2.901 seconds. Prefix, suffix and internal edits to python-testing line 30 each exited 1 with `ruling text changed: update the probe or the ruling`.
+The original marker checks ran without the Python helper. The baseline was 90 passed, 0 failed, 0 skipped in 2.901 seconds.
 
 Without the python-testing date, 101 passed and 1 failed. Adding the date gave 102 passed. Neither run skipped a check. Against the old python-patterns text, 124 passed, 8 failed and 0 skipped. The failures covered four changed lines, three enclosing blocks and the missing date.
+
+All eight text edits in disposable copies exited 1 with `ruling text changed: update the probe or the ruling`.
+
+- Add a prefix, add a suffix or change the middle of python-testing line 30.
+- Reverse or split the slots block on python-patterns lines 33 and 34.
+- Change `3.12+` to `3.13+` in the quick table (36), change `setuptools` in the reference (32) or change the version heading from `3.12` to `3.13` (16).
+
+Each inverted expectation in `dev/tests/ruling_probes.py` raised `AssertionError`. Each run exited 1 with `FAIL: Python ruling probes` and `151 passed, 1 failed, 0 skipped`. Discarding each copy reverted the change.
+
+| Probe | Failing line |
+|---|---|
+| `probe_union_annotations_evaluate_at_runtime` | 286 · `assert get_args(hints["value"]) != (str, int)` |
+| `probe_slots_block_dynamic_attributes_only_without_instance_dict` | 420 · `assert fixed.name == "fixed" and hasattr(fixed, "__dict__")` |
+| `probe_ruff_sorts_used_imports_with_default_and_f_only_config` | 490 · `assert source.read_text() != sorted_source, (config, source.read_text())` |
+| `probe_called_once_before_awaited_once` (control) | 95 · `assert asyncio.run(pending) != "payload"` |
+
+The Ruff probe reported `AssertionError: ('isolated', 'import os\nimport sys\n\nprint(os, sys)\n')`.
+
+With a warm uv cache, the unchanged script ran outside the checkout beside an unrelated `pyproject.toml` with `--bad-flag`. It printed 26 behavioral probe names and exited 0 in 3.374 seconds with `rulings.test.sh: 152 passed, 0 failed, 0 skipped`. The shell and web sections matched the originals.
+
+## Build checks
+
+[Design review](../designs/00021-probe-python-rulings-v2-design.md#review-log) and [dispatch timings](../autopilot/ledger/dispatch-metrics.jsonl) cover batch 202612291442. Native Codex used gpt-6.3-astra at high effort for PRD intake (`/root/prd_review`), implementation (`/root/ivan1` through `/root/ivan5`), test authors and adversaries (`/root/tess2`, `/root/tess3`, `/root/devon2`, `/root/devon3`) and cleanup (`/root/deslop3`). Task 2 had one test revision, task 3 had two and task 4 had one ShellCheck fix. The automated test shape checker recognized zero functions in this custom runner. We inspected assertions and ran mutations.
+
+Pat used native Claude CLI, claude-sonnet-5-6 at high effort. Task 2 session `6a348a2c-730b-4b1e-b17c-dcaa995df075` and task 3 session `1c247155-0ac9-4c1e-a609-2f925f7682e4` (one output format retry) reported low findings only. The report separates initial examples from permanent checks and links the old lines. Automatic object IDs and permanent failure of the old Ruff command are outside the contract. The tests require the published command to work. Test-only tasks 1 and 4 and report-only task 5 used the workflow's review exemptions.
