@@ -240,6 +240,7 @@ cleanup() {
 tmp_dir=$(mktemp -d "$1")
 trap 'rc=$?; cleanup || [ "$rc" -ne 0 ] || rc=1; [ -n "$finished" ] || [ "$rc" -ne 0 ] || rc=1; exit "$rc"' EXIT
 printf '%s\n' "$tmp_dir" >owned-path
+if [ "$3" = unfinished ]; then exit 0; fi
 finished=1; exit "$3"
 EOF
 inherited="$shell_dir/caller storage"
@@ -283,6 +284,7 @@ for shell in bash /bin/bash; do
   check_owned "$shell" 7 3 3
   check_owned "$shell" 0 0 0
   check_owned "$shell" 7 0 1
+  check_owned "$shell" 0 unfinished 1
 
   status=0
   tmp_dir="$inherited" finished=1 "$shell" owned.sh "$PWD/missing/owned.XXXXXX" 0 0 >trap-output 2>trap-error || status=$?
@@ -379,9 +381,9 @@ check "shell-patterns states that local hides the status" rg -F -q -- "hides the
 check "shell-patterns states the temporary directory" rg -F -q -- $'tmp_dir=$(mktemp -d)' "$shell_skill"
 check "shell-patterns states the global tmp_dir" rg -F -q -- "can run after a function's locals" "$shell_skill"
 check "shell-patterns states the read remedy" rg -F -q -- $'|| [ -n "$line" ]' "$shell_skill"
-# Include indented and unindented continuations up to a blank line or the next bullet.
+# A blank line can precede another paragraph in the same bullet.
 exit_ruling=$(awk '
-  found && (/^[[:space:]]*$/ || /^- /) { exit }
+  found && /^- / { exit }
   /On bash 3.2 under `set -eu`/ { found = 1 }
   found { print }
 ' "$shell_skill")
@@ -395,7 +397,7 @@ setup="Start with \`finished=''\`, then install \`$(rg '^trap ' finished.sh)\`."
 finish="End with \`$(sed -n '$p' finished.sh)\`."
 early=$'Mark early exits that can succeed with `finished=1; exit 0` or `finished=1; exit "$status"`.'
 ownership=$'Use one EXIT trap. A second replaces the first. For temporary storage, install the trap only after `mktemp -d` succeeds.'
-guard=$'Insert `cleanup || [ "$rc" -ne 0 ] || rc=1` after `rc=$?`, where `cleanup` stands for the deletion command on line 16.'
+guard=$'Inside the trap, insert `cleanup || [ "$rc" -ne 0 ] || rc=1` immediately after `rc=$?`. Use the deletion command from the `mktemp -d` rule for `cleanup`.'
 check "shell-patterns preserves exit status and limits cleanup to owned storage" \
   [ "$exit_ruling" = "$warning $setup $finish $early $ownership $guard Never delete an inherited path." ]
 check "shell-patterns states the CDPATH guard" rg -F -q -- "CDPATH='' cd --" "$shell_skill"
