@@ -2,13 +2,13 @@
 
 Scope: Deliver the six reviewed PRDs and their recorded release checks. Reuse the reviewed 00021 and 00023 builds. Keep the 00025 code in buvis/claude-plugins. Release in an attended session.
 
-The [backlog review](../audit-results/backlog-review-2026-12-29.md) records the current NO-GO. Use the named steps. A generic batch can select 00021 or 00023 and rebuild work that already exists.
+The [backlog review](../audit-results/backlog-review-2026-12-29.md) records the original NO-GO. PRD 00023 reached master in PR #2 at `37b2960`. Use the named steps because a generic batch can still rebuild 00021.
 
 All four unimplemented PRDs have implementation steps below: 00025, 00015, 00032 and 00026. This plan tracks 00025 through review and delivery even though its code belongs to the central marketplace repo.
 
->>> 1. [ ] Prepare 00021 and 00023 for integration on one branch
+>>> 1. [ ] Integrate the reviewed 00021 build into this worktree
    run: session
-   Start with the reviewed 00021 branch at `3970dad`, then bring in 00023 at `a915dd1`. Reconcile the shared ruling tests, changelog, Autopilot logs and project notes against current master. Keep both sets of regression tests and done records. Verify the combined diff against both reviewed branches.
+   Bring in `feature/00021-probe-python-rulings` at `07e51d6` or its verified successor. This revision already combines the reviewed Python build with the merged shell fix. Verify both regression suites and both done records in the combined worktree.
    check: test -f docs/dev/project-management/prds/done/00021-probe-python-rulings-v2.md && test -f docs/dev/project-management/prds/done/00023-add-shell-patterns-skill-v2.md && dev/bin/release-checks
 2. [ ] Implement and deliver 00025 release-tag pinning in buvis/claude-plugins
    run: session
