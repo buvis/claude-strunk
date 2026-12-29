@@ -1,6 +1,6 @@
 # Project Capsule: claude-strunk
 
-Generated: 2026-12-22 (full catchup 2026-12-29, 22:03 CET)
+Generated: 2026-12-22 (full catchup 2026-12-29, 22:08 CET)
 
 ## Key Invariants
 
@@ -57,7 +57,7 @@ Topic was “00023 add shell patterns skill Correct the shell-patterns EXIT trap
 
 ## GitHub State
 
-- 2026-12-29 22:03 CET. No open issues, pull requests or GitHub Releases. Active remote branches were master and the feature branches for 00018 and 00021.
+- 2026-12-29 22:08 CET. No open issues, pull requests or GitHub Releases. Active remote branches were master and the feature branches for 00018, 00021 and 00023.
 - Lint and CodeQL passed on master. Commit 3fef7b2 fixed the ShellCheck SC2016 failure from 9567ff0.
 
 ## Project Health

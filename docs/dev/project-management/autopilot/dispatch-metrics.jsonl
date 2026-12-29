@@ -320,3 +320,22 @@
 {"id":"b98a283d","kind":"pat","task":"2","queued_at":1798578289,"prompt_bytes":21640}
 {"id":"b98a283d","ended_at":1798578347,"elapsed_s":58,"outcome":"ok","detail":"Pat task 2 attempt 1 Kiro claude-sonnet-5.6 high sess_ddbee549-325f-472d-b8d4-2c407e8321be no tools. docs/dev/tmp/review-task-2.md parsed 7 LOW only."}
 {"kind":"handoff","site":"build","edge":"leave","at":1798578400,"phase":"build","prd":"00023-add-shell-patterns-skill-v2.md"}
+{"kind":"handoff","site":"build","edge":"resume","at":1798578461,"phase":"build","prd":"00023-add-shell-patterns-skill-v2.md"}
+{"id":"b405e561","kind":"devon","task":"3","queued_at":1798578545,"prompt_bytes":22927}
+{"id":"b405e561","ended_at":1798578648,"elapsed_s":103,"outcome":"ok","detail":"T3 attempt 1 native Codex gpt-6.3-astra high /root/devon3, 8 continuations, docs/dev/tmp/tess-3-gate-devon.txt"}
+{"id":"6b82787d","kind":"tess","task":"3","queued_at":1798578649,"prompt_bytes":5516}
+{"id":"6b82787d","ended_at":1798578702,"elapsed_s":53,"outcome":"ok","detail":"T3 attempt 1 native Codex gpt-6.3-astra high /root/tess3, strengthened 1-8 in dev/tests/rulings.test.sh"}
+{"id":"6fd85903","kind":"ivan","task":"3","queued_at":1798578720,"prompt_bytes":29292}
+{"id":"6fd85903","ended_at":1798578816,"elapsed_s":96,"outcome":"ok","detail":"T3 attempt 1 native Codex gpt-6.3-astra high /root/ivan3, 00023 v2 build report"}
+{"id":"7bc81831","kind":"pat","task":"3","queued_at":1798578836,"prompt_bytes":9969}
+{"id":"7bc81831","ended_at":1798578862,"elapsed_s":26,"outcome":"error","detail":"T3 Pat Kiro claude-sonnet-5.6 requested high served medium sess_ae7ba428-3943-4761-b33c-af1c7b37ce84 discarded, docs/dev/tmp/review-task-3-medium.jsonl"}
+{"id":"7bc81831","ended_at":1798578909,"elapsed_s":73,"outcome":"ok","detail":"T3 Pat retry Kiro claude-sonnet-5.6 high sess_83631ce0-c7df-4508-8369-5d55f876fa4b docs/dev/tmp/review-task-3.jsonl"}
+{"id":"7fed0d7e","kind":"tess","task":"4","queued_at":1798578941,"prompt_bytes":28817}
+{"id":"7fed0d7e","ended_at":1798578981,"elapsed_s":40,"outcome":"ok","detail":"T4 attempt 1 native Codex gpt-6.3-astra high /root/tess4, dev/tests/rulings.test.sh da72165"}
+{"id":"d5aa048b","kind":"devon","task":"4","queued_at":1798578981,"prompt_bytes":23358}
+{"id":"d5aa048b","ended_at":1798579025,"elapsed_s":44,"outcome":"ok","detail":"T4 attempt 1 native Codex gpt-6.3-astra high /root/devon4. Three wrong variants failed at the whole-bullet check. docs/dev/tmp/dispatch-devon-4.txt"}
+{"id":"c8f362fc","kind":"ivan","task":"4","queued_at":1798579032,"prompt_bytes":28317}
+{"id":"c8f362fc","ended_at":1798579075,"elapsed_s":43,"outcome":"ok","detail":"T4 attempt 1 native Codex gpt-6.3-astra high /root/ivan4, skill and changelog, read full skill with cat before instructions"}
+{"id":"83e2de80","kind":"pat","task":"4","queued_at":1798579087,"prompt_bytes":13189}
+{"id":"83e2de80","ended_at":1798579121,"elapsed_s":34,"outcome":"ok","detail":"T4 Pat Kiro claude-sonnet-5.6 high sess_96ef3b94-5359-456b-addd-efbbac7731b0 docs/dev/tmp/review-task-4.jsonl"}
+{"kind":"handoff","site":"build","edge":"leave","at":1798579195,"phase":"review","prd":"00023-add-shell-patterns-skill-v2.md"}

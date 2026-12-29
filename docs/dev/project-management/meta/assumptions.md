@@ -17,3 +17,9 @@
 - Task 2: warden denied the implementor's one direct run of rulings.test.sh, so the fail-first proof of the new trap fixture was not run. The gate dev/bin/release-checks ran the script green.
 - Task 3: `docs(...)` commits with no CHANGELOG entry, because the skill is unreleased and its "Added" entry covers it.
 - Task 5: the line list counts a ruling 5 break for each EXIT trap with no `finished` flag, a clause that task 3 added.
+
+## PRD 00023-add-shell-patterns-skill-v2
+
+## 3: Prove fixture and ruling checks fail on mutations
+
+- Tess assumed that a blank line or the next unindented bullet ends the EXIT rule. Pat found that a blank line can precede an indented continuation. Task 4 covers this case.
