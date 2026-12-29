@@ -1,6 +1,6 @@
 # Probe every compat-table row, and the alternatives too
 
-Status: new. Recorded 2026-12-13.
+Status: processed, specced as PRD 00015 and PRD 00032. Recorded 2026-12-13.
 
 Source: the triage of batch 202612130934 (`docs/dev/project-management/reviews/202612130934-triage.md`) and the QA report `docs/dev/project-management/audit-results/agoge-2026-12-13.md`, findings 1 and 6. PRD 00007 lists the first item as a nice-to-have.
 
