@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **shell-patterns**: install one EXIT trap after `mktemp -d` succeeds to preserve the final command's status and clean up only the directory the script created.
+- **shell-patterns**: the EXIT trap preserves the final command's status. Scripts that need temporary storage install the trap after `mktemp -d` succeeds and clean up only the directory they created.
 - **python-testing**: corrected the async-test ruling - an unmarked `async def` test does not run under pytest 8.4+ (it fails rather than being silently not collected) and the `--strict-markers` ruling now names the `PytestUnknownMarkWarning` it prevents.
 - **python-patterns**: dropped the Python 3.9 caveat on `X | Y` typing (3.9 is past its end of life).
 - **rust-testing**: dropped the blanket coverage target in favor of reading uncovered lines and gating by crate criticality.

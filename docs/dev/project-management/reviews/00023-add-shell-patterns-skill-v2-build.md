@@ -74,3 +74,17 @@ FAIL: the read remedy stops on endless output
 Removing only the completion check from the combined trap still passed all 163 checks with no skips. Pat's correction task needs an unfinished case after successful creation.
 
 The coordinator confirmed the prior inversion records were unchanged (v1 review 1, lines 76-81 and triage 00031, line 19). All eight contradictory bullet continuations from Devon passed 163 checks before c340a73. Each now fails the ownership check shown above.
+
+## Task 4 corrections at a2d8d4c
+
+Pat reviewed tasks 3 and 4 through Kiro with Claude Sonnet 5.6 at high effort. The coordinator discarded the first task 3 run because Kiro served medium effort. The dispatch ledger records both attempts. Task 3 confirmed the combined guard gap from task 2. Pat also found that a blank line could hide a second paragraph in the same bullet. Adding that paragraph at 402d361 still passed all 163 checks.
+
+Task 4 identifies the temporary directory rule by command and specifies the status capture inside the trap. The revised test failed on the previous wording (170 passed, 1 failed, 0 skipped). In separate scratch runs with the revised wording, removing only the combined completion check failed on both shells. Adding a contradictory paragraph after a blank line failed the text check.
+
+```text
+FAIL: bash exits 1 for script status unfinished and cleanup status 0
+FAIL: /bin/bash exits 1 for script status unfinished and cleanup status 0
+FAIL: shell-patterns preserves exit status and limits cleanup to owned storage
+```
+
+With `nope=exported` and `finished=1`, the committed runner passed 171 checks with zero failures and skips. ShellCheck passed. Only skill line 24 changed since 9feb4a8. The Python and web probes, README and historical evidence are unchanged. Pat's task 4 note led to a changelog clarification. The creation order applies only to scripts that use temporary storage.
