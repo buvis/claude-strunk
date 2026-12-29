@@ -1,0 +1,106 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The stdout check for inherited cleanup cannot fail.",
+    "file": "dev/tests/rulings.test.sh:259",
+    "reason": "A print-only inherited path in the normal case failed this check on both shells."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The harness has its own cleanup-only trap outside the shell section.",
+    "file": "dev/tests/rulings.test.sh:11",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The blind review had no shell or test results.",
+    "file": "N/A",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The recorded test revision predates the review head.",
+    "file": "N/A",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Line 24 is long and refers to the existing temporary directory rule.",
+    "file": "skills/shell-patterns/SKILL.md:24",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Dispatch metrics appear in two files.",
+    "file": "docs/dev/project-management/autopilot/dispatch-metrics.jsonl:304",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The sentinel and path checks are redundant for a print-only fixture.",
+    "file": "dev/tests/rulings.test.sh:267",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The runner extracts the status trap twice.",
+    "file": "dev/tests/rulings.test.sh:390",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The blind reviewer could not verify the suite, ShellCheck, both status matrices or the fail-first run.",
+    "file": "dev/tests/rulings.test.sh",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The blind copy omitted the build, inversion and inventory records.",
+    "file": "N/A",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Line 16 could lose the cleanup command without failing its text check.",
+    "file": "dev/tests/rulings.test.sh:186",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The stdout check cannot detect inherited cleanup.",
+    "file": "dev/tests/rulings.test.sh:273",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The extraction fallback might call an undefined fail_test function.",
+    "file": "dev/tests/rulings.test.sh:255",
+    "reason": "single-voice"
+  }
+]
