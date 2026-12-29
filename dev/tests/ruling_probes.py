@@ -174,7 +174,8 @@ def test_files(tmp_path, value):
             output = run_pytest(directory)
             assert "2 passed" in output, output
             run = Path((directory / "paths").read_text().splitlines()[-1]).parent
-            assert run.is_relative_to(root) and run not in runs, run
+            assert run.is_relative_to(root), run
+            assert run not in runs, run
             runs.append(run)
             assert all(path.is_dir() for path in runs[-3:]), runs
     assert not runs[0].exists(), runs
@@ -398,19 +399,24 @@ def probe_kebab_case_rejects_import_syntax_but_loads_dynamically() -> None:
 
 
 def probe_mutable_default_is_shared_but_none_creates_fresh_lists() -> None:
-    def bad(items=[]):
-        return items
+    run_tool(
+        Path.cwd(), sys.executable, "-I", "-c",
+        """def bad(items=[]):
+    return items
+
+shared = bad()
+shared.append("one")
+assert bad() == ["one"]
+bad().append("two")
+assert bad() is bad() is shared
+assert bad() == ["one", "two"]
+""",
+    )
 
     def good(items=None):
         items = [] if items is None else items
         return items
 
-    shared = bad()
-    shared.append("one")
-    assert bad() == ["one"]
-    bad().append("two")
-    assert bad() is bad() is shared
-    assert bad() == ["one", "two"]
     good().append("one")
     assert good() == [] and good() is not good(None)
     supplied = []
