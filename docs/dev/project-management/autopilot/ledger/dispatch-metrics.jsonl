@@ -349,3 +349,11 @@
 {"id":"8853cbdf","kind":"pat","task":"6","queued_at":1798575922,"prompt_bytes":7967}
 {"id":"8853cbdf","ended_at":1798575970,"elapsed_s":48,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1798576043,"phase":"review","prd":"00021-probe-python-rulings-v2.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798576092,"phase":"review","prd":"00021-probe-python-rulings-v2.md"}
+{"id":"4d3bd36f","kind":"bob","task":"review-00021-r2","queued_at":1798576126,"prompt_bytes":23656}
+{"id":"e86e7cf2","kind":"carl","task":"review-00021-r2","queued_at":1798576126,"prompt_bytes":16676}
+{"id":"4d3bd36f","ended_at":1798576180,"elapsed_s":54,"outcome":"error","detail":"exit 3"}
+{"id":"e86e7cf2","ended_at":1798576180,"elapsed_s":54,"outcome":"error","detail":"exit 3"}
+{"id":"3bb0d73f","kind":"ivan","task":"7","queued_at":1798576448,"prompt_bytes":17311}
+{"id":"3bb0d73f","ended_at":1798576472,"elapsed_s":24,"outcome":"ok","detail":null}
+{"kind":"handoff","site":"review","edge":"leave","at":1798576543,"phase":"done","prd":"00021-probe-python-rulings-v2.md"}

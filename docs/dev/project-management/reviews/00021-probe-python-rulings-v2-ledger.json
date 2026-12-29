@@ -70,5 +70,69 @@
     "issue": "`check_compat_row` calls `check_ruling` after its own scoped loop has already matched the exact row and skipped HTML comments. The extra `rg -x` and block check repeat work the loop has done.",
     "file": "dev/tests/rulings.test.sh:376",
     "reason": "Single-voice. The PRD explicitly requires rg -F -x -q for each row in addition to the heading check."
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "I found no disposition list numbering each ruling line of both skills as \"probed\" or \"taste, no probe\", with both Ruff cases and a split between what ran and what needs a dated facts check. Neither test file holds it and the `docs/dev/project-management/` paths I tried do not exist here. A task report outside this tree could hold it, but I could not search non-code files.",
+    "file": "N/A",
+    "reason": "Single-voice. The build report lists both skills, the Ruff matrix and the dated historical sources. Blake had no access to it."
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "A caller's activated venv can defeat the \"no version pins\" intent. `uv run --no-project` uses `VIRTUAL_ENV` as its base and, as I understand uv, reuses packages there that already satisfy an unpinned `--with`. An old pytest would then be probed and a newer one would not turn the check red. The script neither unsets `VIRTUAL_ENV` nor passes `--isolated`. I did not reproduce this.",
+    "file": "dev/tests/rulings.test.sh:55",
+    "reason": "Single-voice. A scratch virtual environment with pytest 8.4.0 selected that version instead of 9.2.0. The command has no explicit pins. This limits what the gate detects in an active environment."
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The environment cleanup unsets `PYTEST_ADDOPTS` and `PYTEST_PLUGINS` but not `PYTEST_DISABLE_PLUGIN_AUTOLOAD`. A caller who sets it stops pytest-asyncio and pytest-cov from loading, which gives a false red.",
+    "file": "dev/tests/rulings.test.sh:54",
+    "reason": "Single-voice. Reproduced with PYTEST_DISABLE_PLUGIN_AUTOLOAD=1. Pytest rejected --cov and the script reported 151 passed and 1 failed. The normal environment passes."
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "`pytest-cov`, `python-dotenv` and `bandit` are dependencies the PRD does not name (it names pytest, pytest-asyncio and the existing Ruff probe). They do serve the coverage, dotenv and bandit rulings.",
+    "file": "dev/tests/rulings.test.sh:55",
+    "reason": "Single-voice. The design names these tools to exercise coverage, dotenv and Bandit. Each runs in the temporary environment."
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The Ruff probe also asserts what plain `ruff check --fix` does under `--isolated` (it sorts imports). No skill line states this, so a change in Ruff's default rules would turn the release gate red while every ruling stays true.",
+    "file": "dev/tests/ruling_probes.py:502",
+    "reason": "Single-voice. The PRD requires preserving existing assertions. The isolated Ruff control predates this change."
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The parametrize ruling tells readers to pass `ids=` for object and tuple params, but no run shows that their automatic ids are unreadable. The probe supplies `ids=` for both, so the premise could become false while the probe stays green.",
+    "file": "dev/tests/ruling_probes.py:185",
+    "reason": "Single-voice. Line 26 directs users to choose explicit object and tuple IDs. It claims automatic readable IDs only for str, int and bool."
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The nice-to-have \"N probes, 0 failures\" line is missing. All 26 Python probes count as a single pass in the shell summary.",
+    "file": "dev/tests/rulings.test.sh:58",
+    "reason": "Single-voice. The summary is optional. The runner prints 26 probe names and the shell counts their combined result."
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The default-cleanup probe pins pytest's exact retention count of 3. `runs[-3:]` must all exist and `runs[0]` must be gone after four runs. The skill only says \"auto-cleanup\", so a future pytest that keeps more or fewer directories would turn the gate red with the ruling still true.",
+    "file": "dev/tests/ruling_probes.py:179",
+    "reason": "Single-voice. The four-run check implements the cleanup test requested in cycle 1. A change to the default count will require a new check."
   }
 ]
