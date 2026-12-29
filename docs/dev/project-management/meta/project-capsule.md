@@ -1,6 +1,6 @@
 # Project Capsule: claude-strunk
 
-Generated: 2026-12-22 (full catchup 2026-12-29)
+Generated: 2026-12-22 (full catchup 2026-12-29, 20:12 UTC)
 
 ## Key Invariants
 
@@ -31,41 +31,36 @@ Generated: 2026-12-22 (full catchup 2026-12-29)
 ### Batch 202612291442
 
 - [x] [00021-probe-python-rulings-v2.md](../prds/done/00021-probe-python-rulings-v2.md) (2 cycles)
-- [ ] 00018-harden-overengineering-skills-v2.md
-- [ ] 00023-add-shell-patterns-skill-v2.md
 
 The [probe report](../reviews/00021-probe-python-rulings-v2-build.md) lists the rulings and checks. For a clean run, deactivate any virtual environment and unset `PYTEST_DISABLE_PLUGIN_AUTOLOAD`. See [cycle 2, R3 and R4](../reviews/00021-probe-python-rulings-v2-review-2.md#decisions). Release stays attended.
 
-### Batch 202612241334 and recovery on 2026-12-27
-- [x] 00016-fix-testing-rulings-v1.md (1 cycle)
-- [x] 00017-fix-web-rulings-v1.md (1 cycle, lane: solo/no_production_code)
-- [ ] 00018-harden-overengineering-skills-v2.md (harvest scan and ledger, triage 00025 through 00027)
-- [x] 00019-harden-release-gate-v1.md (1 cycle)
-- [x] 00020-add-catalog-check-v1.md (1 cycle)
-- [x] 00022-add-scheduled-run-and-freshness-v1.md (1 cycle, lane: full/uncardable; ui lens failed, fable lens lost)
-- [ ] 00023-add-shell-patterns-skill-v2.md (EXIT status and cleanup, triage 00028 through 00030)
-- [x] 00024-trim-textbook-rulings-v1.md (1 cycle, lane: solo; one MEDIUM deferred)
+### Batch 202612291441
 
-Observations: lane classification is not sticky across re-entry — `autopilot enter`'s frontmatter normalization re-derives `lane`/`lane_effective` from the PRD text on every Phase 0 pass, which overwrote 00016's `full`/`uncardable` fallback (set after the fast-track card renderer found it uncardable) back to `fast-track`/`card_sized` mid-review, after tasks 1-8 had already run in the full lane and cycle 1 had converged with tasks 7-8 queued for the Tail sweep. Restored `lane_effective`/`lane_reason` by hand before resuming; a PRD re-entered mid-build after this reclassification should be checked against its actual task/review state before trusting the lane the entry step reports. The v2 backlog supersedes the stalled v1 specs. See `audit-results/backlog-review-2026-12-27.md`. Triage 00031 closed with the locale inversion proof. `dev/bin/check-catalog` now runs in the release gate: a new skill needs its README row and matching phrases. Order and release points: `docs/dev/project-management/audit-results/evolution-roadmap-2026-12-22.md`.
-- Intake: 00015 (probe every compat row, deferred), 00025 (install channel, owner decision), 00026 (ship ruling delivery, owner decision).
-- Done since the last capsule: batch 202612130934 (PRDs 00003, 00004, 00007, 00009), its triage, v0.3.0 (2026-12-14), the cutover from ponytail (2026-12-22).
+- [x] 00018-harden-overengineering-skills-v2.md (1 cycle)
+- [ ] 00015-probe-compat-table-rows-v1.md
+- [ ] 00023-add-shell-patterns-skill-v2.md
+- [ ] 00025-pin-central-install-to-release-tag-v1.md
+- [ ] 00026-ship-ruling-delivery-hook-v1.md
+- [ ] 00032-probe-compat-alternatives-v1.md
+
+The harvest scan finds candidates. Read the surrounding lines to distinguish shortcuts from quoted examples and release headers.
+
+The [cycle 1 review](../reviews/00018-harden-overengineering-skills-v2-review-1.md) records the test sweep and the actual reviewers. This interactive run has no loop metrics. Kiro ran Claude Opus 5.5 at high effort for the report's Fable slot.
+
+Check the saved lane against completed work on re-entry. Phase 0 once reset a full review to fast-track for 00016. See the [backlog review](../audit-results/backlog-review-2026-12-27.md) and [roadmap](../audit-results/evolution-roadmap-2026-12-22.md) for scope and release order.
 
 ## Related context
 
-Topic on 2026-12-29: 00021 probe python rulings Probe the Python rulings outside the compat table.
+Repo and portfolio returned the same hits for "00018 harden overengineering skills Correct the harvest-debt scan and ledger rules".
 
-- Repo and portfolio, PRD 00016:89 (0.0164), original Python probes.
-- Repo and portfolio, 00023 review 1:61 (0.0161 / 0.0159), extra shell controls and skip counts.
-- Repo and portfolio, PRD 00017:75 (0.0159 / 0.0156), web checks in the shared script.
-- Repo, 00023 review 2:51 (0.0156), report missing bash 3.2 checks.
-- Repo, PRD 00024:67 (0.0154), changes to the inventory.
-- Portfolio, test_gate_findings_shapes.py:756 (0.0161) and cellar transcript:77 (0.0154), unrelated.
-- Portfolio stale/dead counts: memory 21/0, transcripts 1/28110, PRDs 5/1093, code 182/718. No scratch review files to harvest.
+- 00018 v1 review 1, line 18 (0.0164, worktree 0.0161) and line 29 (0.0156) cover the first scan changes.
+- 00018 v1 review 2, line 30 (0.0159, worktree 0.0154) identifies the false ledger rule and missed markers.
+- Portfolio stale/dead counts were memory 21/0, transcripts 1/28110, findings 0/0, PRDs 5/1093 and code 187/718. Harvest could not parse the empty 00017 audit or the 202612130934 triage without frontmatter.
 
 ## GitHub State
 
-- 2026-12-29 at catchup: no open issues or pull requests. Only master on origin. No GitHub releases. 130 commits since v0.3.0 at 9feb4a8.
-- Latest lint and CodeQL runs passed on master. Commit 3fef7b2 fixed the ShellCheck SC2016 failure on the Ruff command at 9567ff0.
+- 2026-12-29: 0 open issues, 0 open PRs, master and the 00021 branch active on origin. Lint and CodeQL passed on master. No GitHub Release.
+- Master is not protected.
 
 ## Project Health
 
