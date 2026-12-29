@@ -13,7 +13,7 @@ On 2026-12-29 the scratch uv environment used Python 3.15.2, pytest 9.2.0, pytes
 | `--isolated` | os, sys | os, sys |
 | `[tool.ruff.lint]` with `select = ["F"]` | sys, os | os, sys |
 
-The probe checks the isolated result and reports the old command's F-only result. It requires the new command to sort in both cases.
+The reworked probe asserts that the old command sorts imports in isolation and leaves them unsorted with F-only settings. It requires the new command to sort in both cases.
 
 ## python-testing
 
@@ -27,7 +27,7 @@ The probe checks the isolated result and reports the old command's F-only result
 | 19 | probed | Pytest resumed the fixture after each test. The code after `yield` logged cleanup. |
 | 20 | probed | Four tests in two modules logged four default setups, two module setups and one session setup. Cost determines the preferred scope. |
 | 21 | probed | An unrequested autouse fixture ran before each test. Explicit injection is a readability preference. |
-| 22 | probed | Each case got a distinct writable `Path`. With `tmp_path_retention_policy=failed`, pytest removed both passing cases' directories. |
+| 22 | probed | Each case got a distinct writable `Path`. With `tmp_path_retention_policy=failed`, pytest removed both passing cases' directories. After four runs with default settings, the probe checks that pytest kept the last three run directories and removed the first. |
 | 25 | probed | Pytest collected eight distinct IDs. `-k "redwood or pair"` selected exactly two. |
 | 26 | probed | String, integer and boolean values supplied their own IDs. Explicit IDs named the object and tuple cases. |
 | 29 | probed | Pytest read marker settings from `[tool.pytest.ini_options]`. Keeping one config file is policy. |
