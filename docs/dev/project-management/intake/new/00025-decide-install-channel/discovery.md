@@ -9,8 +9,6 @@ The central entry for strunk in `buvis/claude-plugins` names the repository URL 
 
 ## Requirements
 
-These requirements describe option 1. The owner decision in Open Questions precedes PRD creation.
-
 ### Must have
 - A release sets the target central entry's `version` to the new version and `source.ref` to `v<new version>` together. Preserve the URL and all other entries.
 - If an interrupted release needs a manual central edit, the recovery instructions must specify both values.
@@ -52,9 +50,9 @@ Claude Code 2.1.358, isolated profiles, local copy of the central strunk entry w
 - Adding only `source.ref: v0.3.0` to an unpinned `0.3.0` entry returned `up_to_date` and kept `9feb4a8`.
 
 ## Approach
-- **Recommended pending owner decision**: option 1, pin the central entry to the release tag.
+- **Chosen**: option 1, pin the central entry to the release tag.
 - **Why**: the central install then fetches the named release. The shared release script already owns the entry edit. The autopilot loop can stay on master.
-- **Other options**:
+- **Rejected alternatives**:
   - Option 2, release branches: the loop works on master today; one direct commit to master breaks the scheme with no signal.
   - Option 3, CI signal: master is red between a fix and its release, the normal state of a batch, so people learn to ignore it. It also leaves installers on unreleased content.
 
@@ -75,12 +73,12 @@ Claude Code 2.1.358, isolated profiles, local copy of the central strunk entry w
 - **A tag can move.** The guarantee assumes release tags stay fixed. Direct installs still follow master.
 
 ## Open Questions
-- **Owner decision before PRD**: Which install channel should the PRD cover? Pin central entries to release tags (recommended), merge release branches at release time, or keep master live and warn in CI. See Approach and [idea.md](idea.md).
+None. The owner chose option 1 from [idea.md](idea.md) during review.
 
 ## Discovery Log
 
 ### Q1: Which of the three options?
-**Answer**: The discovery agent proposed option 1. [The QA log](qa-log.md) records no owner answer at discovery. The roadmap reserves this decision for the owner.
+**Answer**: On 2026-12-29 the owner chose release tags for central marketplace installs. See the [QA log](qa-log.md).
 
 ### Q2: Is the install size (L10) in scope?
 **Answer**: Inferred from the idea's Notes: no. It is a separate source-type decision; the pin does not need it.
@@ -89,7 +87,7 @@ Claude Code 2.1.358, isolated profiles, local copy of the central strunk entry w
 **Answer**: Yes for the tested URL source. See Probe results for the limits of same-version updates.
 
 ### Review 2026-12-29
-- Install channel: open question for the user.
+- Install channel: pin central marketplace entries to release tags. Decided by the user.
 - Release fields: pair the new version with its nested `source.ref`. Decided by the reviewer. Why: `v0.3.0` is the old tag. Other options: show a sample bump, specify the pair in a fixture table.
 - Recovery: carry both values into the manual steps and tests. Decided by the reviewer. Why: version-only edits leave a stale or absent pin. Other options: point to one recovery procedure, give a worked recovery example.
 - Rollout: separate offline acceptance from the attended strunk pilot and later releases. Decided by the reviewer. Why: invariant 8 excludes publication from PRDs. Other options: cite a rollout checklist, group rollout checks under Constraints.

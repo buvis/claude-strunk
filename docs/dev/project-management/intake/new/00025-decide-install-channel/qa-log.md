@@ -1,3 +1,5 @@
 # QA log: 00025
 
-No answers from the owner were recorded before this discovery. See `discovery.md`, Discovery Log.
+## Review 2026-12-29
+
+The owner agreed to option 1, pinning central marketplace entries to release tags. See [Discovery Log Q1](discovery.md#q1-which-of-the-three-options).
