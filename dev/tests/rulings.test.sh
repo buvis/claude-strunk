@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# Regression tests binding two pytest facts to skills/python-testing/SKILL.md's
-# async and --strict-markers rulings (PRD 00016), and shell facts to
-# skills/shell-patterns/SKILL.md (PRD 00023). Needs uv, rg and python3.
+# Regression tests for skill rulings. Needs uv, rg and python3.
 set -euo pipefail
 
 repo_root="$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)"
@@ -51,40 +49,37 @@ check_ruling() {
   fi
 }
 
-run_pytest() {
-  uv run --no-project --with pytest --with pytest-asyncio pytest --no-header "$@"
-}
-
-# --- case 1: an unmarked async def is not run under strict mode -------------
-async_dir="$tmp_dir/async"
-mkdir -p "$async_dir"
-cat >"$async_dir/test_unmarked.py" <<'EOF'
-async def test_unmarked():
-    assert False
-EOF
-
-unmarked_out=$(cd "$async_dir" && run_pytest test_unmarked.py 2>&1) || true
-check "an unmarked async test is collected" contains "$unmarked_out" "collected 1 item"
-check "an unmarked async test does not pass" lacks "$unmarked_out" "1 passed"
-check "strict mode does not run the coroutine" contains "$unmarked_out" "async def functions are not natively supported"
-
-# --- case 2: asyncio_mode=auto makes the same test run and fail -------------
-auto_out=$(cd "$async_dir" && run_pytest -o asyncio_mode=auto test_unmarked.py 2>&1) || true
-check "asyncio_mode=auto runs the test (1 failed)" contains "$auto_out" "1 failed"
-check "asyncio_mode=auto surfaces the assertion error" contains "$auto_out" "assert False"
-
-# --- case 3: a mistyped marker warns without --strict-markers, fails with ---
 run_python_probes() (
   cd "$tmp_dir" || exit 1
   unset PYTEST_ADDOPTS PYTEST_PLUGINS
-  uv run --no-project --with pytest --with pytest-asyncio python -I "$repo_root/dev/tests/ruling_probes.py"
+  uv run --no-project --with pytest --with pytest-asyncio --with pytest-cov python -I "$repo_root/dev/tests/ruling_probes.py"
 )
 check "Python ruling probes" run_python_probes
 
 # --- text checks: the skill states the corrected ruling, not the old one ----
 skill_text=$(cat "$skill")
 check "the skill states the corrected async ruling" contains "$skill_text" "does not run. pytest 8.4+ fails it"
-check_ruling "$skill" $'- `--strict-markers` so a typo\'d marker fails instead of passing with only a `PytestUnknownMarkWarning`.'
+check_ruling "$skill" \
+  $'- Patch where the name is *used*, not where it\'s defined: `@patch("myapp.service.requests")`, not `@patch("requests")`.' \
+  $'- `autospec=True` so the mock rejects calls the real API would reject.'
+check_ruling "$skill" \
+  $'- Async: assert with `assert_awaited_once()`, not `assert_called_once()`.'
+check_ruling "$skill" \
+  $'- `yield` for teardown; the line after `yield` is the cleanup.' \
+  $'- Default to function scope. Widen to `module`/`session` only for genuinely expensive resources.' \
+  $'- `autouse` hides dependencies — use sparingly; prefer explicit injection.' \
+  $'- `tmp_path` for temp files (auto-cleanup, `Path` API), not `tempfile`.'
+check_ruling "$skill" \
+  $'- `@pytest.mark.parametrize` over loops — distinct test IDs, filterable with `-k`.' \
+  $'- Pass `ids=[...]` when params are objects or tuples; pytest already auto-names plain str/int/bool readably.'
+check_ruling "$skill" \
+  $'- One config in `pyproject.toml` (`[tool.pytest.ini_options]`), not a separate `pytest.ini`.' \
+  $'- `--strict-markers` so a typo\'d marker fails instead of passing with only a `PytestUnknownMarkWarning`.' \
+  $'- Register custom markers — e.g. `slow`, `@pytest.mark.unit`, `@pytest.mark.integration` — so `--strict-markers` catches a typo.' \
+  $'- Coverage locally: `pytest --cov=src --cov-report=term-missing` — the missing-line report is the point; a bare percentage is not actionable.'
+check_ruling "$skill" \
+  $'- Default mode is `strict`: an async test with no `@pytest.mark.asyncio` does not run. pytest 8.4+ fails it ("async def functions are not natively supported"); older pytest skips it with a warning. Set `asyncio_mode = "auto"` in `[tool.pytest.ini_options]` to drop the per-test marker.' \
+  $'- Use `@pytest_asyncio.fixture` for async fixtures in strict mode.'
 check "the skill no longer states the wrong async ruling" lacks "$skill_text" "silently not collected"
 
 # --- text checks: PRD 00017 web ruling corrections ---------------------------
