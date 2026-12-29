@@ -149,7 +149,9 @@ remedy=$'IFS= read -r line < <("$@") || [ -n "$line" ]; echo "$?:$line"'
 check "the read remedy takes only the first line" \
   [ "$(bash -c "$remedy" _ printf '%s\n' 'two words' next)" = "0:two words" ]
 check "the read remedy takes a last line with no newline" [ "$(bash -c "$remedy" _ printf one)" = 0:one ]
-check "the read remedy stops on endless output" [ "$(run_with_sigpipe "$remedy" _ yes)" = 0:y ]
+status=0
+endless_out=$(run_with_sigpipe "$remedy" _ yes) || status=$?
+check "the read remedy stops on endless output" [ "$status:$endless_out" = 0:0:y ]
 check "the read remedy returns 1 on empty output" [ "$(bash -c "$remedy" _ true)" = 1: ]
 
 # ruling 3: grep exits 1 on no match and 2 on a read error
@@ -243,6 +245,11 @@ printf '%s\n' "$tmp_dir" >owned-path
 if [ "$3" = unfinished ]; then exit 0; fi
 finished=1; exit "$3"
 EOF
+status_trap=$(rg '^trap ' finished.sh) || fail_test "finished.sh gives a status-only trap"
+trap_prefix="trap 'rc=\$?; "
+cleanup_clause="cleanup || [ \"\$rc\" -ne 0 ] || rc=1"
+check "the combined trap inserts cleanup immediately after saving status" \
+  [ "$(rg '^trap ' owned.sh)" = "$trap_prefix$cleanup_clause; ${status_trap#"$trap_prefix"}" ]
 inherited="$shell_dir/caller storage"
 mkdir "$inherited"
 printf 'keep\n' >"$inherited/sentinel"
@@ -387,17 +394,17 @@ exit_ruling=$(awk '
   /On bash 3.2 under `set -eu`/ { found = 1 }
   found { print }
 ' "$shell_skill")
-check "shell-patterns gives the status-only trap" contains "$exit_ruling" "\`$(rg '^trap ' finished.sh)\`"
+check "shell-patterns gives the status-only trap" contains "$exit_ruling" "\`$status_trap\`"
 status=0
 rg -qw rm <<<"$exit_ruling" || status=$?
 check "shell-patterns keeps deletion out of the status example" [ "$status" -eq 1 ]
 # A quoted example can also appear in advice to avoid it. Match the whole ruling.
 warning=$'- On bash 3.2 under `set -eu`, an unbound variable can make the script exit 0 and the EXIT trap see `$?` as 0.'
-setup="Start with \`finished=''\`, then install \`$(rg '^trap ' finished.sh)\`."
+setup="Start with \`finished=''\`, then install \`$status_trap\`."
 finish="End with \`$(sed -n '$p' finished.sh)\`."
 early=$'Mark early exits that can succeed with `finished=1; exit 0` or `finished=1; exit "$status"`.'
 ownership=$'Use one EXIT trap. A second replaces the first. For temporary storage, install the trap only after `mktemp -d` succeeds.'
-guard=$'Inside the trap, insert `cleanup || [ "$rc" -ne 0 ] || rc=1` immediately after `rc=$?`. Use the deletion command from the `mktemp -d` rule for `cleanup`.'
+guard="Inside the trap, insert \`$cleanup_clause\` immediately after \`rc=\$?\`. Use the deletion command from the \`mktemp -d\` rule for \`cleanup\`."
 check "shell-patterns preserves exit status and limits cleanup to owned storage" \
   [ "$exit_ruling" = "$warning $setup $finish $early $ownership $guard Never delete an inherited path." ]
 check "shell-patterns states the CDPATH guard" rg -F -q -- "CDPATH='' cd --" "$shell_skill"
