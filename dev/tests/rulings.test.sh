@@ -100,7 +100,7 @@ check "web-security does not ship includeSubDomains; preload by default" rg_abse
 check "web-patterns defers to frontend-patterns for Svelte" rg -F -q "for Svelte it wins where the two differ" "$web_patterns"
 
 # --- shell-patterns facts (PRD 00023, whose ruling numbers these are) --------
-# `bash` is the one on PATH; only the bash 3.2 facts need /bin/bash.
+# Test the EXIT advice on both the PATH bash and /bin/bash.
 shell_skill="$repo_root/skills/shell-patterns/SKILL.md"
 shell_dir="$tmp_dir/shell"
 mkdir -p "$shell_dir/sub" "$shell_dir/other/sub"
@@ -123,7 +123,7 @@ check "set -e is off inside a command substitution by default" \
 # does not die. Python restores the default for its child.
 run_with_sigpipe() {
   python3 -I -c 'import subprocess, sys
-sys.exit(subprocess.run(["bash", "-c", sys.argv[1]], timeout=30).returncode)' "$1"
+sys.exit(subprocess.run(["bash", "-c", *sys.argv[1:]], timeout=30).returncode)' "$@"
 }
 
 status=0
@@ -145,10 +145,12 @@ check "sed -n 1p keeps the failure of the command it reads from" \
   [ "$(bash -c 'set -o pipefail; l=$( (echo one; exit 3) | sed -n 1p); echo $?')" = 3 ]
 check "read alone returns 1 on a last line with no newline" \
   [ "$(bash -c 'IFS= read -r l < <(printf one); echo $?')" = 1 ]
-remedy="IFS= read -r l < <(\$cmd) || [ -n \"\$l\" ]; echo \"\$?:\$l\""
-check "the read remedy takes a last line with no newline" [ "$(cmd='printf one' bash -c "$remedy")" = 0:one ]
-check "the read remedy stops on endless output" [ "$(cmd=yes bash -c "$remedy" 2>/dev/null)" = 0:y ]
-check "the read remedy returns 1 on empty output" [ "$(cmd=true bash -c "$remedy")" = 1: ]
+remedy=$'IFS= read -r line < <("$@") || [ -n "$line" ]; echo "$?:$line"'
+check "the read remedy takes only the first line" \
+  [ "$(bash -c "$remedy" _ printf '%s\n' 'two words' next)" = "0:two words" ]
+check "the read remedy takes a last line with no newline" [ "$(bash -c "$remedy" _ printf one)" = 0:one ]
+check "the read remedy stops on endless output" [ "$(run_with_sigpipe "$remedy" _ yes)" = 0:y ]
+check "the read remedy returns 1 on empty output" [ "$(bash -c "$remedy" _ true)" = 1: ]
 
 # ruling 3: grep exits 1 on no match and 2 on a read error
 check "grep -c exits 1 on no match" [ "$(bash -c 'grep -c zz f >/dev/null; echo $?')" = 1 ]
@@ -197,15 +199,99 @@ set -euo pipefail
 unset local_dir
 set_trap() {
   local local_dir=inside
+  printf '%s\n' "${local_dir-}" >inside-value
   trap 'printf "%s\n" "$local_dir"' EXIT
 }
 set_trap
 EOF
 status=0
 trap_out=$(local_dir=inherited bash trap-local.sh 2>trap-error) || status=$?
+check "the function sees its local value" [ "$(<inside-value)" = inside ]
 check "an EXIT trap that names a function's local fails under set -u once the function returns" [ "$status" -ne 0 ]
 check "that trap finds the local unbound" contains "$(<trap-error)" "local_dir: unbound variable"
 check "the fixture unsets an inherited local_dir before its trap runs" [ -z "$trap_out" ]
+
+# Run fixed examples only. Compare them with the skill without executing Markdown.
+cat >finished.sh <<'EOF'
+set -euo pipefail
+finished=''
+trap 'rc=$?; [ -n "$finished" ] || [ "$rc" -ne 0 ] || rc=1; exit "$rc"' EXIT
+case "$1" in
+  normal) : ;;
+  zero) finished=1; exit 0 ;;
+  computed) status=$((2 - 2)); finished=1; exit "$status" ;;
+  error) exit 3 ;;
+  negation) ! true ;;
+  and-list) false && true ;;
+  unbound) unset nope; echo "$nope" ;;
+esac
+rc=$?; finished=1; exit "$rc"
+EOF
+
+# Add print-only cleanup after saving the status, only for a directory we made.
+cat >owned.sh <<'EOF'
+set -euo pipefail
+finished=''
+cleanup_status=$2
+cleanup() {
+  printf '%s\n' "${tmp_dir-}"
+  return "$cleanup_status"
+}
+tmp_dir=$(mktemp -d "$1")
+trap 'rc=$?; cleanup || [ "$rc" -ne 0 ] || rc=1; [ -n "$finished" ] || [ "$rc" -ne 0 ] || rc=1; exit "$rc"' EXIT
+printf '%s\n' "$tmp_dir" >owned-path
+finished=1; exit "$3"
+EOF
+inherited="$shell_dir/caller storage"
+mkdir "$inherited"
+printf 'keep\n' >"$inherited/sentinel"
+
+check_exit() {
+  local status=0
+  tmp_dir="$inherited" nope=exported finished=1 "$1" finished.sh "$2" >trap-output 2>trap-error || status=$?
+  if [ "$2" = unbound ]; then
+    check "$1 rejects an unbound variable" [ "$status" -ne 0 ]
+    check "$1 reached the unbound variable" contains "$(<trap-error)" "nope: unbound variable"
+  else
+    check "$1 exits $3 for $2" [ "$status" -eq "$3" ]
+  fi
+  check "$1 leaves inherited storage alone for $2" [ ! -s trap-output ]
+}
+
+check_owned() {
+  local status=0
+  tmp_dir="$inherited" finished=1 "$1" owned.sh "$PWD/owned.XXXXXX" "$2" "$3" >trap-output || status=$?
+  check "$1 exits $4 for script status $3 and cleanup status $2" [ "$status" -eq "$4" ]
+  check "$1 creates its own directory" [ -d "$(<owned-path)" ]
+  check "$1 excludes inherited storage from cleanup" [ "$(<owned-path)" != "$inherited" ]
+  check "$1 calls cleanup once for its own directory" cmp -s owned-path trap-output
+}
+
+for shell in bash /bin/bash; do
+  check_exit "$shell" normal 0
+  check_exit "$shell" zero 0
+  check_exit "$shell" computed 0
+  check_exit "$shell" error 3
+  check_exit "$shell" negation 1
+  check_exit "$shell" and-list 1
+  check_exit "$shell" unbound
+
+  check "$shell replaces an earlier EXIT trap" \
+    [ "$("$shell" -c 'trap "echo first" EXIT; trap "echo second" EXIT')" = second ]
+  # cleanup status, script status, expected exit
+  check_owned "$shell" 0 3 3
+  check_owned "$shell" 7 3 3
+  check_owned "$shell" 0 0 0
+  check_owned "$shell" 7 0 1
+
+  status=0
+  tmp_dir="$inherited" finished=1 "$shell" owned.sh "$PWD/missing/owned.XXXXXX" 0 0 >trap-output 2>trap-error || status=$?
+  check "$shell stops when mktemp fails" [ "$status" -ne 0 ]
+  check "$shell reports mktemp failure" contains "$(<trap-error)" "mktemp:"
+  # A failed assignment can clear tmp_dir. Even a blank line means cleanup ran.
+  check "$shell skips cleanup when mktemp fails" [ ! -s trap-output ]
+  check "$shell preserves the caller's sentinel" [ "$(<"$inherited/sentinel")" = keep ]
+done
 
 # ruling 6: an inherited CDPATH sends a relative cd elsewhere
 check "an inherited CDPATH captures a relative cd" contains \
@@ -235,7 +321,7 @@ fi
 
 # rulings 8 and 9: what bash 3.2 does not have
 system_bash=$(/bin/bash --version 2>/dev/null) || true
-if [[ "$system_bash" == *"version 3."* ]]; then
+if [[ "$system_bash" == *"version 3.2."* ]]; then
   status=0
   /bin/bash -c 'mapfile x </dev/null' 2>/dev/null || status=$?
   check "bash 3.2 has no mapfile" [ "$status" -ne 0 ]
@@ -255,23 +341,12 @@ if [[ "$system_bash" == *"version 3."* ]]; then
     [ "$(/bin/bash -c 'set -u; a=(one "two words"); set -- ${a[@]+"${a[@]}"}; echo $#')" = 2 ]
   # ruling 5 on bash 3.2: with `set -e`, the trap hides a `set -u` failure
   status=0
-  /bin/bash -c 'set -eu; trap "echo \$?" EXIT; echo "$nope"' >trap-rc 2>/dev/null || status=$?
+  nope=exported /bin/bash -c 'set -euo pipefail; unset nope; trap "echo \$?" EXIT; echo "$nope"' >trap-rc 2>trap-error || status=$?
+  check "the bash 3.2 control reaches the unbound variable" contains "$(<trap-error)" "nope: unbound variable"
   check "on bash 3.2 under set -eu an unbound variable exits 0 with an EXIT trap, which sees 0" \
     [ "$status:$(<trap-rc)" = 0:0 ]
-  cat >finished.sh <<'EOF'
-set -euo pipefail
-finished=''
-tmp_dir=$(mktemp -d)
-trap 'rc=$?; rm -rf -- "$tmp_dir"; [ -n "$finished" ] || [ "$rc" -ne 0 ] || rc=1; exit "$rc"' EXIT
-eval "$body"
-finished=1
-EOF
-  for want in "1 echo \$nope" "0 :" "3 exit 3"; do
-    status=0
-    body="${want#* }" /bin/bash finished.sh >/dev/null 2>&1 || status=$?
-    check "the finished flag gives exit ${want%% *} for: ${want#* }" [ "$status" -eq "${want%% *}" ]
-  done
 else
+  skip_test "no bash 3.2 (ruling 5 exit trap)"
   skip_test "no bash 3.2 (ruling 8)"
   skip_test "no bash 3.2 (ruling 9)"
 fi
@@ -304,12 +379,22 @@ check "shell-patterns states that local hides the status" rg -F -q -- "hides the
 check "shell-patterns states the temporary directory" rg -F -q -- $'tmp_dir=$(mktemp -d)' "$shell_skill"
 check "shell-patterns states the global tmp_dir" rg -F -q -- "can run after a function's locals" "$shell_skill"
 check "shell-patterns states the read remedy" rg -F -q -- $'|| [ -n "$line" ]' "$shell_skill"
-check "shell-patterns states when bash 3.2 hides an unbound variable" rg -F -q -- $'On bash 3.2 under `set -eu`' "$shell_skill"
-check "shell-patterns states the finished flag" rg -F -q -- $'[ -n "$finished" ] || [ "$rc" -ne 0 ] || rc=1; exit "$rc"' "$shell_skill"
+exit_ruling=$(rg -F -m 1 'On bash 3.2 under `set -eu`' "$shell_skill") || exit_ruling=''
+check "shell-patterns gives the status-only trap" contains "$exit_ruling" "\`$(rg '^trap ' finished.sh)\`"
+check "shell-patterns keeps deletion out of the status example" rg -vqw rm <<<"$exit_ruling"
+# A quoted example can also appear in advice to avoid it. Match the whole ruling.
+warning=$'- On bash 3.2 under `set -eu`, an unbound variable can make the script exit 0 and the EXIT trap see `$?` as 0.'
+setup="Start with \`finished=''\`, then install \`$(rg '^trap ' finished.sh)\`."
+finish="End with \`$(sed -n '$p' finished.sh)\`."
+early=$'Mark early exits that can succeed with `finished=1; exit 0` or `finished=1; exit "$status"`.'
+ownership=$'Use one EXIT trap. A second replaces the first. For temporary storage, install the trap only after `mktemp -d` succeeds.'
+guard=$'Insert `cleanup || [ "$rc" -ne 0 ] || rc=1` after `rc=$?`, where `cleanup` stands for the deletion command on line 16.'
+check "shell-patterns preserves exit status and limits cleanup to owned storage" \
+  [ "$exit_ruling" = "$warning $setup $finish $early $ownership $guard Never delete an inherited path." ]
 check "shell-patterns states the CDPATH guard" rg -F -q -- "CDPATH='' cd --" "$shell_skill"
 check "shell-patterns states LC_ALL=C sort" rg -F -q -- "LC_ALL=C sort" "$shell_skill"
 check "shell-patterns states that macOS has bash 3.2" rg -F -q -- "macOS ships bash 3.2" "$shell_skill"
-check "shell-patterns states the empty array trap" rg -F -q -- "bash 3.2 under" "$shell_skill"
+check "shell-patterns states the empty array trap" rg -F -q -- $'bash 3.2 under `set -u` fails on the plain form' "$shell_skill"
 check "shell-patterns states printf for data" rg -F -q -- "printf '%s\n'" "$shell_skill"
 
 # Claude Code replaces these with the invocation arguments. Exit 1 is "no
