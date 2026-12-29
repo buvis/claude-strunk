@@ -1,10 +1,8 @@
 #!/usr/bin/env bash
-# Regression tests binding two pytest facts to skills/python-testing/SKILL.md's
-# async and --strict-markers rulings (PRD 00016), and shell facts to
-# skills/shell-patterns/SKILL.md (PRD 00023). Needs uv, rg and python3.
+# Regression tests for skill rulings. Needs uv, rg and python3.
 set -euo pipefail
 
-repo_root="$(cd "$(dirname "$0")/../.." && pwd)"
+repo_root="$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)"
 skill="$repo_root/skills/python-testing/SKILL.md"
 
 tmp_dir=$(mktemp -d)
@@ -38,55 +36,54 @@ contains() { [[ "$1" == *"$2"* ]]; }
 lacks() { [[ "$1" != *"$2"* ]]; }
 rg_absent() { ! rg -F -q -- "$1" "$2"; }
 
-run_pytest() {
-  uv run --no-project --with pytest --with pytest-asyncio pytest --no-header "$@"
+check_ruling() {
+  local file="$1" line block=$'\n' visible
+  local message="ruling text changed: update the probe or the ruling"
+  shift
+  for line in "$@"; do
+    check "$file: $message: $line" rg -F -x -q -- "$line" "$file"
+    block+="$line"$'\n'
+  done
+  # Keep a boundary where a comment hides lines, even for a single ruling.
+  visible=$(awk '/<!--/ { hidden=1 } { print hidden ? "<!-- -->" : $0 } /-->/ { hidden=0 }' "$file") || visible=''
+  check "$file: $message: block starting with $1" contains $'\n'"$visible"$'\n' "$block"
 }
 
-# --- case 1: an unmarked async def is not run under strict mode -------------
-async_dir="$tmp_dir/async"
-mkdir -p "$async_dir"
-cat >"$async_dir/test_unmarked.py" <<'EOF'
-async def test_unmarked():
-    assert False
-EOF
-
-unmarked_out=$(cd "$async_dir" && run_pytest test_unmarked.py 2>&1) || true
-check "an unmarked async test is collected" contains "$unmarked_out" "collected 1 item"
-check "an unmarked async test does not pass" lacks "$unmarked_out" "1 passed"
-check "strict mode does not run the coroutine" contains "$unmarked_out" "async def functions are not natively supported"
-
-# --- case 2: asyncio_mode=auto makes the same test run and fail -------------
-auto_out=$(cd "$async_dir" && run_pytest -o asyncio_mode=auto test_unmarked.py 2>&1) || true
-check "asyncio_mode=auto runs the test (1 failed)" contains "$auto_out" "1 failed"
-check "asyncio_mode=auto surfaces the assertion error" contains "$auto_out" "assert False"
-
-# --- case 3: a mistyped marker warns without --strict-markers, fails with ---
-marker_dir="$tmp_dir/marker"
-mkdir -p "$marker_dir"
-cat >"$marker_dir/test_marker.py" <<'EOF'
-import pytest
-
-
-@pytest.mark.slowx
-def test_marker():
-    assert True
-EOF
-
-marker_exit=0
-marker_out=$(cd "$marker_dir" && run_pytest test_marker.py 2>&1) || marker_exit=$?
-check "an unregistered marker exits 0 without --strict-markers" [ "$marker_exit" -eq 0 ]
-check "an unregistered marker warns PytestUnknownMarkWarning" contains "$marker_out" "PytestUnknownMarkWarning"
-
-strict_exit=0
-strict_out=$(cd "$marker_dir" && run_pytest --strict-markers test_marker.py 2>&1) || strict_exit=$?
-check "--strict-markers turns the unregistered marker into a failure" [ "$strict_exit" -ne 0 ]
-check "--strict-markers names the unregistered marker" contains "$strict_out" "slowx"
+run_python_probes() (
+  cd "$tmp_dir" || exit 1
+  unset PYTEST_ADDOPTS PYTEST_PLUGINS
+  uv run --no-project --with pytest --with pytest-asyncio --with pytest-cov \
+    --with ruff --with python-dotenv --with bandit python -I "$repo_root/dev/tests/ruling_probes.py"
+)
+check "Python ruling probes" run_python_probes
 
 # --- text checks: the skill states the corrected ruling, not the old one ----
 skill_text=$(cat "$skill")
 check "the skill states the corrected async ruling" contains "$skill_text" "does not run. pytest 8.4+ fails it"
-check "the skill names the unknown-mark warning" contains "$skill_text" "PytestUnknownMarkWarning"
+check_ruling "$skill" \
+  $'- Patch where the name is *used*, not where it\'s defined: `@patch("myapp.service.requests")`, not `@patch("requests")`.' \
+  $'- `autospec=True` so the mock rejects calls the real API would reject.'
+check_ruling "$skill" \
+  $'- Async: assert with `assert_awaited_once()`, not `assert_called_once()`.'
+check_ruling "$skill" \
+  $'- `yield` for teardown; the line after `yield` is the cleanup.' \
+  $'- Default to function scope. Widen to `module`/`session` only for genuinely expensive resources.' \
+  $'- `autouse` hides dependencies — use sparingly; prefer explicit injection.' \
+  $'- `tmp_path` for temp files (auto-cleanup, `Path` API), not `tempfile`.'
+check_ruling "$skill" \
+  $'- `@pytest.mark.parametrize` over loops — distinct test IDs, filterable with `-k`.' \
+  $'- Pass `ids=[...]` when params are objects or tuples; pytest already auto-names plain str/int/bool readably.'
+check_ruling "$skill" \
+  $'- One config in `pyproject.toml` (`[tool.pytest.ini_options]`), not a separate `pytest.ini`.' \
+  $'- `--strict-markers` so a typo\'d marker fails instead of passing with only a `PytestUnknownMarkWarning`.' \
+  $'- Register custom markers — e.g. `slow`, `@pytest.mark.unit`, `@pytest.mark.integration` — so `--strict-markers` catches a typo.' \
+  $'- Coverage locally: `pytest --cov=src --cov-report=term-missing` — the missing-line report is the point; a bare percentage is not actionable.'
+check_ruling "$skill" \
+  $'- Default mode is `strict`: an async test with no `@pytest.mark.asyncio` does not run. pytest 8.4+ fails it ("async def functions are not natively supported"); older pytest skips it with a warning. Set `asyncio_mode = "auto"` in `[tool.pytest.ini_options]` to drop the per-test marker.' \
+  $'- Use `@pytest_asyncio.fixture` for async fixtures in strict mode.'
 check "the skill no longer states the wrong async ruling" lacks "$skill_text" "silently not collected"
+check "$skill: the historical pytest ruling requires a facts checked date" \
+  rg -x -q -- '<!-- facts checked: [0-9]{4}-[0-9]{2}-[0-9]{2} -->' "$skill"
 
 # --- text checks: PRD 00017 web ruling corrections ---------------------------
 web_security="$repo_root/skills/web-security/SKILL.md"
@@ -429,12 +426,92 @@ status=0
 rg -q -- '\$[0-9]|\$ARGUMENTS' "$shell_skill" || status=$?
 check "shell-patterns holds no invocation-argument placeholder" [ "$status" -eq 1 ]
 
-# --- python-patterns toolchain (PRD 00024): `ruff check` sorts imports -------
-printf 'import sys\nimport os\n\nprint(os, sys)\n' >unsorted.py
-uv run --no-project --with ruff ruff check --fix --isolated --no-cache unsorted.py >/dev/null 2>&1 || true
-check "ruff check --fix sorts imports with no config" contains "$(<unsorted.py)" $'import os\nimport sys'
-check "python-patterns states the command that sorts imports" rg -F -q -- $'`ruff check --fix`' \
-  "$repo_root/skills/python-patterns/SKILL.md"
+# --- text checks: python-patterns (PRD 00021) --------------------------------
+patterns="$repo_root/skills/python-patterns/SKILL.md"
+check_ruling "$patterns" \
+  $'| `X \\| Y`, not `Union[X, Y]` | Runtime syntax since 3.10; clearer. |' \
+  $'| `Protocol`, not `ABC`, for duck typing | Structural typing; no inheritance you don\'t control. |' \
+  $'| `@dataclass(frozen=True)` for immutable records, plain `dataclass` only when you must mutate, `NamedTuple` for lightweight immutable rows | Pydantic only when you need validation. |' \
+  $'| `raise New(...) from e` | Marks the explicit cause. A bare `raise New()` still chains implicitly ("During handling..."); use `from None` to suppress. |' \
+  $'| `@functools.wraps` on every decorator | Without it the wrapper loses `__name__`, `__doc__`, signature. |' \
+  $'| `pathlib.Path`, not `os.path` | One object, no string surgery. |'
+check_ruling "$patterns" \
+  $'**Never name a `.py` file in kebab-case.** `import my-script` is a `SyntaxError`, though `importlib.import_module("my-script")` can load `my-script.py`. Use kebab-case for the `pyproject.toml` distribution name and CLI command, and map both to a `snake_case` module.'
+check_ruling "$patterns" \
+  $'# Mutable default argument — shared across calls' \
+  $'def bad(items=[]): ...' \
+  $'def good(items=None):' \
+  $'    items = [] if items is None else items' \
+  $'' \
+  $'# Without an inherited or declared __dict__, __slots__ blocks dynamic attributes.' \
+  $'# Use only on fixed, memory-sensitive classes you won\'t extend.' \
+  $'' \
+  $'# __double_leading is name-mangled to _Class__double_leading.' \
+  $'# Surprises you in subclasses, pickling, and monkey-patching.' \
+  $'' \
+  $'if value is None: ...             # never == None'
+check_ruling "$patterns" \
+  $'Avoid `from module import *`. Use `isinstance`, never `type(x) ==`.'
+check_ruling "$patterns" \
+  $'**ruff** to format, sort imports and lint (`ruff format`, `ruff check --extend-select I --fix`). Type annotations on every function signature — no exceptions for "obvious" returns.'
+check_ruling "$patterns" \
+  $'- Read secrets with `os.environ["API_KEY"]`, never `.get()` — a missing secret must raise `KeyError` at startup, not surface as `None` at request time.' \
+  $'- `python-dotenv` loads a local `.env` in development only. Never commit one.' \
+  $'- `bandit -r src/` for static security analysis.'
+check "$patterns: the historical union ruling requires a facts checked date" \
+  rg -x -q -- '<!-- facts checked: [0-9]{4}-[0-9]{2}-[0-9]{2} -->' "$patterns"
+
+# --- text checks: check-python-compat quick reference (PRD 00021) ------------
+compat="$repo_root/skills/check-python-compat"
+check_compat_row() {
+  local file="$1" section="$2" category="$3" row="$4"
+  local line h2='' h3='' hidden=0 found=0
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    [[ "$line" == *'<!--'* ]] && hidden=1
+    if ((hidden)); then
+      [[ "$line" == *'-->'* ]] && hidden=0
+      continue
+    fi
+    case "$line" in
+      '# '*) h2=''; h3='' ;;
+      '## '*) h2="$line"; h3='' ;;
+      '### '*) h3="$line" ;;
+      "$row")
+        if [[ "$h2" == "$section" && "$h3" == "$category" ]]; then
+          found=1
+          break
+        fi ;;
+    esac
+  done <"$file"
+  if ((found)); then
+    check_ruling "$file" "$row"
+  else
+    fail_test "$file: $section $category: ruling text changed: update the probe or the ruling: $row"
+  fi
+}
+
+check_compat_pair() {
+  check_compat_row "$compat/SKILL.md" '## Quick reference — most common traps' '' "$3"
+  check_compat_row "$compat/references/compat-table.md" "$1" "$2" "$4"
+}
+
+added_312='## Added in 3.12 (unavailable on 3.11)'
+added_314='## Added in 3.14 (unavailable on 3.11, 3.12, 3.13)'
+check_compat_pair "$added_312" '### New syntax' \
+  $'| `type X = ...` statement | 3.12+ | `TypeAlias` annotation |' \
+  $'| `type X = int` (PEP 695) | `X: TypeAlias = int` |'
+check_compat_pair "$added_312" '### New syntax' \
+  $'| `f"{x:{"y"}}"` nested quotes | 3.12+ | avoid quote reuse in f-strings |' \
+  $'| f-string quote reuse: `f"{",".join(x)}"` | use different quotes (`f"{\',\'.join(x)}"`) or variables |'
+check_compat_pair "$added_312" '### Removed modules (existed in 3.11, gone in 3.12)' \
+  $'| `distutils` | removed 3.12 | `setuptools` |' \
+  $'| `distutils` | `setuptools` |'
+check_compat_pair "$added_314" '### New syntax' \
+  $'| `except A, B:` (no parens, no `as`) (PEP 758) | 3.14+ | `except (ValueError, TypeError):` |' \
+  $'| `except A, B:` (unparenthesized, no `as` clause) (PEP 758) | `except (A, B):` |'
+check_compat_pair "$added_314" '### New syntax' \
+  $'| `t"..."` template strings (PEP 750) | 3.14+ | use f-strings or explicit string building |' \
+  $'| `t"..."` template strings (PEP 750) — `t` prefix returns `string.templatelib.Template` preserving static parts and interpolations separately | No backport; use f-strings or explicit string building |'
 
 echo "rulings.test.sh: $pass passed, $fail failed, $skip skipped"
 [ "$fail" -eq 0 ]

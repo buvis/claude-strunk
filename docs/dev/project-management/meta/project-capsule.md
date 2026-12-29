@@ -28,17 +28,16 @@ Generated: 2026-12-22 (full catchup 2026-12-29)
 
 ## Active Work
 
-### Batch 202612291441 and 202612292112
+### Batches 202612291441, 202612291442 and 202612292112
 - [x] 00018-harden-overengineering-skills-v2.md (1 cycle)
 - [x] 00023-add-shell-patterns-skill-v2.md (2 cycles, EXIT status and cleanup, triage 00028 through 00030)
-- [ ] 00021-probe-python-rulings-v2.md (whole-line guards and current Python facts)
+- [x] [00021-probe-python-rulings-v2.md](../prds/done/00021-probe-python-rulings-v2.md) (2 cycles)
 
-The shell PRD was authorized on `feature/00023-add-shell-patterns-skill`. See its build checks and second review. PRD 00021 edits the Python section of the same test file in another worktree.
+The shell PRD was authorized on `feature/00023-add-shell-patterns-skill`. See its build checks and second review.
 
-- [x] 00018-harden-overengineering-skills-v2.md (1 cycle)
+The [probe report](../reviews/00021-probe-python-rulings-v2-build.md) lists the rulings and checks. For a clean run, deactivate any virtual environment and unset `PYTEST_DISABLE_PLUGIN_AUTOLOAD`. See [cycle 2, R3 and R4](../reviews/00021-probe-python-rulings-v2-review-2.md#decisions). Release stays attended.
+
 - [ ] 00015-probe-compat-table-rows-v1.md
-- [ ] 00021-probe-python-rulings-v2.md
-- [ ] 00023-add-shell-patterns-skill-v2.md
 - [ ] 00025-pin-central-install-to-release-tag-v1.md
 - [ ] 00026-ship-ruling-delivery-hook-v1.md
 - [ ] 00032-probe-compat-alternatives-v1.md

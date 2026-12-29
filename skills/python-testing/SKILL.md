@@ -34,3 +34,5 @@ Every new behavior and every bug fix ships a test that would catch its regressio
 **Async (pytest-asyncio)**
 - Default mode is `strict`: an async test with no `@pytest.mark.asyncio` does not run. pytest 8.4+ fails it ("async def functions are not natively supported"); older pytest skips it with a warning. Set `asyncio_mode = "auto"` in `[tool.pytest.ini_options]` to drop the per-test marker.
 - Use `@pytest_asyncio.fixture` for async fixtures in strict mode.
+
+<!-- facts checked: 2026-12-29 -->
