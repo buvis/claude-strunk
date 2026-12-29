@@ -14,22 +14,17 @@ Grep the repo for either comment marker. The scan skips gitignored paths only
 inside a git repository. `--hidden` keeps dot-directories such as `.github/`
 in the scan; the glob then leaves `.git` out:
 
-`rg -n --hidden -g '!.git' '(^[ \t]*|(#|//|/\*|--)(.*[ \t])?)(strunk|ponytail): ' .`
+`rg -n --hidden -g '!.git' '^[ \t]*(strunk|ponytail):[ \t]+\S|((#|//|/\*|--|^[ \t]*\*)(.*[ \t])?|^[ \t]*[rR]?("""|\x27{3})[ \t]*)(strunk|ponytail):' .`
 
-Each hit is one ledger row, tagged with which marker it used (`strunk` or
-`ponytail` - a `ponytail:` hit is legacy debt from before the cutover, still
-real debt, still worth a row). A hit is either the marker after a comment
-prefix (`#`, `//`, `/*` or `--`, which also matches inside `<!--`), or the
-marker as the first text on its line with no prefix at all - the branch that
-catches a marker opening an indented docstring. A comment-prefixed hit is
-always real debt. A line-start hit is not automatically debt: drop it from
-the ledger when the line is plain prose that merely starts with the word (a
-bare YAML key, a wrapped sentence) rather than an actual shortcut note; keep
-it only when it reads as a genuine marker comment. A marker in another
-comment style is not found: say so when the repo uses one. The pattern also
-requires a space right after the colon, so a compact marker with no space
-(`strunk:shortcut`) or one whose note wraps to the next line is missed too -
-say so when that happens.
+Treat every hit as a candidate. Read nearby lines, including wrapped notes.
+Drop header prose, quoted examples and YAML settings even after a comment
+prefix. Keep only notes that describe a shortcut in the code, including legacy
+notes without a trigger. Tag each row with its marker (`strunk` or `ponytail`).
+
+The scan finds compact and wrapped notes after `#`, `//`, `/*`, `--` (including
+`<!--`), a leading `*` or a docstring opener at line start, with or without indentation.
+Warn that it can miss other comment styles, inline docstring openers and
+bare markers without a space or tab followed by a value on the same line.
 
 ## Output
 

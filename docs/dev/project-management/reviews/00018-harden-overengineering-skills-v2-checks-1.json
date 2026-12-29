@@ -1,0 +1,12 @@
+[
+  {
+    "cycle": 1,
+    "finding": "The skill may no longer say which marker is legacy",
+    "file": "skills/harvest-debt/SKILL.md",
+    "command": "rg -n \"legacy|cutover|ponytail\" skills/harvest-debt/SKILL.md",
+    "source": "eve",
+    "result": {
+      "exit": 0
+    }
+  }
+]

@@ -23,3 +23,6 @@
 ## 3: Prove fixture and ruling checks fail on mutations
 
 - Tess assumed that a blank line or the next unindented bullet ends the EXIT rule. Pat found that a blank line can precede an indented continuation. Task 4 covers this case.
+## 3: [D1] Tail sweep: dev/tests/hooks.test.sh
+
+- For PRD 00018 v2 Ivan assumed the supplied skill text matched the worktree. The coordinator compared the full text before applying the patch. It matched.

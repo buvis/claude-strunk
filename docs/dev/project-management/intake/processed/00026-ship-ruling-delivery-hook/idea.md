@@ -1,6 +1,6 @@
 # Ship delivery of rulings by file type in the plugin
 
-Status: new. Recorded 2026-12-22.
+Status: processed, specced as PRD 00026. Recorded 2026-12-22.
 
 Source: `docs/dev/project-management/audit-results/evolution-assessment-2026-12-22.md`, finding M12 and "Top 3 wins for the user", win 2.
 
