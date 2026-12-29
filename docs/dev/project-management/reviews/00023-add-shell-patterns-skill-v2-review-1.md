@@ -83,6 +83,16 @@ Ivan (`/root/ivan5`, native OpenAI GPT-6.2 Sol high) changed the shell checks in
 - `bash dev/tests/rulings.test.sh` reported 172 passed, 0 failed, 0 skipped. ShellCheck and `git diff --check` exited 0.
 - 5: style_gate: clean, split_hygiene: skipped:no-tests. The diff had no Python files. The test-only rule skipped self-deslop. Pat ran under the rework rule.
 
+### Rework task 6
+
+Tess (`/root/tess6`) and Ivan (`/root/ivan6`) used separate native OpenAI GPT-6.2 Sol sessions at high effort. Pat used Kiro Claude Sonnet 5.6 at high effort in `sess_96a79b87-1cc9-4fce-b95b-5271cd4b81a8`. The stream confirmed the model and effort before output. Pat made no tool calls and closed R2. The dispatch ledger records all three sessions.
+
+- The new runner rejected the prior ruling with 181 passed, 1 failed and 0 skipped. The scanner recognized no Bash tests. Manual review confirmed the values, diagnostic and whole-ruling check.
+- Restoring only the old early exit in the print-only fixture gave `FAIL: /bin/bash rejects the unbound variable for computed-unset`. System Bash 3.2.57 printed the diagnostic but returned 0. With the new order, both 3.2.57 and PATH Bash 5.3.20 returned 1 for unset, 0 for zero and 3 for three. Both scratch runs preserved the sentinel.
+- Commit `abc5d5f` contains the probes, the line 24 correction and the changelog. With inherited values, the narrow run passed 182 checks with no skips. Pat suggested naming the third argument to `check_exit`. The call sites give the expected status or variable name. This readability suggestion needs no change.
+- 6: style_gate: clean, split_hygiene: skipped:no-tests. No Python paths changed. The Sonnet tier excludes Devon. The ten net added lines fall below the self-deslop threshold. No new assumptions. Task 4 already covered the blank-line case in the v2 assumption ledger.
+- At `abc5d5f`, Autopilot recorded `python3 -IB docs/dev/tmp/verify-00023.py` with 201 passed, 0 failed and 0 skipped (19 hook checks and 182 ruling checks). All 43 compatibility assertions passed on each of five interpreters. Both ShellCheck commands exited 0. The four other CI scripts passed 126, 136, 22 and 6 checks.
+
 ## Alice
 
 [ALICE] 🟡 The combined cleanup trap in `owned.sh` is not bound to the skill. Only the hand-typed `guard` literal (dev/tests/rulings.test.sh:400) is compared with the advice, so changing the placement in both the skill and that literal leaves every `check_owned` behavior check green. Put the fragment `cleanup || [ "$rc" -ne 0 ] || rc=1` in one variable and use it in `guard`. Then assert that the `owned.sh` trap line equals the `finished.sh` trap line with that fragment inserted after `rc=$?; `. | File: dev/tests/rulings.test.sh:241 | Task: 2

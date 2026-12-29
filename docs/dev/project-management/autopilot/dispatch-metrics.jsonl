@@ -349,3 +349,11 @@
 {"id":"fcef6b6f","kind":"pat","task":"5","queued_at":1798579924,"prompt_bytes":7823}
 {"id":"fcef6b6f","ended_at":1798579971,"elapsed_s":47,"outcome":"ok","detail":null}
 {"kind":"handoff","site":"review","edge":"leave","at":1798580016,"phase":"review","prd":"00023-add-shell-patterns-skill-v2.md"}
+{"kind":"handoff","site":"review","edge":"resume","at":1798580087,"phase":"review","prd":"00023-add-shell-patterns-skill-v2.md"}
+{"id":"167cdacd","kind":"tess","task":"6","queued_at":1798580138,"prompt_bytes":26942}
+{"id":"167cdacd","ended_at":1798580197,"elapsed_s":59,"outcome":"ok","detail":"Tess T6 attempt 1 native OpenAI gpt-6.2-sol high /root/tess6 01a2c3bb-06b6-7002-9ef8-176647a6a4c2. See 00023-add-shell-patterns-skill-v2-review-1.md"}
+{"id":"1e4502ec","kind":"ivan","task":"6","queued_at":1798580227,"prompt_bytes":29134}
+{"id":"1e4502ec","ended_at":1798580283,"elapsed_s":56,"outcome":"ok","detail":"Ivan T6 attempt 1 native OpenAI gpt-6.2-sol high /root/ivan6 01a2c3bc-60c2-7311-b1ea-339a6dfe2c42. See 00023-add-shell-patterns-skill-v2-review-1.md"}
+{"id":"d97bd831","kind":"pat","task":"6","queued_at":1798580333,"prompt_bytes":11806}
+{"id":"d97bd831","ended_at":1798580368,"elapsed_s":35,"outcome":"ok","detail":"Pat T6 attempt 1 Kiro claude-sonnet-5.6 high sess_96a79b87-1cc9-4fce-b95b-5271cd4b81a8. Verified before output. No tool calls. See 00023-add-shell-patterns-skill-v2-review-1.md"}
+{"kind":"handoff","site":"review","edge":"leave","at":1798580509,"phase":"review","prd":"00023-add-shell-patterns-skill-v2.md"}
