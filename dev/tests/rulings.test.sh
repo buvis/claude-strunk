@@ -221,7 +221,14 @@ trap 'rc=$?; [ -n "$finished" ] || [ "$rc" -ne 0 ] || rc=1; exit "$rc"' EXIT
 case "$1" in
   normal) : ;;
   zero) finished=1; exit 0 ;;
-  computed) status=$((2 - 2)); finished=1; exit "$status" ;;
+  computed-zero|computed-three|computed-unset)
+    case "$1" in
+      computed-zero) status=$((2 - 2)) ;;
+      computed-three) status=$((5 - 2)) ;;
+      computed-unset) unset status ;;
+    esac
+    rc=$status; finished=1; exit "$rc"
+    ;;
   error) exit 3 ;;
   negation) ! true ;;
   and-list) false && true ;;
@@ -256,10 +263,10 @@ printf 'keep\n' >"$inherited/sentinel"
 
 check_exit() {
   local status=0
-  tmp_dir="$inherited" nope=exported finished=1 "$1" finished.sh "$2" >trap-output 2>trap-error || status=$?
-  if [ "$2" = unbound ]; then
-    check "$1 rejects an unbound variable" [ "$status" -ne 0 ]
-    check "$1 reached the unbound variable" contains "$(<trap-error)" "nope: unbound variable"
+  tmp_dir="$inherited" nope=exported status=9 finished=1 "$1" finished.sh "$2" >trap-output 2>trap-error || status=$?
+  if [[ "$2" = unbound || "$2" = computed-unset ]]; then
+    check "$1 rejects the unbound variable for $2" [ "$status" -ne 0 ]
+    check "$1 reports the unbound variable for $2" contains "$(<trap-error)" ": $3: unbound variable"
   else
     check "$1 exits $3 for $2" [ "$status" -eq "$3" ]
   fi
@@ -278,11 +285,13 @@ check_owned() {
 for shell in bash /bin/bash; do
   check_exit "$shell" normal 0
   check_exit "$shell" zero 0
-  check_exit "$shell" computed 0
+  check_exit "$shell" computed-zero 0
+  check_exit "$shell" computed-three 3
+  check_exit "$shell" computed-unset status
   check_exit "$shell" error 3
   check_exit "$shell" negation 1
   check_exit "$shell" and-list 1
-  check_exit "$shell" unbound
+  check_exit "$shell" unbound nope
 
   check "$shell replaces an earlier EXIT trap" \
     [ "$("$shell" -c 'trap "echo first" EXIT; trap "echo second" EXIT')" = second ]
@@ -402,7 +411,8 @@ check "shell-patterns keeps deletion out of the status example" [ "$status" -eq 
 warning=$'- On bash 3.2 under `set -eu`, an unbound variable can make the script exit 0 and the EXIT trap see `$?` as 0.'
 setup="Start with \`finished=''\`, then install \`$status_trap\`."
 finish="End with \`$(sed -n '$p' finished.sh)\`."
-early=$'Mark early exits that can succeed with `finished=1; exit 0` or `finished=1; exit "$status"`.'
+computed_exit=$(sed -n 's/^    \(rc=.*\)$/\1/p' finished.sh)
+early="Mark early exits that can succeed with \`finished=1; exit 0\` or \`$computed_exit\`."
 ownership=$'Use one EXIT trap. A second replaces the first. For temporary storage, install the trap only after `mktemp -d` succeeds.'
 guard="Inside the trap, insert \`$cleanup_clause\` immediately after \`rc=\$?\`. Use the deletion command from the \`mktemp -d\` rule for \`cleanup\`."
 check "shell-patterns preserves exit status and limits cleanup to owned storage" \
