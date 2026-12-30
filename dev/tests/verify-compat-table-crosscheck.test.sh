@@ -310,21 +310,25 @@ if not isinstance(annotationlib, tuple) or len(annotationlib) != 2 \
 for claim in no_row_ids:
     if by_id.get(claim, {}).get("rows") != ():
         errors.append(f"{claim}: rows {by_id.get(claim, {}).get('rows')!r}, want ()")
+# Every row of every entry, old claims too: its first cell carries the
+# entry's subject, and its section names the version of the entry's
+# boundary, for example "Removed in 3.13 / ..." for a 3.13 removal. A row of
+# another feature cannot stand in for the entry's own row.
+for e in mod.ASSERTIONS:
+    rows = e.get("rows")
+    subject = e["subject"]
+    for section, label in rows if isinstance(rows, tuple) else ():
+        if f"`{subject}`" not in label and subject != label:
+            errors.append(f"{e['id']}: subject {subject!r} not in first cell {label!r}")
+        version = re.match(r"\w+ in 3\.(\d+)(?!\d)[^/]* / \S", section)
+        if version is None or int(version.group(1)) != e["boundary"][1]:
+            errors.append(f"{e['id']}: section {section!r} does not name 3.{e['boundary'][1]}")
 for claim in new_ids:
     e = by_id.get(claim)
     rows = e.get("rows") if e else None
     if not isinstance(rows, tuple) or len(rows) != 1:
         errors.append(f"{claim}: rows {rows!r}, want exactly one row")
         continue
-    section, label = rows[0]
-    subject = e["subject"]
-    if f"`{subject}`" not in label and subject != label:
-        errors.append(f"{claim}: subject {subject!r} not in first cell {label!r}")
-    # The section names the version of the claim's boundary, for example
-    # "Removed in 3.13 / ..." for a 3.13 removal.
-    version = re.match(r"\w+ in 3\.(\d+)(?!\d)[^/]* / \S", section)
-    if version is None or int(version.group(1)) != e["boundary"][1]:
-        errors.append(f"{claim}: section {section!r} does not name 3.{e['boundary'][1]}")
     if claim.startswith("removed-pep594-") \
             and rows[0] != ("Removed in 3.13 / PEP 594", claim[len("removed-pep594-"):]):
         errors.append(f"{claim}: rows {rows!r}, want its PEP 594 module item")
@@ -441,19 +445,41 @@ assert_row_lines "the Typing additions annotationlib row deleted alone fails, na
   "row[$s314_typing|$typing_annotationlib]: probe new-module-annotationlib names no table item"
 
 # --- 11c. an added row with no probe and no exemption -------------------------
-# Three added rows: two names that extend a probed name, and a plain label
-# that extends the plain f-string comments label. None is probed.
+# Seven added rows in six sections of every version, Behavioral changes and a
+# "Removed in" section among them: names that extend a probed name, and a
+# plain label that extends the plain f-string comments label. None is probed.
+s313_typing='Added in 3.13 / Typing additions'
+s314_behavior='Added in 3.14 / Behavioral changes'
+s313_removals='Removed in 3.13 / Additional removals in 3.13'
 added_rows="$tmp_dir/added-rows.md"
 awk '{ print }
-  index($0, "| `platform.java_ver` |") == 1 { print "| `platform.java_ver2` | no replacement |" }
+  index($0, "| `platform.java_ver` |") == 1 { print "| `platform.java_ver2` | no replacement |"; print "| `platform.java_ver0` | no replacement |" }
   index($0, "| `profiling` |") == 1 { print "| `profilingx` | not a module | none |" }
-  index($0, "| f-string comments in multiline |") == 1 { print "| f-string comments in multiline, again | not allowed |" }' \
+  index($0, "| f-string comments in multiline |") == 1 { print "| f-string comments in multiline, again | not allowed |" }
+  index($0, "| `copy.replace()` |") == 1 { print "| `copy.replacex()` | none |" }
+  index($0, "| `repr(Union[int, str])` |") == 1 { print "| `repr(Union[int, bytes])` | a | b | c |" }
+  index($0, "| `typing.io` |") == 1 { print "| `typing.iox` | none |" }' \
   "$real_table" >"$added_rows"
-assert_row_lines "added rows with no probe and no exemption fail, each named" \
-  "$added_rows" "$probes" 3 \
-  "row[$s315_apis|\`platform.java_ver2\`]: item has no probe or exemption" \
-  "row[$s315_mods|\`profilingx\`]: item has no probe or exemption" \
+# Sorted by (section, label): not table order ("Removed in 3.13" comes
+# before 3.15 there, and java_ver2 before java_ver0), not section length.
+added_lines=(
   "row[$s312_syntax|f-string comments in multiline, again]: item has no probe or exemption"
+  "row[$s313_typing|\`copy.replacex()\`]: item has no probe or exemption"
+  "row[$s314_behavior|\`repr(Union[int, bytes])\`]: item has no probe or exemption"
+  "row[$s315_mods|\`profilingx\`]: item has no probe or exemption"
+  "row[$s315_apis|\`platform.java_ver0\`]: item has no probe or exemption"
+  "row[$s315_apis|\`platform.java_ver2\`]: item has no probe or exemption"
+  "row[$s313_removals|\`typing.iox\`]: item has no probe or exemption"
+)
+assert_row_lines "added rows with no probe and no exemption fail in every section, each named" \
+  "$added_rows" "$probes" 7 "${added_lines[@]}"
+got_order=$(grep '^TABLE MISMATCH: row\[' <<<"$last_out" || true)
+if [ "$got_order" = "$(printf 'TABLE MISMATCH: %s\n' "${added_lines[@]}")" ]; then
+  pass=$((pass + 1))
+else
+  fail_test "row lines are sorted by (section, label) across six sections"
+  printf '%s\n' "$last_out" >&2
+fi
 
 # --- 11d. a module deleted from the PEP 594 line ------------------------------
 # `audioop` is probed; `msilib` is exempt, so its exemption names no item.
@@ -488,6 +514,12 @@ dup_annotationlib="$tmp_dir/dup-annotationlib.md"
 sed "/^| \`annotationlib\` | Introspect/p" "$real_table" >"$dup_annotationlib"
 assert_row_lines "a copied New modules annotationlib row fails with duplicate item, once" \
   "$dup_annotationlib" "$probes" 1 "row[$s314_mods|\`annotationlib\`]: duplicate item"
+
+# Three copies of the row are still one repeated key: one line.
+trip_annotationlib="$tmp_dir/trip-annotationlib.md"
+sed "/^| \`annotationlib\` | Introspect/{p;p;}" "$real_table" >"$trip_annotationlib"
+assert_row_lines "three copies of the New modules annotationlib row fail with duplicate item, once" \
+  "$trip_annotationlib" "$probes" 1 "row[$s314_mods|\`annotationlib\`]: duplicate item"
 
 # The copy of case 8 prints the module line twice: 19 repeated keys.
 assert_row_lines "a second PEP 594 module line fails with duplicate item for each module" \
@@ -577,9 +609,9 @@ fi
 
 multiline_probes="$tmp_dir/multiline-probes.py"
 if inject_exemptions "$multiline_probes" \
-  "$(exemption "$pep594_section" 'nis' '"first line\nsecond line"')" \
-  "$(exemption "$pep594_section" 'spwd' '"first line\rsecond line"')" \
-  "$(exemption "$pep594_section" 'ossaudiodev' '"one line\n"')"; then
+  "$(exemption "$pep594_section" 'nis' '"checked 2026-12-30\nsecond line"')" \
+  "$(exemption "$pep594_section" 'spwd' '"checked 2026-12-30\rsecond line"')" \
+  "$(exemption "$pep594_section" 'ossaudiodev' '"one line, checked 2026-12-30\n"')"; then
   assert_row_lines "a two-line exemption reason fails, with a newline or a carriage return" \
     "$real_table" "$multiline_probes" 3 \
     "row[$pep594_section|nis]: exemption reason must be one nonblank line" \
@@ -589,12 +621,98 @@ else
   fail_test "inject the two-line exemption reasons into a probes copy"
 fi
 
+# The shape counts, not the words: a padded one-line reason passes, and so
+# does one with no date and no "checked".
 oneline_probes="$tmp_dir/oneline-probes.py"
 if inject_exemptions "$oneline_probes" \
-  "$(exemption "$s312_dep" "\`typing.Hashable\`" '"  a test reason, checked 2026-12-30  "')"; then
-  assert_table_clean "a one-line exemption reason passes" "$real_table" "$oneline_probes"
+  "$(exemption "$s312_dep" "\`typing.Hashable\`" '"  a test reason, checked 2026-12-30  "')" \
+  "$(exemption "$s312_dep" "\`typing.Sized\`" '"a test reason with no date"')"; then
+  assert_table_clean "a one-line exemption reason passes, with or without a date" \
+    "$real_table" "$oneline_probes"
 else
   fail_test "inject the one-line exemption reason into a probes copy"
+fi
+
+# --- 13. the checks called directly, with the exemptions they are given ------
+# Imports the probes module. validate_row_coverage uses its exempt argument,
+# not EXEMPT_ITEMS; validate_exemptions checks the keys and reasons it is
+# given. Both return bare lines (no TABLE MISMATCH prefix), sorted by
+# (section, label) then reason. No exempt key carries a probe's subject.
+direct_exit=0
+python3 - "$probes" "$real_table" >"$tmp_dir/direct.out" 2>&1 <<'PYEOF' || direct_exit=$?
+import importlib.util
+import sys
+from pathlib import Path
+
+path, table = sys.argv[1], Path(sys.argv[2])
+spec = importlib.util.spec_from_file_location("verify_compat_probes", path)
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+items = mod.parse_table_items(table.read_text())
+exempt = dict(mod.EXEMPT_ITEMS)
+imp = ("Added in 3.12 / Removed modules (existed in 3.11, gone in 3.12)", "`imp`")
+absent = ("Added in 3.15 / Removed APIs", "`platform.java_ver2`")
+stale = "exemption is stale; item is probed"
+uncovered = "item has no probe or exemption"
+gone = "exemption is stale; names no table item"
+shape = "exemption reason must be one nonblank line"
+
+
+def lines(*found):
+    return [f"row[{s}|{l}]: {r}" for s, l, r in sorted(found)]
+
+
+errors = []
+
+
+def expect(desc, got, want):
+    if got != want:
+        errors.append(f"{desc}: got {got!r}, want {want!r}")
+
+
+if len(exempt) != 20:
+    errors.append(f"EXEMPT_ITEMS has {len(exempt)} keys, want 20")
+for s, l in exempt:
+    for e in mod.ASSERTIONS:
+        if e.get("rows") and (f"`{e['subject']}`" in l or e["subject"] == l):
+            errors.append(f"exempt key {(s, l)!r} carries the subject of {e['id']}")
+cover = mod.validate_row_coverage
+expect("coverage with EXEMPT_ITEMS", cover(mod.ASSERTIONS, exempt, table), [])
+expect("coverage with a stale imp exemption added",
+       cover(mod.ASSERTIONS, {**exempt, imp: "r"}, table), lines((*imp, stale)))
+expect("coverage with only the imp exemption",
+       cover(mod.ASSERTIONS, {imp: "r"}, table),
+       lines((*imp, stale), *((s, l, uncovered) for s, l in exempt)))
+check = mod.validate_exemptions
+expect("exemptions EXEMPT_ITEMS", check(exempt, items), [])
+expect("a blank reason", check({imp: ""}, items), lines((*imp, shape)))
+expect("a key the table lacks", check({absent: "a reason"}, items), lines((*absent, gone)))
+expect("a two-line reason and a non-str reason of a missing key",
+       check({absent: 5, imp: "checked\nsecond line"}, items),
+       lines((*imp, shape), (*absent, gone), (*absent, shape)))
+print("\n".join(errors))
+sys.exit(1 if errors else 0)
+PYEOF
+direct_out=$(<"$tmp_dir/direct.out")
+if [ "$direct_exit" -eq 0 ] && [ -z "$direct_out" ]; then
+  pass=$((pass + 1))
+else
+  fail_test "validate_row_coverage and validate_exemptions check the exemptions they are given (exit $direct_exit)"
+  printf '%s\n' "$direct_out" >&2
+fi
+
+# --- 14. a plain run (no --check-table-only) also checks row coverage --------
+# The probe matrix runs on uv-managed CPython 3.12; the table copy of 11c
+# must still fail the run with its row lines.
+plain_exit=0
+plain_out=$(UV_PYTHON_PREFERENCE=only-managed uv run --python 3.12 --no-project \
+  --with typing_extensions==4.16.0 "$probes" --table "$added_rows" 2>&1) || plain_exit=$?
+plain_line="TABLE MISMATCH: ${added_lines[5]}"
+if [ "$plain_exit" -eq 1 ] && [ "$(grep -Fxc -- "$plain_line" <<<"$plain_out" || true)" -eq 1 ]; then
+  pass=$((pass + 1))
+else
+  fail_test "a plain probe run on a table with an unprobed row exits 1 and names the row (exit $plain_exit)"
+  printf '%s\n' "$plain_out" >&2
 fi
 
 echo "verify-compat-table-crosscheck.test.sh: $pass passed, $fail failed"
