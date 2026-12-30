@@ -30,6 +30,8 @@ Each skill is one tight file: an opinion table plus the handful of rules that ov
 
 A SessionStart hook also injects a build-minimalism doctrine (the ladder, YAGNI, deletion-over-addition, `strunk:` shortcut markers) into every session. Opt out with `STRUNK_NO_DOCTRINE=1`. Set it in the `env` block of your Claude Code `settings.json`, or export it in the shell that starts Claude Code. The hook needs `python3` on PATH; without it Claude Code reports a hook error at session start and injects nothing.
 
+A PreToolUse hook also delivers file-type guidance by default on `Read`, `Edit`, `Write` and `MultiEdit`: `.py`/`.pyi` get Python, `.rs` gets Rust, `.sh`/`.bash` gets shell, `.svelte` gets Svelte and web, and `.css`/`.html`/`.vue` get web guidance. Test paths also get their matching testing skill. Each agent pays the context cost of each skill body once per session. This is separate from the model-invoked skill description triggers. Set `STRUNK_NO_DELIVERY=1` to turn off file-type delivery.
+
 ## Install
 
 ```

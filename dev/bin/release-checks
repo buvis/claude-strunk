@@ -2,8 +2,8 @@
 # Pre-release checks for strunk: the manifests parse and agree on the version,
 # every skill ships a SKILL.md and lints clean, the catalog check passes (README
 # table, manifest descriptions and hook file match the repo), the compat table
-# agrees with its probes, and dev/tests/hooks.test.sh and
-# dev/tests/rulings.test.sh pass.
+# agrees with its probes, and dev/tests/hooks.test.sh,
+# dev/tests/delivery.test.sh and dev/tests/rulings.test.sh pass.
 # Run by claude-plugins/scripts/release-plugin and by CI.
 # Needs jq and uv; hooks.test.sh needs rg and python3.
 set -euo pipefail
@@ -29,4 +29,5 @@ dev/bin/lint-skills
 dev/bin/check-catalog
 dev/bin/verify-compat
 dev/tests/hooks.test.sh
+dev/tests/delivery.test.sh
 dev/tests/rulings.test.sh

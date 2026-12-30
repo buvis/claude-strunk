@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **strunk**: PreToolUse delivers mapped skill guidance once per session and agent; opt out with `STRUNK_NO_DELIVERY=1`.
 - **shell-patterns**: new skill with rulings for shell scripts (pipefail traps, temporary files, quoting, bash 3.2 on macOS)
 
 ### Fixed
