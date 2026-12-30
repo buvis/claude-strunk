@@ -404,6 +404,61 @@ def _parse_compat_table_boundaries(table_text):
     return rows
 
 
+def parse_table_items(table_text):
+    """Return stable (section, first-cell) identities for table rows and PEP 594 modules."""
+    items = []
+    major_section = None
+    subsection = None
+    in_table = False
+    header = False
+    for line in table_text.splitlines():
+        if line.startswith("## "):
+            major_section = line[3:].split(" (", 1)[0]
+            subsection = None
+            in_table = header = False
+        elif line.startswith("### "):
+            subsection = line[4:]
+            in_table = header = False
+        elif line.startswith("|"):
+            if not in_table:
+                in_table = header = True
+            elif header and re.match(r"^\|\s*[-:]+", line):
+                header = False
+            elif not header:
+                cells = re.split(r"(?<!\\)\|", line.strip().strip("|"))
+                items.append((f"{major_section} / {subsection}", cells[0].strip()))
+        else:
+            in_table = header = False
+    for match in re.finditer(r'^PEP 594 "dead battery" modules: (.*)$', table_text, re.M):
+        items.extend(
+            ("Removed in 3.13 / PEP 594", name)
+            for name in re.findall(r"`([^`]+)`", match.group(1))
+        )
+    return items
+
+
+def validate_row_coverage(assertions, exempt, table_path):
+    items = set(parse_table_items(table_path.read_text()))
+    errors = []
+    covered = set()
+    for entry in assertions:
+        for item in entry.get("rows", ()):
+            if item not in items:
+                errors.append(f"row[{item[0]}|{item[1]}]: probe {entry['id']} names no table item")
+            covered.add(item)
+    for item in exempt:
+        if item not in items:
+            errors.append(f"row[{item[0]}|{item[1]}]: exemption names no table item")
+        if item in covered:
+            errors.append(f"row[{item[0]}|{item[1]}]: exemption is stale; item is probed")
+    for item in sorted(items - covered - set(exempt)):
+        errors.append(f"row[{item[0]}|{item[1]}]: item has no probe or exemption")
+    for item, reason in exempt.items():
+        if not reason.strip() or "\n" in reason:
+            errors.append(f"row[{item[0]}|{item[1]}]: exemption reason must be one nonblank line")
+    return errors
+
+
 def validate_against_compat_table(assertions, table_path):
     """Catch the failure mode this script exists to prevent: a compat-table
     edit (e.g. moving a row to a different version boundary) that the probe
@@ -433,8 +488,13 @@ def validate_against_compat_table(assertions, table_path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Compat-table probes and table cross-check.")
     parser.add_argument("--check-table-only", action="store_true")
+    parser.add_argument("--list-items", action="store_true")
     parser.add_argument("--table", type=Path, default=DEFAULT_COMPAT_TABLE)
     args = parser.parse_args()
+    if args.list_items:
+        for section, label in parse_table_items(args.table.read_text()):
+            print(f"{section}\t{label}")
+        sys.exit(0)
     table_errors = validate_against_compat_table(ASSERTIONS, args.table)
     for line in table_errors:
         print(f"TABLE MISMATCH: {line}")
