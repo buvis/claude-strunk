@@ -409,6 +409,7 @@ mkdir -p "$scratch/dev/bin" "$scratch/.claude-plugin" "$scratch/hooks" \
   "$scratch/skills/check-python-compat/references"
 cp "$lint_skills" "$release_checks" "$repo_root/dev/bin/check-catalog" \
   "$repo_root/dev/bin/verify-compat" "$repo_root/dev/bin/verify_compat_probes.py" \
+  "$repo_root/dev/bin/compat_table.py" "$repo_root/dev/bin/compat_probe_helpers.py" \
   "$scratch/dev/bin/"
 chmod +x "$scratch/dev/bin/lint-skills" "$scratch/dev/bin/release-checks" \
   "$scratch/dev/bin/check-catalog" "$scratch/dev/bin/verify-compat"
