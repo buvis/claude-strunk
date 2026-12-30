@@ -2,15 +2,15 @@
 
 Scope: Deliver the six reviewed PRDs and their recorded release checks. Reuse the reviewed 00021 and 00023 builds. Keep the 00025 code in buvis/claude-plugins. Release in an attended session.
 
-The [backlog review](../audit-results/backlog-review-2026-12-29.md) records the original NO-GO. PRD 00023 reached master in PR #2 at `37b2960`. Use the named steps because a generic batch can still rebuild 00021.
+The [backlog review](../audit-results/backlog-review-2026-12-29.md) records the original NO-GO. PRD 00023 reached master in PR #2 at `37b2960`. PRD 00021 reached master in PR #3 at `1edb44b`. Use the named steps.
 
 All four unimplemented PRDs have implementation steps below: 00025, 00015, 00032 and 00026. This plan tracks 00025 through review and delivery even though its code belongs to the central marketplace repo.
 
->>> 1. [ ] Integrate the reviewed 00021 build into this worktree
+1. [x] Integrate the reviewed 00021 build into this worktree
    run: session
    Bring in `feature/00021-probe-python-rulings` at `07e51d6` or its verified successor. This revision already combines the reviewed Python build with the merged shell fix. Verify both regression suites and both done records in the combined worktree.
    check: test -f docs/dev/project-management/prds/done/00021-probe-python-rulings-v2.md && test -f docs/dev/project-management/prds/done/00023-add-shell-patterns-skill-v2.md && dev/bin/release-checks
-2. [ ] Implement and deliver 00025 release-tag pinning in buvis/claude-plugins
+>>> 2. [ ] Implement and deliver 00025 release-tag pinning in buvis/claude-plugins
    run: session
    Use the [held spec](../prds/hold/00025-pin-central-install-to-release-tag-v1.md) in a worktree of the target repo. Allocate an ID there if needed and re-ground before planning.
    Implement tag-specific manifest validation and the release stamp that updates the version and tag together. Update recovery messages and cover first pins, later pins and failed validation with offline tests.
@@ -26,7 +26,7 @@ All four unimplemented PRDs have implementation steps below: 00025, 00015, 00032
    check: test -f docs/dev/project-management/prds/done/00032-probe-compat-alternatives-v1.md && dev/tests/verify-compat-table-crosscheck.test.sh && dev/bin/release-checks
 5. [ ] Implement 00026 ruling delivery in the attended release sitting
    run: prd 00026
-   Follow [00026](../prds/backlog/00026-ship-ruling-delivery-hook-v1.md) after 00023 reaches done in this worktree. Check the corrected shell skill before enabling its map.
+   Follow [00026](../prds/backlog/00026-ship-ruling-delivery-hook-v1.md) (00023 is done). Check the corrected shell skill before enabling its map.
    Implement the PreToolUse hook, opt-out and once-per-agent delivery. Test the shipped command, concurrent calls, retry after failures and the map against the shipped skills. Keep the full review.
    check: test -f docs/dev/project-management/prds/done/00026-ship-ruling-delivery-hook-v1.md && dev/bin/release-checks
 6. [ ] Stamp compat exemption facts, verify delivery and release
