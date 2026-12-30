@@ -15,167 +15,35 @@ so nothing can point the gate at another table.
 import argparse
 import calendar
 import datetime
-import importlib
 import operator
-import re
 import sys
 import typing
 import warnings
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from compat_probe_helpers import (
+    _compile_probe,
+    _hasattr_probe,
+    _importable_probe,
+    _probe_typevar_pep696_default,
+    _syntax_warning_probe,
+    _tarfile_extract_no_filter,
+    _throw_3arg,
+    _warns_probe,
+)
+from compat_table import (
+    parse_table_items,
+    validate_against_compat_table,
+    validate_exemptions,
+    validate_row_coverage,
+)
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_COMPAT_TABLE = (
     REPO_ROOT / "skills" / "check-python-compat" / "references" / "compat-table.md"
 )
-
-_SECTION_RE = re.compile(r"^##\s+(?:Added|Removed) in 3\.(\d+)")
-
-
-def _compile_probe(src, label):
-    def _probe(side):
-        if side == "before":
-            try:
-                compile(src, "<probe>", "exec")
-            except SyntaxError:
-                return
-            raise AssertionError(f"expected SyntaxError compiling {label}, got none")
-        try:
-            compile(src, "<probe>", "exec")
-        except SyntaxError as e:
-            raise AssertionError(
-                f"expected compile() to succeed, got SyntaxError: {e}",
-            )
-
-    return _probe
-
-
-def _warns_probe(call, label, until=None):
-    """Expect a DeprecationWarning from `call()` on the after side, up to
-    (not including) version `until`; expect none otherwise."""
-
-    def _probe(side):
-        with warnings.catch_warnings(record=True) as caught:
-            warnings.simplefilter("always")
-            call()
-        warned = any(issubclass(w.category, DeprecationWarning) for w in caught)
-        expected = side == "after" and (until is None or sys.version_info[:2] < until)
-        if expected and not warned:
-            raise AssertionError(f"expected a DeprecationWarning from {label}, got none")
-        if warned and not expected:
-            raise AssertionError(f"expected no DeprecationWarning from {label}, got one")
-
-    return _probe
-
-
-def _syntax_warning_probe(src, label):
-    """`src` compiles on both sides; it warns with a SyntaxWarning only after."""
-
-    def _probe(side):
-        with warnings.catch_warnings(record=True) as caught:
-            warnings.simplefilter("always")
-            try:
-                compile(src, "<probe>", "exec")
-            except SyntaxError as e:
-                raise AssertionError(
-                    f"expected compile() to succeed, got SyntaxError: {e}",
-                )
-        warned = any(issubclass(w.category, SyntaxWarning) for w in caught)
-        if side == "after" and not warned:
-            raise AssertionError(f"expected a SyntaxWarning from {label}, got none")
-        if side == "before" and warned:
-            raise AssertionError(f"expected no SyntaxWarning from {label}, got one")
-
-    return _probe
-
-
-def _resolve(dotted_path):
-    """Resolve 'module:attr' or a bare 'module' to the target object."""
-    if ":" in dotted_path:
-        module_name, attr = dotted_path.split(":", 1)
-        return getattr(importlib.import_module(module_name), attr)
-    return importlib.import_module(dotted_path)
-
-
-def _hasattr_probe(dotted_path, attr, added=True):
-    """`added=True`: attr appears at/after the boundary (absent before, present
-    after). `added=False`: attr is removed at the boundary (present before,
-    absent after)."""
-
-    def _probe(side):
-        target = _resolve(dotted_path)
-        present = hasattr(target, attr)
-        expected_present = (side == "after") == added
-        if present != expected_present:
-            state = "present" if expected_present else "absent"
-            got = "present" if present else "absent"
-            raise AssertionError(f"expected {attr} {state}, got {got}")
-
-    return _probe
-
-
-def _importable_probe(module_name, added=True):
-    """Same added/removed semantics as `_hasattr_probe`, for whole modules."""
-
-    def _probe(side):
-        try:
-            importlib.import_module(module_name)
-            present = True
-        except ImportError:
-            present = False
-        expected_present = (side == "after") == added
-        if present != expected_present:
-            state = "present" if expected_present else "absent"
-            got = "present" if present else "absent"
-            raise AssertionError(f"expected {module_name} {state}, got {got}")
-
-    return _probe
-
-
-def _probe_typevar_pep696_default(side):
-    import typing
-
-    try:
-        typing.TypeVar("_VerifyCompatProbeTV", default=int)
-        works = True
-    except TypeError:
-        works = False
-    if side == "before":
-        if works:
-            raise AssertionError(
-                "expected TypeVar(default=...) to raise TypeError, got none",
-            )
-    elif not works:
-        raise AssertionError(
-            "expected TypeVar(default=...) to work, got TypeError",
-        )
-
-
-def _throw_3arg():
-    def gen():
-        try:
-            yield
-        except ValueError:
-            yield
-
-    g = gen()
-    next(g)
-    g.throw(ValueError, ValueError(), None)
-
-
-def _tarfile_extract_no_filter():
-    import io
-    import tarfile
-    import tempfile
-
-    buf = io.BytesIO()
-    with tarfile.open(fileobj=buf, mode="w") as tar:
-        info = tarfile.TarInfo("a")
-        info.size = 1
-        tar.addfile(info, io.BytesIO(b"x"))
-    buf.seek(0)
-    with tarfile.open(fileobj=buf) as tar, tempfile.TemporaryDirectory() as d:
-        tar.extract("a", d)
-
 
 # Section keys of `rows`, exactly as `--list-items` prints them.
 _S12_SYNTAX = "Added in 3.12 / New syntax"
@@ -787,69 +655,6 @@ ASSERTIONS = [
     ],
 ]
 
-# Backport claims are intentionally excluded from the boundary check: their
-# `boundary` is the pre-stdlib floor (3.11, via typing_extensions), but the
-# compat table documents them as the "pre-3.X alternative" column of the
-# stdlib feature's own section, so the table's heading boundary is the
-# stdlib feature's boundary, not the backport's. The existence check still
-# applies (see `validate_against_compat_table`).
-_BACKPORT_IDS = {
-    "typing-extensions-typeis-backport",
-    "typing-extensions-readonly-backport",
-}
-
-
-def _parse_compat_table_boundaries(table_text):
-    """Map each non-heading line to the version boundary of the nearest
-    preceding `## Added/Removed in 3.N` heading, for cross-checking
-    ASSERTIONS against the compat table the release gate is meant to
-    validate against."""
-    boundary = None
-    rows = []
-    for line in table_text.splitlines():
-        m = _SECTION_RE.match(line)
-        if m:
-            boundary = int(m.group(1))
-            continue
-        stripped = line.strip()
-        if boundary is not None and stripped:
-            rows.append((boundary, stripped))
-    return rows
-
-
-def parse_table_items(table_text):
-    """Return stable (section, first-cell) identities for table rows and PEP 594 modules."""
-    items = []
-    major_section = None
-    subsection = None
-    in_table = False
-    header = False
-    for line in table_text.splitlines():
-        if line.startswith("## "):
-            major_section = line[3:].split(" (", 1)[0]
-            subsection = None
-            in_table = header = False
-        elif line.startswith("### "):
-            subsection = line[4:]
-            in_table = header = False
-        elif line.startswith("|"):
-            if not in_table:
-                in_table = header = True
-            elif header and re.match(r"^\|\s*[-:]+", line):
-                header = False
-            elif not header:
-                cells = re.split(r"(?<!\\)\|", line.strip().strip("|"))
-                items.append((f"{major_section} / {subsection}", cells[0].strip()))
-        else:
-            in_table = header = False
-    for match in re.finditer(r'^PEP 594 "dead battery" modules: (.*)$', table_text, re.M):
-        items.extend(
-            ("Removed in 3.13 / PEP 594", name)
-            for name in re.findall(r"`([^`]+)`", match.group(1))
-        )
-    return items
-
-
 _BEHAVIOR_REASON = (
     "behavior row: excluded from probes by the PRD 00015 scope decision; "
     "to probe it, write a probe that observes the stated behavior on both "
@@ -913,90 +718,6 @@ EXEMPT_ITEMS = {
         for name in ("msilib", "nis", "ossaudiodev", "spwd")
     },
 }
-
-
-def _row_line(item, reason):
-    return f"row[{item[0]}|{item[1]}]: {reason}"
-
-
-def validate_row_coverage(assertions, exempt, table_path):
-    """Check that every table item has a probe or an exemption, and that
-    every probe row names a table item whose first cell carries the
-    probe's subject."""
-    listed = parse_table_items(table_path.read_text())
-    items = set(listed)
-    keyless = []
-    found = set()
-    probed = set()
-    for entry in assertions:
-        if "rows" not in entry:
-            keyless.append(f"probe {entry['id']} has no rows list")
-            continue
-        subject = entry["subject"]
-        for item in entry["rows"]:
-            if item not in items:
-                found.add((*item, f"probe {entry['id']} names no table item"))
-            elif f"`{subject}`" in item[1] or subject == item[1]:
-                probed.add(item)
-            else:
-                found.add(
-                    (*item, f"probe {entry['id']} subject {subject} is not in the first cell"),
-                )
-    for item in items:
-        if item in probed and item in exempt:
-            found.add((*item, "exemption is stale; item is probed"))
-        elif item not in probed and item not in exempt:
-            found.add((*item, "item has no probe or exemption"))
-        if listed.count(item) > 1:
-            found.add((*item, "duplicate item"))
-    return sorted(keyless) + [_row_line(f[:2], f[2]) for f in sorted(found)]
-
-
-def validate_exemptions(exempt, items):
-    """Check that every exemption names a table item and has a one-line reason."""
-    found = set()
-    for item, reason in exempt.items():
-        if item not in items:
-            found.add((*item, "exemption is stale; names no table item"))
-        if not isinstance(reason, str) or not reason.strip() or "\n" in reason or "\r" in reason:
-            found.add((*item, "exemption reason must be one nonblank line"))
-    return [_row_line(f[:2], f[2]) for f in sorted(found)]
-
-
-def validate_against_compat_table(assertions, table_path):
-    """Catch the failure mode this script exists to prevent: a compat-table
-    edit (e.g. moving a row to a different version boundary) that the probe
-    matrix never notices because nothing cross-checks the two. Returns a
-    list of human-readable mismatch descriptions; empty means consistent.
-
-    The subject must appear in the table as an exact backticked token, or as
-    the whole stripped first cell of a table row, and every section that
-    holds it must carry the probe's boundary: a row that
-    moved fails even when a note elsewhere still names the subject."""
-    rows = _parse_compat_table_boundaries(table_path.read_text())
-    errors = []
-    for entry in assertions:
-        token = f"`{entry['subject']}`"
-        boundaries = {
-            b
-            for b, text in rows
-            if token in text
-            or (
-                text.startswith("|")
-                and re.split(r"(?<!\\)\|", text.strip().strip("|"))[0].strip()
-                == entry["subject"]
-            )
-        }
-        expected = entry["boundary"][1]
-        if not boundaries:
-            errors.append(f"{entry['id']}: {token} not found in {table_path}")
-        elif entry["id"] not in _BACKPORT_IDS and boundaries != {expected}:
-            stated = ", ".join(f"3.{b}" for b in sorted(boundaries))
-            errors.append(
-                f"{entry['id']}: compat table states {stated} for {token}, "
-                f"probe claims 3.{expected}",
-            )
-    return errors
 
 
 if __name__ == "__main__":
