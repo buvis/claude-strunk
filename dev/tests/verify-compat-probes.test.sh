@@ -337,5 +337,140 @@ for day in 2027/11/01 2027-11-1 2027-13-01 tomorrow; do
   fi
 done
 
+# --- 9. every new claim (PRD 00015) is ok on both ends of the matrix -------
+# py3.11 is below every new boundary (3.12 to 3.15) and py3.15 is at or above
+# all of them, so each new probe runs on its before and on its after side.
+new_ids=(
+  pep695-generic-class-syntax fstring-backslash-syntax fstring-nesting-syntax
+  fstring-multiline-comment-syntax removed-module-asyncore removed-module-smtpd
+  removed-api-ssl-match-hostname removed-api-locale-format
+  removed-api-pkgutil-impimporter deprecated-datetime-utcnow
+  deprecated-datetime-utcfromtimestamp deprecated-typing-bytestring
+  deprecated-calendar-january deprecated-bool-invert deprecated-gen-throw-3arg
+  deprecated-tarfile-extract-no-filter tstring-syntax
+  pep765-finally-syntax-warning new-module-compression-zstd
+  new-module-concurrent-interpreters removed-ast-constant-n
+  removed-asyncio-child-watcher removed-pkgutil-get-loader
+  removed-configparser-legacyinterpolation removed-locale-resetlocale
+  removed-re-template lazy-import-syntax comprehension-unpacking-syntax
+  removed-http-server-cgihttprequesthandler removed-platform-java-ver
+  removed-pep594-audioop removed-pep594-cgi removed-pep594-cgitb
+  removed-pep594-chunk removed-pep594-imghdr removed-pep594-mailcap
+  removed-pep594-nntplib removed-pep594-pipes removed-pep594-sndhdr
+  removed-pep594-sunau removed-pep594-uu removed-pep594-xdrlib
+)
+py315_idx=$(matrix_index_of 3.15)
+for v_idx in "$py311_idx" "$py315_idx"; do
+  missing=""
+  for id in "${new_ids[@]}"; do
+    grep -qxF "$id: ok" <<<"${matrix_out[$v_idx]}" || missing="$missing $id"
+  done
+  if [ "${#new_ids[@]}" -eq 42 ] && [ -z "$missing" ]; then
+    pass=$((pass + 1))
+  else
+    fail_test "each of the 42 new claim ids prints its exact ok line on py${matrix_versions[$v_idx]} (missing:${missing:- none})"
+    printf '%s\n' "${matrix_out[$v_idx]}" >&2
+  fi
+done
+
+# Exactly 85 claims (43 old + 42 new) each report ok on every interpreter.
+ok_counts=""
+all_85=1
+for i in "${!matrix_versions[@]}"; do
+  ok_count=$(grep -c ': ok$' <<<"${matrix_out[$i]}" || true)
+  ok_counts="$ok_counts py${matrix_versions[$i]}=$ok_count"
+  [ "$ok_count" -eq 85 ] || all_85=0
+done
+if [ "$all_85" -eq 1 ]; then
+  pass=$((pass + 1))
+else
+  fail_test "every interpreter prints exactly 85 ': ok' lines (got$ok_counts)"
+fi
+
+# --- 10. the tarfile warning probe stops expecting a warning at 3.14 ---------
+# 3.12 and 3.13 warn on extract() without a filter; 3.14 made 'data' the
+# default and does not warn. Both sides must be ok.
+if grep -qxF "deprecated-tarfile-extract-no-filter: ok" <<<"${matrix_out[$py312_idx]}" \
+  && grep -qxF "deprecated-tarfile-extract-no-filter: ok" <<<"${matrix_out[$py314_idx]}"; then
+  pass=$((pass + 1))
+else
+  fail_test "deprecated-tarfile-extract-no-filter reports ok on py3.12 (warns) and on py3.14 (no warning)"
+  printf '%s\n%s\n' "${matrix_out[$py312_idx]}" "${matrix_out[$py314_idx]}" >&2
+fi
+
+# --- 11. falsified new probes are caught (pattern of case 6) ----------------
+# Runs a scratch copy of the probes on py"$4", with the boundary of claim "$1"
+# moved from (3, "$2") to (3, "$3"). Sets falsified_exit and falsified_out.
+# The move must land inside the entry of "$1"; if it cannot, the run is
+# reported as a fixture error and the case fails.
+run_falsified() {
+  local claim="$1" old_minor="$2" new_minor="$3" ver="$4" dir
+  dir=$(mktemp -d)
+  cp "$probes" "$dir/verify_compat_probes.py"
+  falsified_exit=0
+  if python3 - "$dir/verify_compat_probes.py" "$claim" "$old_minor" "$new_minor" <<'PYEOF'
+import re
+import sys
+
+path, claim, old_minor, new_minor = sys.argv[1:]
+with open(path, encoding="utf-8") as f:
+    text = f.read()
+start = re.search(r'"id":\s*"' + re.escape(claim) + '"', text)
+if start is None:
+    sys.exit(f"no entry {claim}")
+end = text.find('"id":', start.end())
+end = len(text) if end == -1 else end
+pattern = re.compile(r'"boundary":\s*\(\s*3\s*,\s*' + old_minor + r'\s*\)')
+found = pattern.search(text, start.end(), end)
+if found is None:
+    sys.exit(f"no boundary (3, {old_minor}) in {claim}")
+new = f'"boundary": (3, {new_minor})'
+text = text[:found.start()] + new + text[found.end():]
+with open(path, "w", encoding="utf-8") as f:
+    f.write(text)
+PYEOF
+  then
+    falsified_out=$(uv run --python "$ver" --no-project --with "$te_pin" \
+      "$dir/verify_compat_probes.py" --table "$real_table" 2>&1) || falsified_exit=$?
+  else
+    falsified_exit=99
+    falsified_out="fixture error: could not move the boundary of $claim"
+  fi
+  rm -rf "$dir"
+}
+
+# A falsified run fails for claim "$1" alone: one FAIL line, which starts
+# with "$2"; the claim "$3", which shares a prefix or a boundary, stays ok.
+assert_falsified() {
+  local desc="$1" fail_prefix="$2" neighbour="$3" fail_lines
+  fail_lines=$(grep -c '^FAIL ' <<<"$falsified_out" || true)
+  if [ "$falsified_exit" -ne 0 ] && [ "$fail_lines" -eq 1 ] \
+    && grep -q "^$fail_prefix" <<<"$falsified_out" \
+    && grep -qxF "$neighbour: ok" <<<"$falsified_out"; then
+    pass=$((pass + 1))
+  else
+    fail_test "$desc (exit $falsified_exit, $fail_lines FAIL lines)"
+    printf '%s\n' "$falsified_out" >&2
+  fi
+}
+
+# tstring-syntax at 3.13: py3.13 now expects t"..." to compile; it does not.
+run_falsified tstring-syntax 14 13 3.13
+assert_falsified "moving the tstring-syntax boundary to 3.13 makes the py3.13 run fail with its FAIL line" \
+  'FAIL tstring-syntax (py3\.13): ' pep758-except-syntax
+
+# A warning probe: at 3.11, py3.11 expects a DeprecationWarning that 3.11
+# does not emit.
+run_falsified deprecated-datetime-utcnow 12 11 3.11
+assert_falsified "moving the deprecated-datetime-utcnow boundary to 3.11 makes the py3.11 run fail, expecting a warning" \
+  'FAIL deprecated-datetime-utcnow (py3\.11): expected a DeprecationWarning from ' \
+  deprecated-datetime-utcfromtimestamp
+
+# The SyntaxWarning probe sees the warning inside the matrix: at 3.15, py3.14
+# is on the before side and must not warn, but it does.
+run_falsified pep765-finally-syntax-warning 14 15 3.14
+assert_falsified "moving the pep765-finally-syntax-warning boundary to 3.15 makes the py3.14 run fail" \
+  'FAIL pep765-finally-syntax-warning (py3\.14): ' tstring-syntax
+
 echo "verify-compat-probes.test.sh: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

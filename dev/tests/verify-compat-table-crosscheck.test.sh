@@ -196,5 +196,122 @@ else
   printf '%s\n' "$near_out" >&2
 fi
 
+# --- 9. every assertion names its table rows (PRD 00015) ---------------------
+# Imports the probes module and checks `rows` against the --list-items output
+# of case 7: a tuple on every entry, keys that exist, the two annotationlib
+# rows, the four entries whose subject is in no first cell, and one row for
+# each new claim whose first cell carries its subject.
+items_file="$tmp_dir/items.tsv"
+printf '%s\n' "$items" >"$items_file"
+rows_exit=0
+python3 - "$probes" "$items_file" >"$tmp_dir/rows.out" 2>&1 <<'PYEOF' || rows_exit=$?
+import importlib.util
+import sys
+
+path, items_path = sys.argv[1:]
+spec = importlib.util.spec_from_file_location("verify_compat_probes", path)
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+with open(items_path, encoding="utf-8") as f:
+    items = {tuple(line.split("\t", 1)) for line in f.read().splitlines() if line}
+
+pep594 = ["audioop", "cgi", "cgitb", "chunk", "imghdr", "mailcap", "nntplib",
+          "pipes", "sndhdr", "sunau", "uu", "xdrlib"]
+new_ids = [
+    "pep695-generic-class-syntax", "fstring-backslash-syntax",
+    "fstring-nesting-syntax", "fstring-multiline-comment-syntax",
+    "removed-module-asyncore", "removed-module-smtpd",
+    "removed-api-ssl-match-hostname", "removed-api-locale-format",
+    "removed-api-pkgutil-impimporter", "deprecated-datetime-utcnow",
+    "deprecated-datetime-utcfromtimestamp", "deprecated-typing-bytestring",
+    "deprecated-calendar-january", "deprecated-bool-invert",
+    "deprecated-gen-throw-3arg", "deprecated-tarfile-extract-no-filter",
+    "tstring-syntax", "pep765-finally-syntax-warning",
+    "new-module-compression-zstd", "new-module-concurrent-interpreters",
+    "removed-ast-constant-n", "removed-asyncio-child-watcher",
+    "removed-pkgutil-get-loader", "removed-configparser-legacyinterpolation",
+    "removed-locale-resetlocale", "removed-re-template", "lazy-import-syntax",
+    "comprehension-unpacking-syntax",
+    "removed-http-server-cgihttprequesthandler", "removed-platform-java-ver",
+] + [f"removed-pep594-{name}" for name in pep594]
+annotationlib_rows = {
+    ("Added in 3.14 / New modules", "`annotationlib`"),
+    ("Added in 3.14 / Typing additions",
+     "`annotationlib` with `Format.VALUE`, `Format.FORWARDREF`, "
+     "`Format.STRING` for controlled annotation evaluation"),
+}
+no_row_ids = ["calendar-month-constants", "typing-extensions-typeis-backport",
+              "typing-extensions-readonly-backport", "removed-lib2to3"]
+
+errors = []
+by_id = {e["id"]: e for e in mod.ASSERTIONS}
+if len(mod.ASSERTIONS) != 85 or len(by_id) != 85:
+    errors.append(f"{len(mod.ASSERTIONS)} assertions, {len(by_id)} ids, want 85")
+if len(new_ids) != 42:
+    errors.append(f"test lists {len(new_ids)} new ids, want 42")
+for e in mod.ASSERTIONS:
+    rows = e.get("rows")
+    if not isinstance(rows, tuple):
+        errors.append(f"{e['id']}: rows is {rows!r}, want a tuple")
+        continue
+    for row in rows:
+        if row not in items:
+            errors.append(f"{e['id']}: {row!r} is not a --list-items identity")
+annotationlib = by_id.get("new-module-annotationlib", {}).get("rows")
+if not isinstance(annotationlib, tuple) or len(annotationlib) != 2 \
+        or set(annotationlib) != annotationlib_rows:
+    errors.append(f"new-module-annotationlib: rows {annotationlib!r}")
+for claim in no_row_ids:
+    if by_id.get(claim, {}).get("rows") != ():
+        errors.append(f"{claim}: rows {by_id.get(claim, {}).get('rows')!r}, want ()")
+for claim in new_ids:
+    e = by_id.get(claim)
+    rows = e.get("rows") if e else None
+    if not isinstance(rows, tuple) or len(rows) != 1:
+        errors.append(f"{claim}: rows {rows!r}, want exactly one row")
+        continue
+    section, label = rows[0]
+    subject = e["subject"]
+    if f"`{subject}`" not in label and subject != label:
+        errors.append(f"{claim}: subject {subject!r} not in first cell {label!r}")
+    if claim.startswith("removed-pep594-") \
+            and rows[0] != ("Removed in 3.13 / PEP 594", claim[len("removed-pep594-"):]):
+        errors.append(f"{claim}: rows {rows!r}, want its PEP 594 module item")
+print("\n".join(errors))
+sys.exit(1 if errors else 0)
+PYEOF
+rows_out=$(<"$tmp_dir/rows.out")
+if [ "$rows_exit" -eq 0 ] && [ -z "$rows_out" ]; then
+  pass=$((pass + 1))
+else
+  fail_test "every assertion carries a rows tuple of listed items; 85 assertions; annotationlib, no-row and new-claim rows as designed (exit $rows_exit)"
+  printf '%s\n' "$rows_out" >&2
+fi
+
+# --- 10. a plain-text subject matches its stripped first cell ----------------
+# Cell padding never changes the result: the f-string comments row passes
+# with no padding and with extra padding. A label that differs (a near miss
+# or a longer label with the same prefix) fails, naming the claim.
+plain_row='f-string comments in multiline'
+for pad in '' '   '; do
+  padded="$tmp_dir/padded-${#pad}.md"
+  sed "s/^| $plain_row |/|$pad$plain_row$pad|/" "$real_table" >"$padded"
+  padded_exit=0
+  padded_out=$(python3 "$probes" --check-table-only --table "$padded" 2>&1) || padded_exit=$?
+  if grep -q "^|$pad$plain_row$pad|" "$padded" && [ "$padded_exit" -eq 0 ]; then
+    pass=$((pass + 1))
+  else
+    fail_test "the plain f-string comments row with ${#pad} spaces of cell padding passes --check-table-only (exit $padded_exit)"
+    printf '%s\n' "$padded_out" >&2
+  fi
+done
+
+for near in 'f-string comments in multi-line' 'f-string comments in multiline and more'; do
+  near_table="$tmp_dir/near-${#near}.md"
+  sed "s/^| $plain_row |/|$near|/" "$real_table" >"$near_table"
+  assert_mismatch "a first cell of '$near' fails, naming fstring-multiline-comment-syntax" \
+    "$near_table" "fstring-multiline-comment-syntax"
+done
+
 echo "verify-compat-table-crosscheck.test.sh: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
