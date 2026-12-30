@@ -472,5 +472,35 @@ run_falsified pep765-finally-syntax-warning 14 15 3.14
 assert_falsified "moving the pep765-finally-syntax-warning boundary to 3.15 makes the py3.14 run fail" \
   'FAIL pep765-finally-syntax-warning (py3\.14): ' tstring-syntax
 
+# --- 12. probes read the interpreter, not a second copy of the boundary -----
+# Fake modules on PYTHONPATH give py3.13 modules it lacks: removed in 3.12
+# (asyncore) and 3.13 (aifc, audioop), and added in 3.14 (the compression
+# package, which the old claim new-module-compression probes, and
+# compression.zstd).
+# The manifest is unchanged, so only a probe that looks at the interpreter
+# fails; a probe that compares the boundary to a hardcoded copy stays ok.
+fake_dir=$(mktemp -d)
+mkdir "$fake_dir/compression"
+for mod in aifc asyncore audioop compression/__init__ compression/zstd; do
+  printf '# fake module made by verify-compat-probes.test.sh\n' >"$fake_dir/$mod.py"
+done
+fake_exit=0
+fake_out=$(PYTHONPATH="$fake_dir" uv run --python 3.13 --no-project --with "$te_pin" \
+  "$probes" 2>&1) || fake_exit=$?
+rm -rf "$fake_dir"
+fake_fails=$(grep -c '^FAIL ' <<<"$fake_out" || true)
+fake_missing=""
+for id in removed-pep594-aifc removed-module-asyncore removed-pep594-audioop \
+  new-module-compression new-module-compression-zstd; do
+  grep -q "^FAIL $id (py3\.13): expected " <<<"$fake_out" || fake_missing="$fake_missing $id"
+done
+if [ "$fake_exit" -ne 0 ] && [ "$fake_fails" -eq 5 ] && [ -z "$fake_missing" ] \
+  && grep -qxF "removed-pep594-cgi: ok" <<<"$fake_out"; then
+  pass=$((pass + 1))
+else
+  fail_test "fake modules on PYTHONPATH make exactly their five claims fail on py3.13 (exit $fake_exit, $fake_fails FAIL lines, missing:${fake_missing:- none})"
+  printf '%s\n' "$fake_out" >&2
+fi
+
 echo "verify-compat-probes.test.sh: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

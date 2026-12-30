@@ -22,10 +22,13 @@ fail_test() {
 }
 
 # Cross-checks the table "$2" and expects a mismatch that names claim "$3".
+# Claim "$4" (default typing-typeis, a 3.13 claim no case touches) must not
+# be named: the check blames the claims that the edit affects, not all.
 assert_mismatch() {
-  local desc="$1" table="$2" claim="$3" actual=0 out
+  local desc="$1" table="$2" claim="$3" unnamed="${4:-typing-typeis}" actual=0 out
   out=$(python3 "$probes" --check-table-only --table "$table" 2>&1) || actual=$?
-  if [ "$actual" -ne 0 ] && [[ "$out" == *"TABLE MISMATCH: $claim:"* ]]; then
+  if [ "$actual" -ne 0 ] && [[ "$out" == *"TABLE MISMATCH: $claim:"* ]] \
+    && [[ "$out" != *"TABLE MISMATCH: $unnamed:"* ]]; then
     pass=$((pass + 1))
   else
     fail_test "$desc (got exit $actual)"
@@ -41,6 +44,22 @@ if [ "$clean_exit" -eq 0 ]; then
 else
   fail_test "the real compat-table.md is consistent with ASSERTIONS (clean exit expected)"
   printf '%s\n' "$clean_out" >&2
+fi
+
+# --- 1b. a prose edit that names no subject still passes --------------------
+# An added intro line and an added closing line change the table text but
+# no row, so the check must not blame any claim.
+prose_edit="$tmp_dir/prose-edit.md"
+awk 'NR == 1 { print; print ""; print "An added intro line that names no subject."; next } { print }
+  END { print ""; print "An added closing line that names no subject." }' \
+  "$real_table" >"$prose_edit"
+prose_exit=0
+prose_out=$(python3 "$probes" --check-table-only --table "$prose_edit" 2>&1) || prose_exit=$?
+if [ "$prose_exit" -eq 0 ] && [[ "$prose_out" != *"TABLE MISMATCH"* ]]; then
+  pass=$((pass + 1))
+else
+  fail_test "a prose edit that names no subject passes --check-table-only (exit $prose_exit)"
+  printf '%s\n' "$prose_out" >&2
 fi
 
 # --- 2. a table-only edit (moving a boundary heading) is caught ------------
@@ -200,18 +219,33 @@ fi
 # Imports the probes module and checks `rows` against the --list-items output
 # of case 7: a tuple on every entry, keys that exist, the two annotationlib
 # rows, the four entries whose subject is in no first cell, and one row for
-# each new claim whose first cell carries its subject.
+# each new claim whose first cell carries its subject, in a section that names
+# its boundary. Every other entry has at least one row, and no row comes from
+# the table at import (the copy of case 5 beside a moved heading has the same
+# rows).
 items_file="$tmp_dir/items.tsv"
 printf '%s\n' "$items" >"$items_file"
 rows_exit=0
-python3 - "$probes" "$items_file" >"$tmp_dir/rows.out" 2>&1 <<'PYEOF' || rows_exit=$?
+python3 - "$probes" "$items_file" "$scratch/dev/bin/verify_compat_probes.py" \
+  >"$tmp_dir/rows.out" 2>&1 <<'PYEOF' || rows_exit=$?
 import importlib.util
+import re
 import sys
 
-path, items_path = sys.argv[1:]
-spec = importlib.util.spec_from_file_location("verify_compat_probes", path)
-mod = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(mod)
+path, items_path, scratch_path = sys.argv[1:]
+
+
+def load(name, file):
+    spec = importlib.util.spec_from_file_location(name, file)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+mod = load("verify_compat_probes", path)
+# The copy of case 5 sits beside the moved-heading table. Rows are literals:
+# a table edit must not change them.
+scratch_mod = load("verify_compat_probes_scratch", scratch_path)
 with open(items_path, encoding="utf-8") as f:
     items = {tuple(line.split("\t", 1)) for line in f.read().splitlines() if line}
 
@@ -257,6 +291,16 @@ for e in mod.ASSERTIONS:
     for row in rows:
         if row not in items:
             errors.append(f"{e['id']}: {row!r} is not a --list-items identity")
+    # Only the four no-row entries may have an empty tuple.
+    if not rows and e["id"] not in no_row_ids:
+        errors.append(f"{e['id']}: rows is empty, want its table rows")
+scratch_rows = {e["id"]: e.get("rows") for e in scratch_mod.ASSERTIONS}
+for claim, e in by_id.items():
+    if scratch_rows.get(claim) != e.get("rows"):
+        errors.append(f"{claim}: rows change with the table: {scratch_rows.get(claim)!r}")
+fstring_rows = by_id.get("fstring-multiline-comment-syntax", {}).get("rows")
+if fstring_rows != (("Added in 3.12 / New syntax", "f-string comments in multiline"),):
+    errors.append(f"fstring-multiline-comment-syntax: rows {fstring_rows!r}")
 annotationlib = by_id.get("new-module-annotationlib", {}).get("rows")
 if not isinstance(annotationlib, tuple) or len(annotationlib) != 2 \
         or set(annotationlib) != annotationlib_rows:
@@ -274,6 +318,11 @@ for claim in new_ids:
     subject = e["subject"]
     if f"`{subject}`" not in label and subject != label:
         errors.append(f"{claim}: subject {subject!r} not in first cell {label!r}")
+    # The section names the version of the claim's boundary, for example
+    # "Removed in 3.13 / ..." for a 3.13 removal.
+    version = re.match(r"\w+ in 3\.(\d+)(?!\d)[^/]* / \S", section)
+    if version is None or int(version.group(1)) != e["boundary"][1]:
+        errors.append(f"{claim}: section {section!r} does not name 3.{e['boundary'][1]}")
     if claim.startswith("removed-pep594-") \
             and rows[0] != ("Removed in 3.13 / PEP 594", claim[len("removed-pep594-"):]):
         errors.append(f"{claim}: rows {rows!r}, want its PEP 594 module item")
