@@ -100,10 +100,11 @@ else
 fi
 
 # --- 7. item listing gives one stable identity per row and PEP 594 module ---
-item_count=$(python3 "$probes" --list-items | wc -l | tr -d ' ')
+items=$(python3 "$probes" --list-items) || true
+item_count=$(wc -l <<<"$items" | tr -d ' ')
 if [ "$item_count" -eq 102 ] \
-  && python3 "$probes" --list-items | grep -Fxq $'Removed in 3.13 / PEP 594\taifc' \
-  && python3 "$probes" --list-items | grep -Fxq $'Added in 3.14 / New modules\t`annotationlib`'; then
+  && grep -Fxq $'Removed in 3.13 / PEP 594\taifc' <<<"$items" \
+  && grep -Fxq $'Added in 3.14 / New modules\t`annotationlib`' <<<"$items"; then
   pass=$((pass + 1))
 else
   fail_test "--list-items prints 102 stable section and label identities"
