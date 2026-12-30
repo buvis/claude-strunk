@@ -118,5 +118,101 @@
     "issue": "A row with several names can be covered by one probe. The evidence record documents this limit, and PRD 00015 defines coverage per row.",
     "file": "docs/dev/project-management/audit-results/compat-row-coverage-baseline.md:136",
     "reason": "single-voice"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The Phase 2 acceptance says a worktree plan places the `facts checked` edit in `skills/check-python-compat/SKILL.md` with the attended release. This checkout has no `docs/dev/project-management/plans/` file. The skill also has no `facts checked` stamp. Eight exemptions that rest on a fact (4 documentation-only deprecations, 4 build-dependent modules) have no skill stamp and nothing in the repo that tracks one (invariant 1).",
+    "file": "skills/check-python-compat/SKILL.md",
+    "reason": "single-voice; also false positive: the blind export removed plans/, and plan step 1 places the facts-checked stamp with the attended release"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The PEP 594 parser still requires a space after the colon on the marker line. If the paragraph wraps immediately after the colon, it ignores every module and reports false deletions.",
+    "file": "dev/bin/compat_table.py:24",
+    "reason": "single-voice; fails loud (false deletions fail the gate), same rule as the cycle 1 regex"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The gate now accepts wrapped PEP 594 lists, but the sweep deletes module tokens only from the marker line. Wrapping after `audioop` makes the gate pass and the sweep report misses for the continuation-line modules.",
+    "file": "dev/tests/sweep-compat-table.test.sh:42",
+    "reason": "single-voice; the sweep is a one-time run on the real table, whose PEP 594 list is one line"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The three new `--list-items` checks for wrapped paragraphs and heading boundaries discard the command's exit status. They can pass when the command prints the expected items and then exits nonzero.",
+    "file": "dev/tests/verify-compat-table-crosscheck.test.sh:741",
+    "reason": "single-voice; same class as cycle 1 R10"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The module split uses bare imports after modifying `sys.path`. Python can reuse a sibling already cached in `sys.modules`, so a second checkout loaded in the same process can silently use the first checkout's validators. The existing dual-load test uses identical sibling files and cannot detect that mix-up.",
+    "file": "dev/bin/verify_compat_probes.py:26",
+    "reason": "single-voice; only a process loading two different checkouts hits it, no gate path does"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The split-module test duplicates the sibling copy loop even though the same test script now provides `copy_siblings`. Reuse the helper and keep the fixture failure diagnostic.",
+    "file": "dev/tests/verify-compat-probes.test.sh:527",
+    "reason": "single-voice; test-fixture style"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The design still specifies a line-only PEP 594 parser and documents the pre-split module layout. PRD 00032 consumes that contract, so document paragraph boundaries and the public names re-exported by the entry point.",
+    "file": "docs/dev/project-management/designs/00015-probe-compat-table-rows-v1-design.md:34",
+    "reason": "single-voice; design narrative, PRD 00032 gets its own design"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The module docstring still says `--check-table-only` runs \"the compat-table cross-check below\". After the split, the cross-check and the row-coverage checks are in `dev/bin/compat_table.py`, so \"below\" now points to nothing in this file. Change it to name `compat_table.py`.",
+    "file": "dev/bin/verify_compat_probes.py:9",
+    "reason": "single-voice; docstring wording"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The Phase 1 acceptance command `uv run --python 3.11 --no-project dev/bin/verify_compat_probes.py` prints `FAIL typing-extensions-typeis-backport` and `FAIL typing-extensions-readonly-backport` because `typing_extensions` is missing. `dev/bin/verify-compat` always passes `--with typing_extensions==4.16.0`, so the release gate does not hit this, but the acceptance as written is not met.",
+    "file": "dev/bin/verify_compat_probes.py:202",
+    "reason": "single-voice; pre-existing at 7988ee7, dev/bin/verify-compat always passes --with typing_extensions==4.16.0, the PRD acceptance text omits the flag"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "A row coverage check counts a row as probed when an assertion names one of its symbols. The other symbols in that row (for example `ast.Constant.s` or `sre_parse`) can be deleted and the gate stays green. The baseline names this gap, but nothing tracks it.",
+    "file": "dev/bin/compat_table.py:95",
+    "reason": "single-voice; settled in cycle 1 (multi-name rows, R14/R20)"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The new logic lives in two sibling modules that the PRD's structure does not name (`dev/bin/compat_table.py`, `dev/bin/compat_probe_helpers.py`), re-exported through `verify_compat_probes.py`. The implementation also adds checks the spec does not list: a \"duplicate item\" error and a non-str reason check. Each is defensible and has tests, but each is a deviation.",
+    "file": "dev/bin/compat_table.py:123",
+    "reason": "single-voice; settled in cycle 1 (extra checks, R13)"
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "A table with no `|---` separator line yields no items at all, because the parser stays in header state until the next non-`|` line. This matches the spec's definition of a data row, but rows added to such a table are never checked.",
+    "file": "dev/bin/compat_table.py:77",
+    "reason": "single-voice; hypothetical table shape, matches the spec's data-row definition"
   }
 ]
