@@ -852,8 +852,8 @@ def parse_table_items(table_text):
 
 _BEHAVIOR_REASON = (
     "behavior row: excluded from probes by the PRD 00015 scope decision; "
-    "probing it needs a runtime behavior probe, not a name, import, compile "
-    "or warning probe"
+    "to probe it, write a probe that observes the stated behavior on both "
+    "sides of the boundary and drop this exemption"
 )
 _BUILD_DEPENDENT_REASON = (
     "build-dependent module, absent on uv CPython 3.11.18 and 3.12.16 for "
