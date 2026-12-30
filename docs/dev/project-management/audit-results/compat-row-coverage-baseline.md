@@ -101,3 +101,36 @@ No probe can reach it (4 rows, 4 modules):
 - PEP 594 modules: `msilib`, `nis`, `ossaudiodev`, `spwd`.
 
 ## Exemption evidence
+
+Checked 2026-12-30 on the uv-managed CPython 3.11.18, 3.12.16, 3.13.18, 3.14.10 and 3.15.2 (`macos-aarch64`, `sys.platform == "darwin"`). Every command runs with `UV_PYTHON_PREFERENCE=only-managed`; `<v>` is each of the five versions.
+
+Commands:
+
+- C1: `uv run --python <v> --no-project python -I -W error -c 'import typing; isinstance(1, typing.Hashable); isinstance([], typing.Sized)'` exits 0 on all five: no warning.
+- C2: `uv run --python <v> --no-project python -I -W error -c 'import shutil, inspect; shutil.rmtree("/nonexistent/x", onerror=lambda *a: None); print("warn" in inspect.getsource(shutil.rmtree))'` exits 0 and prints `False` on all five: the `onerror` callback runs and nothing warns.
+- C3: `printf 'import warnings\nwarnings.simplefilter("error")\n1/0\nimport sys\nprint(sys.last_type.__name__, hasattr(sys, "__getattr__"))\n' | uv run --python <v> --no-project python -i -I -q` prints `ZeroDivisionError False` on all five. In a script, `hasattr(sys, "last_type")` is `False` on all five: the attribute exists only after an uncaught exception in interactive mode, and `sys` has no module `__getattr__` that could warn.
+- C4: `uv run --python <v> --no-project python -I -c 'import importlib.util as u; print([m for m in ("msilib", "nis", "ossaudiodev", "spwd") if u.find_spec(m)])'` prints `[]` on all five, also on 3.11 and 3.12.
+
+| Exempt item | Fact | Command | Checked |
+|---|---|---|---|
+| `typing.Hashable` | No warning on `isinstance` use in 3.11.18-3.15.2, so no warning exists for a probe to observe. | C1 | 2026-12-30 |
+| `typing.Sized` | No warning on `isinstance` use in 3.11.18-3.15.2, so no warning exists for a probe to observe. | C1 | 2026-12-30 |
+| `sys.last_type/value/traceback` | Set only in interactive mode after an uncaught exception; access warns on none of 3.11.18-3.15.2. | C3 | 2026-12-30 |
+| `shutil.rmtree(onerror=...)` | No runtime warning in 3.11.18-3.15.2; the source of `shutil.rmtree` has no `warn`. | C2 | 2026-12-30 |
+| PEP 594 `msilib` | Absent from all five darwin builds, so the host cannot show the 3.13 removal. | C4 | 2026-12-30 |
+| PEP 594 `nis` | Absent from all five darwin builds, so the host cannot show the 3.13 removal. | C4 | 2026-12-30 |
+| PEP 594 `ossaudiodev` | Absent from all five darwin builds, so the host cannot show the 3.13 removal. | C4 | 2026-12-30 |
+| PEP 594 `spwd` | Absent from all five darwin builds, so the host cannot show the 3.13 removal. | C4 | 2026-12-30 |
+
+The 12 rows below are exempt by the PRD's Behavioral scope decision, not by a fact. No command ran for them on 2026-12-30, and this record does not check their table text:
+
+- Added in 3.12 / Behavioral differences: `isinstance()` with runtime protocols; Comprehension in traceback; `locals()` in comprehension; `__set_name__` exception; Invalid escape `"\d"`.
+- Added in 3.14 / Behavioral changes: Annotations evaluation; `asyncio.get_event_loop()` with no current loop; `multiprocessing` default start method on Linux/non-macOS Unix; `ProcessPoolExecutor` default start method (Linux/non-macOS Unix); `functools.partial` in class body; `typing.Union` / `types.UnionType` identity; `repr(Union[int, str])`.
+
+## Table defects found
+
+Recorded for the gate only. This PRD edits nothing under `skills/`. The two table defects need an attended fix of `skills/check-python-compat/references/compat-table.md` with a release (invariant 7).
+
+- The heading `Deprecated in 3.12 (still works but warns)` is false for `typing.Hashable`, `typing.Sized`, `sys.last_type/value/traceback` and `shutil.rmtree(onerror=...)`. C1, C2 and C3 show no warning on 3.11.18-3.15.2.
+- The `tarfile.extract()` without filter row does not say that 3.14 made `data` the default filter. C5: extracting a member named `../up.txt` into a subdirectory of a temporary directory, with no `filter` argument, extracts it with a `DeprecationWarning` on 3.12.16 and 3.13.18, and raises `tarfile.OutsideDestinationError` with no warning on 3.14.10 and 3.15.2 (2026-12-30).
+- The gate counts a row that names several symbols as probed after an assertion names one of them. The other names of the row stay unchecked.
