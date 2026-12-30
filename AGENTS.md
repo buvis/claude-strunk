@@ -12,7 +12,7 @@ A wrong ruling is the worst defect of this product: a model follows it.
 ## Layout
 
 - `skills/<name>/SKILL.md`: the product. One file for each skill.
-- `hooks/`: the SessionStart hook. It is the only code that runs in a user's session.
+- `hooks/`: the SessionStart doctrine hook and the PreToolUse ruling-delivery hook. They are the only code that runs in a user's session.
 - `dev/bin/`: the gate (`release-checks`) and its checks. `dev/tests/`: their tests.
 - `docs/dev/project-management/`: PRDs, reviews, audits. The ordering authority for open work is the newest `audit-results/evolution-roadmap-*.md`.
 

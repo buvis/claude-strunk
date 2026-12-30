@@ -2,7 +2,7 @@
 # Regression tests for dev/bin/lint-skills (the R1-R9 review findings) and
 # for each gate of dev/bin/release-checks: SKILL.md present, lint-skills,
 # check-catalog, manifests parse and agree on the version, verify-compat,
-# hooks.test.sh, rulings.test.sh. The first cases previously
+# hooks.test.sh, delivery.test.sh, rulings.test.sh. The first cases previously
 # existed only as one-off fixture runs during review (see PRD
 # 00003-add-release-skill-lint-v1, review finding R13).
 set -euo pipefail
@@ -414,7 +414,8 @@ chmod +x "$scratch/dev/bin/lint-skills" "$scratch/dev/bin/release-checks" \
   "$scratch/dev/bin/check-catalog" "$scratch/dev/bin/verify-compat"
 cp "$repo_root/.claude-plugin/plugin.json" "$repo_root/.claude-plugin/marketplace.json" \
   "$scratch/.claude-plugin/"
-cp "$repo_root/hooks/hooks.json" "$repo_root/hooks/inject_doctrine.py" "$scratch/hooks/"
+cp "$repo_root/hooks/hooks.json" "$repo_root/hooks/inject_doctrine.py" \
+  "$repo_root/hooks/deliver_rulings.py" "$scratch/hooks/"
 cp "$repo_root/skills/check-python-compat/references/compat-table.md" \
   "$scratch/skills/check-python-compat/references/"
 make_skill "$scratch/skills/check-python-compat" "check-python-compat"
@@ -425,9 +426,9 @@ scratch_readme="## What's inside
 | \`check-python-compat\` | Testing. |"
 printf '%s\n' "$scratch_readme" >"$scratch/README.md"
 # The scratch repo has only the hook files that check-catalog reads and no full
-# skills/, so the two test scripts that release-checks runs are passing stubs.
+# skills/, so the three test scripts that release-checks runs are passing stubs.
 mkdir -p "$scratch/dev/tests"
-for stub in hooks.test.sh rulings.test.sh; do
+for stub in hooks.test.sh delivery.test.sh rulings.test.sh; do
   printf '#!/usr/bin/env bash\nexit 0\n' >"$scratch/dev/tests/$stub"
   chmod +x "$scratch/dev/tests/$stub"
 done
@@ -512,6 +513,10 @@ done
 printf '#!/usr/bin/env bash\necho HOOKS-TEST-MARKER\nexit 3\n' >"$scratch/dev/tests/hooks.test.sh"
 assert_release_checks "release-checks fails when hooks.test.sh fails" fail "HOOKS-TEST-MARKER"
 printf '#!/usr/bin/env bash\nexit 0\n' >"$scratch/dev/tests/hooks.test.sh"
+
+printf '#!/usr/bin/env bash\necho DELIVERY-TEST-MARKER\nexit 3\n' >"$scratch/dev/tests/delivery.test.sh"
+assert_release_checks "release-checks fails when delivery.test.sh fails" fail "DELIVERY-TEST-MARKER"
+printf '#!/usr/bin/env bash\nexit 0\n' >"$scratch/dev/tests/delivery.test.sh"
 
 printf '#!/usr/bin/env bash\necho RULINGS-TEST-MARKER\nexit 3\n' >"$scratch/dev/tests/rulings.test.sh"
 assert_release_checks "release-checks fails when rulings.test.sh fails" fail "RULINGS-TEST-MARKER"

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Deliver file-specific strunk guidance once to each Claude agent."""
 
+from __future__ import annotations
+
 try:
     import fcntl
 except ImportError:  # pragma: no cover - used on Windows
@@ -41,30 +43,27 @@ FILE_TOOLS = {"Read", "Edit", "Write", "MultiEdit"}
 
 
 def is_test_path(file_path: str) -> bool:
-    path = file_path.replace("\\", "/")
-    parts = path.split("/")
-    name = parts[-1].lower()
+    parts = file_path.replace("\\", "/").split("/")
+    name = parts[-1]
     return (
-        any(part.lower() in {"test", "tests"} for part in parts[:-1])
+        any(part in {"test", "tests"} for part in parts[:-1])
         or (name.startswith("test_") and name.endswith(".py"))
-        or (name.endswith("_test.py") or name.endswith("_test.rs"))
+        or name.endswith(("_test.py", "_test.rs"))
     )
 
 
 def skills_for_path(file_path: str) -> tuple[str, ...]:
     suffix = pathlib.PurePath(file_path.replace("\\", "/")).suffix.lower()
-    skills = list(SKILLS_BY_EXT.get(suffix, ()))
-    if is_test_path(file_path):
-        for skill in TEST_EXTRAS_BY_EXT.get(suffix, ()):
-            if skill not in skills:
-                skills.append(skill)
-    return tuple(skills)
+    extras = TEST_EXTRAS_BY_EXT.get(suffix, ()) if is_test_path(file_path) else ()
+    return SKILLS_BY_EXT.get(suffix, ()) + extras
 
 
 def state_directory() -> pathlib.Path:
     plugin_data = os.environ.get("CLAUDE_PLUGIN_DATA")
     if plugin_data:
-        return pathlib.Path(plugin_data) / "strunk-delivery"
+        directory = pathlib.Path(plugin_data) / "strunk-delivery"
+        directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+        return directory
 
     get_uid = getattr(os, "getuid", None)
     if get_uid is None:
@@ -73,7 +72,7 @@ def state_directory() -> pathlib.Path:
         user_key = str(get_uid())
     directory = pathlib.Path(tempfile.gettempdir()) / f"strunk-delivery-{user_key}"
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
-    info = directory.stat()
+    info = os.lstat(directory)
     if not stat.S_ISDIR(info.st_mode) or (get_uid is not None and info.st_uid != get_uid()):
         raise OSError("private state directory is not owned by this user")
     directory.chmod(0o700)
@@ -133,7 +132,6 @@ def exclusive_lock(lock_path: pathlib.Path):
 
 def deliver(session_id: str, agent_id: str | None, due: tuple[str, ...]) -> str:
     directory = state_directory()
-    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     key = state_key(session_id, agent_id)
     state_path = directory / f"{key}.json"
     lock_path = directory / f"{key}.lock"
@@ -152,7 +150,6 @@ def deliver(session_id: str, agent_id: str | None, due: tuple[str, ...]) -> str:
         fd, temporary_path = tempfile.mkstemp(prefix=f".{key}.", dir=directory)
         try:
             with os.fdopen(fd, "w", encoding="utf-8") as state_file:
-                os.fchmod(state_file.fileno(), 0o600)
                 json.dump(updated, state_file, ensure_ascii=False)
                 state_file.flush()
                 os.fsync(state_file.fileno())
@@ -187,19 +184,10 @@ def main() -> int:
             return 0
         context = deliver(session_id, agent_id, due)
         if context:
-            json.dump(
-                {
-                    "hookSpecificOutput": {
-                        "hookEventName": "PreToolUse",
-                        "additionalContext": context,
-                    }
-                },
-                sys.stdout,
-                ensure_ascii=False,
-            )
-            sys.stdout.write("\n")
-    except Exception:
-        pass
+            output = {"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": context}}
+            sys.stdout.write(json.dumps(output) + "\n")
+    except Exception as error:
+        print(f"strunk delivery: {type(error).__name__}: {error}", file=sys.stderr)
     return 0
 
 

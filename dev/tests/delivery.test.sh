@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Regression tests for the shipped PreToolUse ruling-delivery hook.
 set -euo pipefail
+unset STRUNK_NO_DELIVERY STRUNK_NO_DOCTRINE
 
 repo_root="$(cd "$(dirname "$0")/../.." && pwd)"
 tmp_dir=$(mktemp -d)
@@ -70,6 +71,10 @@ assert_context() {
     jq -e 'keys == ["hookSpecificOutput"] and .hookSpecificOutput.hookEventName == "PreToolUse" and (.hookSpecificOutput | keys == ["additionalContext", "hookEventName"])' <<<"$output" >/dev/null
   actual=$(jq -er '.hookSpecificOutput.additionalContext' <<<"$output" 2>/dev/null) || actual=''
   check "$label" [ "$actual" = "$expected" ]
+  check "$label drops the final newline of the last body" \
+    jq -e '.hookSpecificOutput.additionalContext | endswith("\n") | not' <<<"$output" >/dev/null
+  check "$label prints only ASCII, so any stdout encoding can carry it" \
+    [ "$(LC_ALL=C tr -d '\000-\177' <<<"$output" | wc -c)" -eq 0 ]
 }
 
 # Each registered file tool must deliver every mapped non-test extension.
@@ -112,6 +117,25 @@ assert_context "*_test.rs filename adds rust-testing" "$output" \
 output=$(run_event "$(event Edit map-uppercase APP.PY)" "$tmp_dir/data-extras")
 assert_context "extension matching is case-insensitive" "$output" \
   "$(expected_context python-patterns)"
+output=$(run_event "$(event Edit map-case-dir Tests/app.py)" "$tmp_dir/data-extras")
+assert_context "a Tests directory is not a test directory" "$output" \
+  "$(expected_context python-patterns)"
+output=$(run_event "$(event Edit map-case-name Test_app.py)" "$tmp_dir/data-extras")
+assert_context "a Test_ file name is not a test file" "$output" \
+  "$(expected_context python-patterns)"
+for ext in css html vue; do
+  output=$(run_event "$(event Edit "map-web-test-$ext" "tests/x.$ext")" "$tmp_dir/data-extras")
+  assert_context "tests/x.$ext adds e2e-testing" "$output" "$(expected_context web-patterns e2e-testing)"
+done
+for ext in sh bash; do
+  output=$(run_event "$(event Edit "map-shell-test-$ext" "tests/x.$ext")" "$tmp_dir/data-extras")
+  assert_context "tests/x.$ext adds no testing skill" "$output" "$(expected_context shell-patterns)"
+done
+header=$'Guidance for this file type, from the strunk `python-patterns` skill:\n\n'
+output=$(run_event "$(event Edit map-header app.py)" "$tmp_dir/data-extras")
+actual=$(jq -r '.hookSpecificOutput.additionalContext' <<<"$output")
+check "the section starts with the fixed header and a blank line" [ "${actual:0:${#header}}" = "$header" ]
+check "the section holds no front matter" [ "$actual" = "${actual/name: python-patterns/}" ]
 
 for ext in py pyi rs sh bash svelte css html vue; do
   output=$(STRUNK_NO_DELIVERY=1 CLAUDE_PLUGIN_DATA="$tmp_dir/data-optout" \
@@ -128,11 +152,11 @@ check "delivery opt-out does not disable the doctrine hook" \
   [ "$doctrine_output" = "$(cat "$repo_root/hooks/doctrine.txt")" ]
 
 # State separates skills and agent identities and remains valid after midnight.
-output=$(run_event "$(event Edit once app.py)" "$tmp_dir/data-once")
-assert_context "first Python edit delivers python-patterns" "$output" "$(expected_context python-patterns)"
-for path in app.py other.py; do
-  output=$(run_event "$(event Edit once "$path")" "$tmp_dir/data-once")
-  check "repeated Python edit is empty" [ -z "$output" ]
+output=$(run_event "$(event Read once app.py)" "$tmp_dir/data-once")
+assert_context "first Python read delivers python-patterns" "$output" "$(expected_context python-patterns)"
+for attempt in 1 2; do
+  output=$(run_event "$(event Edit once app.py)" "$tmp_dir/data-once")
+  check "Python edit $attempt after the read is empty" [ -z "$output" ]
 done
 output=$(run_event "$(event Write once test_app.py)" "$tmp_dir/data-once")
 assert_context "a later test file delivers only python-testing" "$output" "$(expected_context python-testing)"
@@ -142,21 +166,85 @@ for agent in child-a child-b; do
   output=$(run_event "$(event Edit shared-session app.py "$agent")" "$tmp_dir/data-agents")
   check "$agent does not get a duplicate" [ -z "$output" ]
 done
+output=$(run_event "$(event Edit shared-session app.py)" "$tmp_dir/data-agents")
+assert_context "the parent of the agents' session has its own state" "$output" "$(expected_context python-patterns)"
 output=$(run_event "$(event Edit parent-fresh app.py)" "$tmp_dir/data-agents")
-assert_context "parent has separate delivery state" "$output" "$(expected_context python-patterns)"
+assert_context "a fresh parent session delivers again" "$output" "$(expected_context python-patterns)"
+output=$(run_event "$(event Edit parent-fresh app.py)" "$tmp_dir/data-agents")
+check "the fresh parent session does not get a duplicate" [ -z "$output" ]
 
-# Simultaneous first calls serialize on one per-agent lock.
-mkdir -p "$tmp_dir/concurrent"
-for index in $(seq 1 16); do
-  run_event "$(event Edit concurrent-session app.py)" "$tmp_dir/data-concurrent" \
-    >"$tmp_dir/concurrent/$index" &
+# Simultaneous first calls serialize on one per-agent lock. Without the lock a
+# round of 16 delivers twice in about 4 of 10 runs, so run several rounds.
+expected=$(expected_context python-patterns)
+for round in 1 2 3 4 5; do
+  mkdir -p "$tmp_dir/concurrent-$round"
+  pids=()
+  for index in $(seq 1 16); do
+    run_event "$(event Edit "concurrent-$round" app.py)" "$tmp_dir/data-concurrent" \
+      >"$tmp_dir/concurrent-$round/$index" &
+    pids+=("$!")
+  done
+  failed=0
+  for pid in "${pids[@]}"; do
+    wait "$pid" || failed=$((failed + 1))
+  done
+  check "round $round: every concurrent call exits 0" [ "$failed" -eq 0 ]
+  nonempty=()
+  for output_file in "$tmp_dir/concurrent-$round"/*; do
+    [ -s "$output_file" ] && nonempty+=("$output_file")
+  done
+  check "round $round: concurrent first calls deliver exactly once" [ "${#nonempty[@]}" -eq 1 ]
+  assert_context "round $round: the one concurrent delivery" "$(cat "${nonempty[0]}")" "$expected"
 done
-wait
-nonempty=0
-for output_file in "$tmp_dir"/concurrent/*; do
-  [ -s "$output_file" ] && nonempty=$((nonempty + 1))
+
+# The temp-directory fallback is private and delivers once.
+mode_of() {
+  python3 -I -c 'import os, sys; print(format(os.stat(sys.argv[1]).st_mode & 0o777, "o"))' "$1"
+}
+fallback_dir="$tmp_dir/strunk-delivery-$(id -u)"
+output=$(env -u CLAUDE_PLUGIN_DATA TMPDIR="$tmp_dir" bash -c "$hook_command" <<<"$(event Edit fallback app.py)")
+assert_context "the temp fallback delivers" "$output" "$expected"
+output=$(env -u CLAUDE_PLUGIN_DATA TMPDIR="$tmp_dir" bash -c "$hook_command" <<<"$(event Edit fallback app.py)")
+check "the temp fallback does not deliver twice" [ -z "$output" ]
+fallback_mode=$(mode_of "$fallback_dir")
+check "the temp fallback directory has mode 700 (is $fallback_mode)" [ "$fallback_mode" = 700 ]
+
+# A symlinked fallback is refused, and its target keeps its mode and contents.
+link_tmp="$tmp_dir/link-tmp"
+mkdir -p "$link_tmp" "$tmp_dir/link-target"
+chmod 755 "$tmp_dir/link-target"
+ln -s "$tmp_dir/link-target" "$link_tmp/strunk-delivery-$(id -u)"
+output=$(env -u CLAUDE_PLUGIN_DATA TMPDIR="$link_tmp" bash -c "$hook_command" <<<"$(event Edit symlink app.py)" 2>/dev/null)
+check "a symlinked temp fallback prints nothing" [ -z "$output" ]
+target_mode=$(mode_of "$tmp_dir/link-target")
+check "a symlinked temp fallback keeps its target's mode (is $target_mode)" [ "$target_mode" = 755 ]
+check "a symlinked temp fallback writes nothing into its target" [ -z "$(ls -A "$tmp_dir/link-target")" ]
+
+# The registered command runs Python isolated: no sitecustomize from the cwd.
+planted="$tmp_dir/planted"
+mkdir -p "$planted"
+printf 'print("PLANTED")\n' >"$planted/sitecustomize.py"
+output=$(cd "$planted" && PYTHONPATH="/nonexistent:" CLAUDE_PLUGIN_DATA="$tmp_dir/data-planted" \
+  TMPDIR="$tmp_dir" bash -c "$hook_command" <<<"$(event Edit planted app.py)")
+assert_context "the hook does not import Python files from the working directory" "$output" "$expected"
+
+# The hook keeps working on the oldest python3 that macOS ships (3.9).
+old_python=''
+for candidate in /usr/bin/python3 python3.9; do
+  if command -v "$candidate" >/dev/null &&
+    "$candidate" -I -c 'import sys; sys.exit(sys.version_info >= (3, 10))' 2>/dev/null; then
+    old_python=$(command -v "$candidate")
+    break
+  fi
 done
-check "concurrent first calls deliver exactly once" [ "$nonempty" -eq 1 ]
+if [ -n "$old_python" ]; then
+  output=$(CLAUDE_PLUGIN_DATA="$tmp_dir/data-old-python" "$old_python" -I \
+    "$repo_root/hooks/deliver_rulings.py" <<<"$(event Edit old-python app.py)") || output=''
+  check "the hook runs on $old_python" [ -n "$output" ]
+  assert_context "the hook delivers on $old_python" "$output" "$expected"
+else
+  echo "SKIP: no python3 older than 3.10 found; the 3.9 check did not run" >&2
+fi
 
 # Invalid events fail open, both with selected storage and with the temp fallback.
 for payload in 'not json' '{}' '{"tool_name":"Read","tool_input":{"file_path":"x.py"}}' \
@@ -166,18 +254,29 @@ for payload in 'not json' '{}' '{"tool_name":"Read","tool_input":{"file_path":"x
   '{"tool_name":"Bash","session_id":"bad","tool_input":{"file_path":"x.py"}}' \
   '{"tool_name":"Read","session_id":"bad","tool_input":{"file_path":"notes.md"}}' \
   '{"tool_name":"Read","session_id":"bad","tool_input":{"file_path":"app.ts"}}'; do
-  output=$(run_event "$payload" "$tmp_dir/data-invalid")
+  output=$(run_event "$payload" "$tmp_dir/data-invalid" 2>/dev/null)
   check "malformed or unmapped event fails open with CLAUDE_PLUGIN_DATA" [ -z "$output" ]
-  output=$(env -u CLAUDE_PLUGIN_DATA TMPDIR="$tmp_dir" bash -c "$hook_command" <<<"$payload")
+  output=$(env -u CLAUDE_PLUGIN_DATA TMPDIR="$tmp_dir" bash -c "$hook_command" <<<"$payload" 2>/dev/null)
   check "malformed or unmapped event fails open with temp storage" [ -z "$output" ]
 done
 
 # A selected state path that cannot be a directory must not consume delivery.
 printf 'file' >"$tmp_dir/not-a-directory"
-output=$(run_event "$(event Edit retry-state app.py)" "$tmp_dir/not-a-directory")
+output=$(run_event "$(event Edit retry-state app.py)" "$tmp_dir/not-a-directory" 2>/dev/null)
 check "state failure prints nothing" [ -z "$output" ]
-output=$(run_event "$(event Edit retry-state app.py)" "$tmp_dir/data-retry")
-assert_context "delivery retries after state failure" "$output" "$(expected_context python-patterns)"
+rm "$tmp_dir/not-a-directory"
+output=$(run_event "$(event Edit retry-state app.py)" "$tmp_dir/not-a-directory")
+assert_context "the repaired location delivers after a state failure" "$output" "$expected"
+
+# A save that fails after the lock is taken prints nothing and saves nothing.
+output=$(run_event "$(event Edit retry-save lib.rs)" "$tmp_dir/data-retry-save")
+assert_context "the first Rust edit creates the agent's state" "$output" "$(expected_context rust-patterns)"
+chmod 500 "$tmp_dir/data-retry-save/strunk-delivery"
+output=$(run_event "$(event Edit retry-save app.py)" "$tmp_dir/data-retry-save" 2>/dev/null)
+check "a failed save prints nothing" [ -z "$output" ]
+chmod 700 "$tmp_dir/data-retry-save/strunk-delivery"
+output=$(run_event "$(event Edit retry-save app.py)" "$tmp_dir/data-retry-save")
+assert_context "the same location delivers after the save is repaired" "$output" "$expected"
 
 # Missing one body in a multi-skill match prints nothing and saves no state.
 fixture="$tmp_dir/plugin"
@@ -188,7 +287,7 @@ rm "$fixture/skills/web-patterns/SKILL.md"
 fixture_command="python3 -I \"$fixture/hooks/deliver_rulings.py\""
 payload="$(event Edit retry-skills App.svelte)"
 output=$(CLAUDE_PLUGIN_DATA="$tmp_dir/data-retry-skills" TMPDIR="$tmp_dir" \
-  bash -c "$fixture_command" <<<"$payload")
+  bash -c "$fixture_command" <<<"$payload" 2>/dev/null)
 check "a missing mapped skill prints nothing" [ -z "$output" ]
 cp "$repo_root/skills/web-patterns/SKILL.md" "$fixture/skills/web-patterns/"
 output=$(CLAUDE_PLUGIN_DATA="$tmp_dir/data-retry-skills" TMPDIR="$tmp_dir" \
