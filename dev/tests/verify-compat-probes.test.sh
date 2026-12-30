@@ -30,6 +30,12 @@ fail_test() {
   echo "FAIL: $1" >&2
 }
 
+# Copies the two sibling modules of the probes file into directory "$1", so a
+# scratch copy of the probes file loads them from its own directory.
+copy_siblings() {
+  cp "$repo_root/dev/bin/compat_table.py" "$repo_root/dev/bin/compat_probe_helpers.py" "$1/"
+}
+
 # --- build the matrix once: every interpreter is invoked with
 #     --with typing_extensions, matching dev/bin/verify-compat's own uniform
 #     driver call (all five interpreters, same flags, per design). All of
@@ -234,6 +240,8 @@ fi
 scratch_dir=$(mktemp -d)
 scratch_probes="$scratch_dir/verify_compat_probes.py"
 cp "$probes" "$scratch_probes"
+copy_siblings "$scratch_dir" \
+  || fail_test "the scratch_probes copy gets compat_table.py and compat_probe_helpers.py beside it"
 python3 - "$scratch_probes" <<'PYEOF'
 import sys
 
@@ -408,7 +416,7 @@ run_falsified() {
   dir=$(mktemp -d)
   cp "$probes" "$dir/verify_compat_probes.py"
   falsified_exit=0
-  if python3 - "$dir/verify_compat_probes.py" "$claim" "$old_minor" "$new_minor" <<'PYEOF'
+  if copy_siblings "$dir" && python3 - "$dir/verify_compat_probes.py" "$claim" "$old_minor" "$new_minor" <<'PYEOF'
 import re
 import sys
 
@@ -434,7 +442,7 @@ PYEOF
       "$dir/verify_compat_probes.py" --table "$real_table" 2>&1) || falsified_exit=$?
   else
     falsified_exit=99
-    falsified_out="fixture error: could not move the boundary of $claim"
+    falsified_out="fixture error: could not copy siblings or move the boundary of $claim"
   fi
   rm -rf "$dir"
 }
@@ -501,6 +509,80 @@ else
   fail_test "fake modules on PYTHONPATH make exactly their five claims fail on py3.13 (exit $fake_exit, $fake_fails FAIL lines, missing:${fake_missing:- none})"
   printf '%s\n' "$fake_out" >&2
 fi
+
+# --- 13. the module is split into three files of at most 800 lines -----------
+for name in verify_compat_probes.py compat_table.py compat_probe_helpers.py; do
+  file="$repo_root/dev/bin/$name"
+  if [ ! -f "$file" ]; then
+    fail_test "$name exists"
+    continue
+  fi
+  lines=$(wc -l <"$file" | tr -d ' ')
+  if [ "$lines" -le 800 ]; then
+    pass=$((pass + 1))
+  else
+    fail_test "$name has at most 800 lines (has $lines)"
+  fi
+done
+
+# --- 14. the siblings load from the directory of the file, from any cwd -----
+split_dir=$(mktemp -d)
+alone_dir=$(mktemp -d)
+other_dir=$(mktemp -d)
+cp "$probes" "$split_dir/" && cp "$probes" "$alone_dir/"
+siblings_ok=1
+for name in compat_table.py compat_probe_helpers.py; do
+  cp "$repo_root/dev/bin/$name" "$split_dir/" 2>/dev/null || siblings_ok=0
+done
+split_exit=0
+split_out=$(cd "$other_dir" && python3 "$split_dir/verify_compat_probes.py" \
+  --check-table-only --table "$real_table" 2>&1) || split_exit=$?
+if [ "$siblings_ok" -eq 1 ] && [ "$split_exit" -eq 0 ]; then
+  pass=$((pass + 1))
+else
+  fail_test "a copy with its siblings, run from another directory, passes --check-table-only (exit $split_exit, siblings $siblings_ok)"
+  printf '%s\n' "$split_out" >&2
+fi
+
+alone_exit=0
+alone_out=$(cd "$other_dir" && python3 "$alone_dir/verify_compat_probes.py" \
+  --check-table-only --table "$real_table" 2>&1) || alone_exit=$?
+if [ "$alone_exit" -ne 0 ] \
+  && { [[ "$alone_out" == *compat_table* ]] || [[ "$alone_out" == *compat_probe_helpers* ]]; }; then
+  pass=$((pass + 1))
+else
+  fail_test "a copy alone in an empty directory fails and names a missing sibling (exit $alone_exit)"
+  printf '%s\n' "$alone_out" >&2
+fi
+
+# --- 15. the public names stay on the module loaded by file path -------------
+load_exit=0
+load_out=$(cd "$other_dir" && python3 - "$split_dir/verify_compat_probes.py" "$real_table" 2>&1 <<'PYEOF'
+import importlib.util
+import sys
+from pathlib import Path
+
+path, table = sys.argv[1], Path(sys.argv[2])
+spec = importlib.util.spec_from_file_location("verify_compat_probes", path)
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+names = ["parse_table_items", "validate_row_coverage", "validate_exemptions",
+         "validate_against_compat_table", "ASSERTIONS", "EXEMPT_ITEMS"]
+missing = [n for n in names if not hasattr(mod, n)]
+if missing:
+    sys.exit(f"missing names: {missing}")
+count = len(mod.parse_table_items(table.read_text()))
+if count != 102:
+    sys.exit(f"parse_table_items returned {count} items, want 102")
+PYEOF
+) || load_exit=$?
+if [ "$siblings_ok" -eq 1 ] && [ "$load_exit" -eq 0 ]; then
+  pass=$((pass + 1))
+else
+  fail_test "loading a copy by file path from another directory exposes the six names and 102 items (exit $load_exit)"
+  printf '%s\n' "$load_out" >&2
+fi
+rm -rf "$split_dir" "$alone_dir" "$other_dir"
 
 echo "verify-compat-probes.test.sh: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

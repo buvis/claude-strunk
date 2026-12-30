@@ -21,6 +21,11 @@ fail_test() {
   echo "FAIL: $1" >&2
 }
 
+# Copies the two sibling modules of the probes file into directory "$1".
+copy_siblings() {
+  cp "$repo_root/dev/bin/compat_table.py" "$repo_root/dev/bin/compat_probe_helpers.py" "$1/"
+}
+
 # Cross-checks the table "$2" and expects a mismatch that names claim "$3".
 # Claim "$4" (default typing-typeis, a 3.13 claim no case touches) must not
 # be named: the check blames the claims that the edit affects, not all.
@@ -97,6 +102,8 @@ assert_mismatch "a deleted row fails even when a longer name contains the subjec
 scratch="$tmp_dir/scratch-repo"
 mkdir -p "$scratch/dev/bin" "$scratch/skills/check-python-compat/references"
 cp "$repo_root/dev/bin/verify-compat" "$probes" "$scratch/dev/bin/"
+copy_siblings "$scratch/dev/bin" \
+  || fail_test "the scratch repo dev/bin gets compat_table.py and compat_probe_helpers.py beside the probes copy"
 cp "$moved_heading" "$scratch/skills/check-python-compat/references/compat-table.md"
 
 driver_exit=0
@@ -204,7 +211,7 @@ fi
 
 near_line=$(printf 'PEP 594 note: \x60json\x60.')
 near_miss="$tmp_dir/pep594-near-miss.md"
-awk -v extra="$near_line" '{ print } /^PEP 594 "dead battery" modules: / { print "Not " $0; print extra }' \
+awk -v extra="$near_line" '{ print } /^PEP 594 "dead battery" modules: / { print ""; print "Not " $0; print extra }' \
   "$real_table" >"$near_miss"
 near_exit=0
 near_out=$(python3 "$probes" --list-items --table "$near_miss" 2>&1) || near_exit=$?
@@ -534,6 +541,7 @@ inject_exemptions() {
   local dest="$1"
   shift
   cp "$probes" "$dest" || return 1
+  copy_siblings "$(dirname "$dest")" || return 1
   python3 - "$dest" "$@" <<'PYEOF'
 import sys
 
@@ -713,6 +721,77 @@ if [ "$plain_exit" -eq 1 ] && [ "$(grep -Fxc -- "$plain_line" <<<"$plain_out" ||
 else
   fail_test "a plain probe run on a table with an unprobed row exits 1 and names the row (exit $plain_exit)"
   printf '%s\n' "$plain_out" >&2
+fi
+
+# --- 15. the PEP 594 paragraph runs to the next blank line --------------------
+# Writes the real table to "$1" with the marker line wrapped: a line break
+# follows each module of the comma list "$2", and the text "$3" starts the
+# continuation line after the first break. No blank line is added.
+wrap_pep594() {
+  awk -v brk="$2" -v ins="$3" 'BEGIN { n = split(brk, b, ",") }
+    index($0, "PEP 594 \"dead battery\" modules: ") == 1 {
+      for (i = 1; i <= n; i++)
+        gsub("`" b[i] "`, ", "`" b[i] "`,\n" (i == 1 ? ins : ""))
+    }
+    { print }' "$real_table" >"$1"
+}
+
+wrapped2="$tmp_dir/wrapped2.md"
+wrap_pep594 "$wrapped2" audioop ''
+wrapped_list=$(python3 "$probes" --list-items --table "$wrapped2" 2>&1) || true
+wrapped_exit=0
+wrapped_check=$(python3 "$probes" --check-table-only --table "$wrapped2" 2>&1) || wrapped_exit=$?
+if [ "$wrapped_list" = "$items" ] && [ "$wrapped_exit" -eq 0 ] && [ -z "$wrapped_check" ]; then
+  pass=$((pass + 1))
+else
+  fail_test "reflowing the PEP 594 paragraph after audioop keeps the listing and passes (exit $wrapped_exit)"
+  printf '%s\n%s\n' "$wrapped_check" "$wrapped_list" >&2
+fi
+
+wrapped3="$tmp_dir/wrapped3.md"
+wrap_pep594 "$wrapped3" audioop,nis ''
+wrapped3_out=$(python3 "$probes" --list-items --table "$wrapped3" 2>&1) || true
+if [ "$(grep -c '^`' "$wrapped3")" -eq 2 ] && [ "$(pep594_labels "$wrapped3_out")" = "$expected_pep594" ]; then
+  pass=$((pass + 1))
+else
+  fail_test "a PEP 594 paragraph wrapped over three lines lists the 19 modules in source order"
+  printf '%s\n' "$wrapped3_out" >&2
+fi
+
+newmod_line="TABLE MISMATCH: row[$pep594_section|newmod]: item has no probe or exemption"
+newmod_wrapped="$tmp_dir/newmod-wrapped.md"
+wrap_pep594 "$newmod_wrapped" audioop "\`newmod\`, "
+newmod_exit=0
+newmod_out=$(python3 "$probes" --check-table-only --table "$newmod_wrapped" 2>&1) || newmod_exit=$?
+if [ "$newmod_exit" -eq 1 ] && [ "$newmod_out" = "$newmod_line" ]; then
+  pass=$((pass + 1))
+else
+  fail_test "a module added on a continuation line fails with exactly one mismatch line (exit $newmod_exit)"
+  printf '%s\n' "$newmod_out" >&2
+fi
+
+newmod_apart="$tmp_dir/newmod-apart.md"
+awk '{ print } /^PEP 594 "dead battery" modules: / { print ""; print "`newmod`, again." }' \
+  "$real_table" >"$newmod_apart"
+apart_exit=0
+apart_out=$(python3 "$probes" --check-table-only --table "$newmod_apart" 2>&1) || apart_exit=$?
+if [ "$apart_exit" -eq 0 ] && [ -z "$apart_out" ] && grep -Fq "\`newmod\`, again." "$newmod_apart"; then
+  pass=$((pass + 1))
+else
+  fail_test "a token after a blank line is not part of the PEP 594 paragraph (exit $apart_exit)"
+  printf '%s\n' "$apart_out" >&2
+fi
+
+heading_end="$tmp_dir/heading-end.md"
+awk -v t='`' '/^## / { h2 = $0 } { print }
+  /^PEP 594 "dead battery" modules: / { print "## Notes on " t "headtok" t; print h2 }' \
+  "$real_table" >"$heading_end"
+heading_out=$(python3 "$probes" --list-items --table "$heading_end" 2>&1) || true
+if grep -Fq "## Notes on \`headtok\`" "$heading_end" && [ "$heading_out" = "$items" ]; then
+  pass=$((pass + 1))
+else
+  fail_test "a paragraph ends at a heading line, and a token on it is not an item"
+  printf '%s\n' "$heading_out" >&2
 fi
 
 echo "verify-compat-table-crosscheck.test.sh: $pass passed, $fail failed"
