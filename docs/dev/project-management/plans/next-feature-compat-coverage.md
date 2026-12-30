@@ -2,7 +2,7 @@
 
 Scope: Implement PRDs 00015 and 00032 (gate-only). Change nothing in skills/, hooks/ or .claude-plugin/. No release.
 
-Split from the [main plan](../../../../../support-backlog-review/docs/dev/project-management/plans/next-support-backlog-review.md) (branch support/backlog-review). Do not push or release here.
+Split from the main plan (next-support-backlog-review.md) (branch support/backlog-review). Do not push or release here.
 
 >>> 1. [ ] Implement 00015 compat row coverage
    run: prd 00015
