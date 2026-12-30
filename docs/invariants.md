@@ -6,7 +6,7 @@ Status on 2026-12-22 (v0.3.0, commit `e02e37f`):
 
 | # | Invariant | Status | Enforced by | Gap and its PRD |
 |---|---|---|---|---|
-| 1 | A fact has a check | partly | `dev/bin/verify-compat` (43 probes for the compat table); `dev/bin/lint-skills` (age of `facts checked` stamps, for facts no probe can reach) | 13 skills have no probe: PRD 00016 (first probes), PRD 00021 (Python rulings). Compat rows with no probe: intake 00015. |
+| 1 | A fact has a check | partly | `dev/bin/verify-compat` (85 probes for the compat table); `dev/bin/lint-skills` (age of `facts checked` stamps, for facts no probe can reach) | 13 skills have no probe: PRD 00016 (first probes), PRD 00021 (Python rulings). Compat alternatives with no probe: PRD 00032. |
 | 2 | A fact has one home | partly | `dev/bin/release-checks` compares the version of the two manifests; `dev/bin/check-catalog`, run by it, compares the README table, the manifest descriptions and the hook file with the repo (2026-12-24) | Copies outside this repo: `buvis/agent-skills`, the central marketplace, the GitHub description. See the roadmap. |
 | 3 | Skills do not contradict each other or the doctrine | gap | review only | Known conflicts: PRD 00016 (coverage, TDD), PRD 00017 (Svelte). No check will exist after them: it stays a review rule. |
 | 4 | A skill does not rely on the hook | gap | review only | PRD 00018 puts the limits into the two delete-oriented skills. |
