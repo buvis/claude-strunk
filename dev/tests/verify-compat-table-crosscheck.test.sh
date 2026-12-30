@@ -24,9 +24,11 @@ fail_test() {
 # Cross-checks the table "$2" and expects a mismatch that names claim "$3".
 # Claim "$4" (default typing-typeis, a 3.13 claim no case touches) must not
 # be named: the check blames the claims that the edit affects, not all.
+# "$5" is the probes file to run (default "$probes").
 assert_mismatch() {
   local desc="$1" table="$2" claim="$3" unnamed="${4:-typing-typeis}" actual=0 out
-  out=$(python3 "$probes" --check-table-only --table "$table" 2>&1) || actual=$?
+  local probes_path="${5:-$probes}"
+  out=$(python3 "$probes_path" --check-table-only --table "$table" 2>&1) || actual=$?
   if [ "$actual" -ne 0 ] && [[ "$out" == *"TABLE MISMATCH: $claim:"* ]] \
     && [[ "$out" != *"TABLE MISMATCH: $unnamed:"* ]]; then
     pass=$((pass + 1))
@@ -361,6 +363,239 @@ for near in 'f-string comments in multi-line' 'f-string comments in multiline an
   assert_mismatch "a first cell of '$near' fails, naming fstring-multiline-comment-syntax" \
     "$near_table" "fstring-multiline-comment-syntax"
 done
+
+# --- 11. row coverage: every table item has a probe or an exemption ---------
+# PRD 00015. The real table prints no TABLE MISMATCH at all (case 1 already
+# checks its exit 0).
+if [[ "$clean_out" != *"TABLE MISMATCH"* ]]; then
+  pass=$((pass + 1))
+else
+  fail_test "the real compat-table.md prints no TABLE MISMATCH line"
+  printf '%s\n' "$clean_out" >&2
+fi
+
+s312_syntax='Added in 3.12 / New syntax'
+s312_mods='Added in 3.12 / Removed modules (existed in 3.11, gone in 3.12)'
+s312_apis='Added in 3.12 / Removed APIs (individual symbols, not whole modules)'
+s312_dep='Added in 3.12 / Deprecated in 3.12 (still works but warns)'
+s314_mods='Added in 3.14 / New modules'
+s314_typing='Added in 3.14 / Typing additions'
+s315_mods='Added in 3.15 / New modules'
+s315_apis='Added in 3.15 / Removed APIs'
+typing_annotationlib="\`annotationlib\` with \`Format.VALUE\`, \`Format.FORWARDREF\`, \`Format.STRING\` for controlled annotation evaluation"
+
+# Cross-checks the table "$2" with the probes file "$3". Expects exit 1,
+# each line "TABLE MISMATCH: $5"... exactly once, and "$4" lines that start
+# with "TABLE MISMATCH: row[" in all, so no other item is blamed. The output
+# stays in last_out for extra checks.
+last_out=''
+assert_row_lines() {
+  local desc="$1" table="$2" probes_path="$3" want="$4" actual=0 line missing=0 got
+  shift 4
+  last_out=$(python3 "$probes_path" --check-table-only --table "$table" 2>&1) || actual=$?
+  for line in "$@"; do
+    [ "$(grep -Fxc -- "TABLE MISMATCH: $line" <<<"$last_out" || true)" -eq 1 ] \
+      || missing=$((missing + 1))
+  done
+  got=$(grep -c '^TABLE MISMATCH: row\[' <<<"$last_out" || true)
+  if [ "$actual" -eq 1 ] && [ "$missing" -eq 0 ] && [ "$got" -eq "$want" ]; then
+    pass=$((pass + 1))
+  else
+    fail_test "$desc (exit $actual, $missing expected lines missing, $got row lines, want $want)"
+    printf '%s\n' "$last_out" >&2
+  fi
+}
+
+# Cross-checks the table "$2" with the probes file "$3" and expects exit 0
+# and no TABLE MISMATCH line.
+assert_table_clean() {
+  local desc="$1" table="$2" probes_path="$3" actual=0 out
+  out=$(python3 "$probes_path" --check-table-only --table "$table" 2>&1) || actual=$?
+  if [ "$actual" -eq 0 ] && [[ "$out" != *"TABLE MISMATCH"* ]]; then
+    pass=$((pass + 1))
+  else
+    fail_test "$desc (exit $actual)"
+    printf '%s\n' "$out" >&2
+  fi
+}
+
+# --- 11a. a deleted row whose name is a prefix of a longer name ---------------
+# `locale.format` still occurs inside `locale.format_string`.
+no_locale_format="$tmp_dir/no-locale-format.md"
+grep -vF "| \`locale.format\` | \`locale.format_string\` |" "$real_table" >"$no_locale_format"
+assert_row_lines "a deleted locale.format row fails, though locale.format_string remains" \
+  "$no_locale_format" "$probes" 1 \
+  "row[$s312_apis|\`locale.format\`]: probe removed-api-locale-format names no table item"
+
+# --- 11b. either annotationlib row deleted alone ------------------------------
+no_annotationlib_module="$tmp_dir/no-annotationlib-module.md"
+grep -vF "| \`annotationlib\` | Introspect" "$real_table" >"$no_annotationlib_module"
+assert_row_lines "the New modules annotationlib row deleted alone fails, naming that row" \
+  "$no_annotationlib_module" "$probes" 1 \
+  "row[$s314_mods|\`annotationlib\`]: probe new-module-annotationlib names no table item"
+
+no_annotationlib_typing="$tmp_dir/no-annotationlib-typing.md"
+grep -vF "| $typing_annotationlib |" "$real_table" >"$no_annotationlib_typing"
+assert_row_lines "the Typing additions annotationlib row deleted alone fails, naming that row" \
+  "$no_annotationlib_typing" "$probes" 1 \
+  "row[$s314_typing|$typing_annotationlib]: probe new-module-annotationlib names no table item"
+
+# --- 11c. an added row with no probe and no exemption -------------------------
+# Three added rows: two names that extend a probed name, and a plain label
+# that extends the plain f-string comments label. None is probed.
+added_rows="$tmp_dir/added-rows.md"
+awk '{ print }
+  index($0, "| `platform.java_ver` |") == 1 { print "| `platform.java_ver2` | no replacement |" }
+  index($0, "| `profiling` |") == 1 { print "| `profilingx` | not a module | none |" }
+  index($0, "| f-string comments in multiline |") == 1 { print "| f-string comments in multiline, again | not allowed |" }' \
+  "$real_table" >"$added_rows"
+assert_row_lines "added rows with no probe and no exemption fail, each named" \
+  "$added_rows" "$probes" 3 \
+  "row[$s315_apis|\`platform.java_ver2\`]: item has no probe or exemption" \
+  "row[$s315_mods|\`profilingx\`]: item has no probe or exemption" \
+  "row[$s312_syntax|f-string comments in multiline, again]: item has no probe or exemption"
+
+# --- 11d. a module deleted from the PEP 594 line ------------------------------
+# `audioop` is probed; `msilib` is exempt, so its exemption names no item.
+no_pep594_modules="$tmp_dir/no-pep594-modules.md"
+sed "/^PEP 594 \"dead battery\" modules: /s/\`audioop\`, //; /^PEP 594 \"dead battery\" modules: /s/\`msilib\`, //" \
+  "$real_table" >"$no_pep594_modules"
+assert_row_lines "modules deleted from the PEP 594 line fail, each named" \
+  "$no_pep594_modules" "$probes" 2 \
+  "row[$pep594_section|audioop]: probe removed-pep594-audioop names no table item" \
+  "row[$pep594_section|msilib]: exemption is stale; names no table item"
+
+# --- 11e. a row moved to another ### section of the same ## -------------------
+# The 3.12 boundary still holds, so only row coverage sees the move. Lines
+# sort by section: Removed APIs before Removed modules.
+moved_row="$tmp_dir/moved-row.md"
+awk '$0 == "| `asyncore` | `asyncio` |" { next } { print }
+  index($0, "| `pathlib.Path.link_to` |") == 1 { print "| `asyncore` | `asyncio` |" }' \
+  "$real_table" >"$moved_row"
+moved_api="row[$s312_apis|\`asyncore\`]: item has no probe or exemption"
+moved_mods="row[$s312_mods|\`asyncore\`]: probe removed-module-asyncore names no table item"
+assert_row_lines "asyncore moved from Removed modules to Removed APIs fails, naming both keys" \
+  "$moved_row" "$probes" 2 "$moved_api" "$moved_mods"
+if [[ "$last_out" == *"TABLE MISMATCH: $moved_api"*"TABLE MISMATCH: $moved_mods"* ]]; then
+  pass=$((pass + 1))
+else
+  fail_test "row lines are sorted by section: the Removed APIs line comes first"
+  printf '%s\n' "$last_out" >&2
+fi
+
+# --- 11f. a duplicate item fails once per repeated key ------------------------
+dup_annotationlib="$tmp_dir/dup-annotationlib.md"
+sed "/^| \`annotationlib\` | Introspect/p" "$real_table" >"$dup_annotationlib"
+assert_row_lines "a copied New modules annotationlib row fails with duplicate item, once" \
+  "$dup_annotationlib" "$probes" 1 "row[$s314_mods|\`annotationlib\`]: duplicate item"
+
+# The copy of case 8 prints the module line twice: 19 repeated keys.
+assert_row_lines "a second PEP 594 module line fails with duplicate item for each module" \
+  "$pep594_twice" "$probes" 19 \
+  "row[$pep594_section|aifc]: duplicate item" "row[$pep594_section|xdrlib]: duplicate item"
+
+# --- 12. exemptions injected into a probes copy -------------------------------
+# Copies the probes file to "$1" and adds each Python line "$2"... before the
+# main block, so EXEMPT_ITEMS holds the test exemptions. Returns non-zero when
+# the copy fails or the main-block line is not there exactly once.
+inject_exemptions() {
+  local dest="$1"
+  shift
+  cp "$probes" "$dest" || return 1
+  python3 - "$dest" "$@" <<'PYEOF'
+import sys
+
+path, *lines = sys.argv[1:]
+with open(path, encoding="utf-8") as f:
+    text = f.read().splitlines(keepends=True)
+marker = 'if __name__ == "__main__":\n'
+if text.count(marker) != 1:
+    sys.exit(f"{path}: want one main-block line, found {text.count(marker)}")
+at = text.index(marker)
+text[at:at] = [line + "\n" for line in lines]
+with open(path, "w", encoding="utf-8") as f:
+    f.writelines(text)
+PYEOF
+}
+
+# Prints a Python line that sets the exemption of section "$1", label "$2"
+# to the Python expression "$3".
+exemption() {
+  printf 'EXEMPT_ITEMS[("%s", "%s")] = %s' "$1" "$2" "$3"
+}
+
+# --- 12a. an exemption of a probed item is stale ------------------------------
+stale_probes="$tmp_dir/stale-probes.py"
+if inject_exemptions "$stale_probes" \
+  "$(exemption "$s312_mods" "\`imp\`" '"a test reason, checked 2026-12-30"')" \
+  "$(exemption "$pep594_section" 'cgi' '"a test reason, checked 2026-12-30"')"; then
+  assert_row_lines "exemptions of the probed imp and cgi items fail as stale" \
+    "$real_table" "$stale_probes" 2 \
+    "row[$s312_mods|\`imp\`]: exemption is stale; item is probed" \
+    "row[$pep594_section|cgi]: exemption is stale; item is probed"
+  assert_mismatch "a stale imp exemption names its row, not the removed-module-imp claim" \
+    "$real_table" "row[$s312_mods|\`imp\`]" "removed-module-imp" "$stale_probes"
+else
+  fail_test "inject the stale imp and cgi exemptions into a probes copy"
+fi
+
+# --- 12b. an exemption of an unprobed item is not stale -----------------------
+# The near miss of 12a: the row of 11c with no probe, now exempt, passes. On
+# the real table, where the row is absent, the same exemption names no item.
+one_added_row="$tmp_dir/one-added-row.md"
+awk '{ print }
+  index($0, "| `platform.java_ver` |") == 1 { print "| `platform.java_ver2` | no replacement |" }' \
+  "$real_table" >"$one_added_row"
+unprobed_probes="$tmp_dir/unprobed-probes.py"
+if inject_exemptions "$unprobed_probes" \
+  "$(exemption "$s315_apis" "\`platform.java_ver2\`" '"a test reason, checked 2026-12-30"')"; then
+  assert_table_clean "an exemption of an added unprobed row passes, not stale" \
+    "$one_added_row" "$unprobed_probes"
+  assert_row_lines "an exemption of a row the table lacks fails as stale" \
+    "$real_table" "$unprobed_probes" 1 \
+    "row[$s315_apis|\`platform.java_ver2\`]: exemption is stale; names no table item"
+else
+  fail_test "inject the platform.java_ver2 exemption into a probes copy"
+fi
+
+# --- 12c. an exemption reason is one nonblank line ----------------------------
+# Each override keeps an exempt key, so only the reason shape can fail. A
+# valid one-line override of an exempt key passes.
+blank_probes="$tmp_dir/blank-probes.py"
+if inject_exemptions "$blank_probes" \
+  "$(exemption "$s312_dep" "\`typing.Hashable\`" '"   "')" \
+  "$(exemption "$s312_dep" "\`typing.Sized\`" '""')" \
+  "$(exemption "$s312_dep" "\`shutil.rmtree(onerror=...)\`" 'None')"; then
+  assert_row_lines "a blank, empty or non-str exemption reason fails" \
+    "$real_table" "$blank_probes" 3 \
+    "row[$s312_dep|\`typing.Hashable\`]: exemption reason must be one nonblank line" \
+    "row[$s312_dep|\`typing.Sized\`]: exemption reason must be one nonblank line" \
+    "row[$s312_dep|\`shutil.rmtree(onerror=...)\`]: exemption reason must be one nonblank line"
+else
+  fail_test "inject the blank exemption reasons into a probes copy"
+fi
+
+multiline_probes="$tmp_dir/multiline-probes.py"
+if inject_exemptions "$multiline_probes" \
+  "$(exemption "$pep594_section" 'nis' '"first line\nsecond line"')" \
+  "$(exemption "$pep594_section" 'spwd' '"first line\rsecond line"')" \
+  "$(exemption "$pep594_section" 'ossaudiodev' '"one line\n"')"; then
+  assert_row_lines "a two-line exemption reason fails, with a newline or a carriage return" \
+    "$real_table" "$multiline_probes" 3 \
+    "row[$pep594_section|nis]: exemption reason must be one nonblank line" \
+    "row[$pep594_section|spwd]: exemption reason must be one nonblank line" \
+    "row[$pep594_section|ossaudiodev]: exemption reason must be one nonblank line"
+else
+  fail_test "inject the two-line exemption reasons into a probes copy"
+fi
+
+oneline_probes="$tmp_dir/oneline-probes.py"
+if inject_exemptions "$oneline_probes" \
+  "$(exemption "$s312_dep" "\`typing.Hashable\`" '"  a test reason, checked 2026-12-30  "')"; then
+  assert_table_clean "a one-line exemption reason passes" "$real_table" "$oneline_probes"
+else
+  fail_test "inject the one-line exemption reason into a probes copy"
+fi
 
 echo "verify-compat-table-crosscheck.test.sh: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
