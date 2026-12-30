@@ -1,0 +1,12 @@
+[
+  {
+    "cycle": 1,
+    "finding": "Cannot statically verify: ShellCheck on the three changed shell scripts or the new gate's elapsed time against the recorded baseline.",
+    "file": null,
+    "command": "shellcheck dev/tests/sweep-compat-table.test.sh dev/tests/verify-compat-table-crosscheck.test.sh dev/tests/verify-compat-probes.test.sh",
+    "source": "bob",
+    "result": {
+      "exit": 0
+    }
+  }
+]

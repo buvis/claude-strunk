@@ -1,0 +1,122 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Phase 2 acceptance is not met. The spec says the worktree plan places the `facts checked` edit in `skills/check-python-compat/SKILL.md` with the attended release. The checkout has no `docs/dev/project-management/plans/next-*.md` file (a search with `--no-ignore --hidden` found none), and `skills/check-python-compat/SKILL.md` has no `facts checked` stamp. The four documentation-only exemptions therefore have no probe and no planned stamp, so invariant 1 stays unenforced for them.",
+    "file": "docs/dev/project-management/audit-results/compat-row-coverage-baseline.md:93",
+    "reason": "single-voice; also false positive: the blind export removed plans/, and plan step 1 places the facts-checked stamp with the attended release"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The baseline record says the `Deprecated in 3.12 (still works but warns)` heading is false for `typing.Hashable`, `typing.Sized`, `sys.last_type/value/traceback` and `shutil.rmtree(onerror=...)`, and that the `tarfile.extract()` row leaves out the 3.14 default change. These wrong rulings are written down only in an audit file. No PRD, backlog item or plan step tracks the attended table fix.",
+    "file": "docs/dev/project-management/audit-results/compat-row-coverage-baseline.md:130",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The project capsule says CI runs every `dev/tests/*.test.sh`, so the new sweep joins CI despite its one-time acceptance contract.",
+    "file": "docs/dev/project-management/meta/project-capsule.md:48",
+    "reason": "single-voice; also false: .github/workflows/lint.yml runs a fixed script list without the sweep"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The sweep splits a first cell at its first pipe even when the pipe is escaped. It cannot delete a row with an escaped pipe in its label, though the gate lists that row.",
+    "file": "dev/tests/sweep-compat-table.test.sh:50",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "No regression fixture removes an assertion's `rows` key or assigns an existing row to an assertion with the wrong subject. Both diagnostic branches can regress while the supplied tests stay green.",
+    "file": "dev/bin/verify_compat_probes.py:922",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The duplicate PEP 594 listing test discards the exit status and stderr. It passes if the command prints all 121 items and then exits nonzero, even though `--list-items` must exit 0.",
+    "file": "dev/tests/verify-compat-table-crosscheck.test.sh:180",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The sweep's check \"ran exactly as many cases as `--list-items` prints\" can never fail. `cases` is incremented once per element of the same `--list-items` output before any `continue`, so it always equals `item_count`, and `item_count` comes from a second identical `--list-items` call. Either compare with a count from an independent source, or drop the second call and the check",
+    "file": "dev/tests/sweep-compat-table.test.sh:87",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "`validate_row_coverage` puts out a `probe <id> has no rows list` line. That line does not use the `row[<section>|<label>]: <reason>` error format that the spec defines.",
+    "file": "dev/bin/verify_compat_probes.py:921",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The `duplicate item` error is a rule that the spec does not list. It closes a real hole (the set-based key would otherwise hide a copied row), but it is extra behavior.",
+    "file": "dev/bin/verify_compat_probes.py:940",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "A row that names several symbols counts as probed when one assertion names one of them. For example, `sre_compile` covers the `sre_constants` and `sre_parse` row, `ast.Bytes` covers `ast.Num` and `ast.Str`, and `pkgutil.get_loader` covers `find_loader`. The other names in those rows stay unchecked. The baseline records this gap, but no PRD owns it.",
+    "file": "dev/bin/verify_compat_probes.py:465",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The Risks section says to compare `time dev/bin/verify-compat` with the baseline once. The baseline records only the time before the change (0.786 s), and I found no time after the change.",
+    "file": "docs/dev/project-management/audit-results/compat-row-coverage-baseline.md:21",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "I could not verify the exit criterion that `git diff --stat origin/master -- skills .claude-plugin hooks` is empty, or the claim that each new case fails at `9feb4a8`. A permission rule blocks every git command in this session, and I ran no tests.",
+    "file": "N/A",
+    "reason": "single-voice"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Cannot statically verify: the `typing.ByteString` probe expects a warning from 3.12 onward, while the project capsule says the measured warning began in 3.15. The green matrix summary does not resolve the discrepancy.",
+    "file": "docs/dev/project-management/meta/project-capsule.md:37",
+    "reason": "single-voice; also verified: isinstance(b'', typing.ByteString) warns on 3.12-3.15 and not on 3.11, so the probe is right"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Cannot statically verify: the required fail-first replay against `7988ee7` and the separate padding-sensitive matcher replay.",
+    "file": "N/A",
+    "reason": "single-voice; the build recorded the fail-first run against 7988ee7"
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "A row with several names can be covered by one probe. The evidence record documents this limit, and PRD 00015 defines coverage per row.",
+    "file": "docs/dev/project-management/audit-results/compat-row-coverage-baseline.md:136",
+    "reason": "single-voice"
+  }
+]

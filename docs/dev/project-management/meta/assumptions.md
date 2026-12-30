@@ -47,3 +47,16 @@
 - "One entry per exempt item" means one entry per fact-based exemption; the 12 Behavioral rows are listed without evidence because they are exempt by scope.
 - The tarfile defect rests on an extra probe (C5) described in prose in the record.
 - The multi-name-row gap is recorded as a gate rule, not a table defect.
+
+## 8: [D1] PEP 594 paragraph, probe module split, shared first-cell helper (review cycle 1)
+
+- Tests: in case D the fixture re-emits the original `## ` heading after the injected one, so the following rows keep their section.
+- Tests: the "copy alone" case looks at combined stdout and stderr for the missing module name.
+- Tests: a wrapped continuation line is any fixture line that starts with a backtick.
+- Implementation: the backport comment moved with `_BACKPORT_IDS` into `compat_table.py`; the paragraph helper is named `_pep594_paragraphs`.
+- Orchestrator: removed the two `# noqa: E402` markers and the unused `_resolve` import Ivan added, before the commit.
+- Step 7: `dev/tests/lint-skills.test.sh` also copies `verify_compat_probes.py` into a scratch repo; the task contract missed that site. Fixed in `5c88739`.
+
+## 9: [D1] Sweep without mapfile (review cycle 1, micro lane)
+
+- The regression check is static (no `mapfile`, `readarray` or `declare -A` on a code line of the sweep), because the sweep must not run in CI.
