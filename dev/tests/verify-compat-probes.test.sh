@@ -584,5 +584,15 @@ else
 fi
 rm -rf "$split_dir" "$alone_dir" "$other_dir"
 
+# --- 16. the sweep runs on macOS /bin/bash 3.2 --------------------------------
+# The sweep is not run here (it is not part of CI). Its code lines must not use
+# what bash 3.2 lacks: mapfile, readarray, associative arrays.
+sweep="$repo_root/dev/tests/sweep-compat-table.test.sh"
+sweep_code=$(grep -v '^[[:space:]]*#' "$sweep")
+if ! grep -Eq '(^|[^[:alnum:]_])(mapfile|readarray|declare -A)([^[:alnum:]_]|$)' <<<"$sweep_code"; then
+  pass=$((pass + 1))
+else
+  fail_test "sweep-compat-table.test.sh uses no bash 4 builtin (mapfile, readarray, declare -A)"
+fi
 echo "verify-compat-probes.test.sh: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

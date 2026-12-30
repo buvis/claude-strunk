@@ -22,7 +22,13 @@ fail_test() {
   echo "FAIL: $1" >&2
 }
 
-mapfile -t items < <(python3 "$probes" --list-items)
+# No mapfile: macOS ships /bin/bash 3.2. Capture first, so set -e stops the
+# sweep when the listing fails.
+listed=$(python3 "$probes" --list-items)
+items=()
+while IFS= read -r line; do
+  items+=("$line")
+done <<<"$listed"
 item_count=$(python3 "$probes" --list-items | grep -c .)
 
 for i in "${!items[@]}"; do
@@ -46,7 +52,7 @@ for i in "${!items[@]}"; do
     # The line numbers of table lines whose section and stripped first cell
     # equal the item. The section is the "## " heading up to " (" and the
     # "### " heading, joined by " / ".
-    mapfile -t line_nos < <(awk '
+    nos=$(awk '
       BEGIN { want = ENVIRON["want_section"]; label = ENVIRON["want_label"] }
       /^## / { h2 = substr($0, 4); sub(/ \(.*$/, "", h2); h3 = ""; next }
       /^### / { h3 = substr($0, 5); next }
@@ -57,6 +63,10 @@ for i in "${!items[@]}"; do
         gsub(/^[ \t]+|[ \t]+$/, "", cell)
         if (h2 " / " h3 == want && cell == label) print NR
       }' "$real_table")
+    line_nos=()
+    while IFS= read -r n; do
+      [ -z "$n" ] || line_nos+=("$n")
+    done <<<"$nos"
     if [ "${#line_nos[@]}" -ne 1 ]; then
       fail_test "row[$section|$label]: want one table line, found ${#line_nos[@]}"
       continue
