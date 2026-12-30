@@ -10,12 +10,13 @@ All four unimplemented PRDs have implementation steps below: 00025, 00015, 00032
    run: session
    Bring in `feature/00021-probe-python-rulings` at `07e51d6` or its verified successor. This revision already combines the reviewed Python build with the merged shell fix. Verify both regression suites and both done records in the combined worktree.
    check: test -f docs/dev/project-management/prds/done/00021-probe-python-rulings-v2.md && test -f docs/dev/project-management/prds/done/00023-add-shell-patterns-skill-v2.md && dev/bin/release-checks
->>> 2. [ ] Implement and deliver 00025 release-tag pinning in buvis/claude-plugins
+2. [x] Implement and deliver 00025 release-tag pinning in buvis/claude-plugins
    run: session
    Use the [held spec](../prds/hold/00025-pin-central-install-to-release-tag-v1.md) in a worktree of the target repo. Allocate an ID there if needed and re-ground before planning.
    Implement tag-specific manifest validation and the release stamp that updates the version and tag together. Update recovery messages and cover first pins, later pins and failed validation with offline tests.
+   Delivered: buvis/claude-plugins master `aeb4d17` (feature `606cdca`), destination PRD 00008 in prds/done. Fresh review APPROVED. Both checks pass on that revision.
    Use the fresh review workflow. Verify `node --test scripts/validate-versions.test.mjs` and `bash scripts/test_release_plugin.sh` on the delivered target revision. Record its commit and any destination PRD ID here before completing this step.
-3. [ ] Implement 00015 compat row coverage
+>>> 3. [ ] Implement 00015 compat row coverage
    run: prd 00015
    Follow [00015](../prds/backlog/00015-probe-compat-table-rows-v1.md). Measure the baseline, give each row and PEP 594 module a stable identity, then require a probe or a checked exemption for each item. Record exemption evidence for the attended stamp.
    check: test -f docs/dev/project-management/prds/done/00015-probe-compat-table-rows-v1.md && dev/tests/sweep-compat-table.test.sh && dev/bin/release-checks
