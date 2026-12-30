@@ -1,6 +1,6 @@
 # Project Capsule: claude-strunk
 
-Generated: 2026-12-22 (full catchup 2026-12-29)
+Generated: 2026-12-22 (full catchup 2026-12-30)
 
 ## Key Invariants
 
@@ -28,49 +28,24 @@ Generated: 2026-12-22 (full catchup 2026-12-29)
 
 ## Active Work
 
-### Batches 202612291441, 202612291442 and 202612292112
-- [x] 00018-harden-overengineering-skills-v2.md (1 cycle)
-- [x] 00023-add-shell-patterns-skill-v2.md (2 cycles, EXIT status and cleanup, triage 00028 through 00030)
-- [x] [00021-probe-python-rulings-v2.md](../prds/done/00021-probe-python-rulings-v2.md) (2 cycles)
+### Batch 202612301004 (branch `feature/compat-coverage`, worktree lane of `support/backlog-review`)
+- [ ] [00015-probe-compat-table-rows-v1.md](../prds/wip/00015-probe-compat-table-rows-v1.md): full lane, build session. Gate-only: no `skills/`, `hooks/` or `.claude-plugin/` change, no push, no release.
+- 00032 (alternatives) waits on 00015 in `done/` (its `eligibility:` line). 00026 in backlog, 00025 on hold.
 
-The shell PRD was authorized on `feature/00023-add-shell-patterns-skill`. See its build checks and second review.
+Recount at `7988ee7` (same gate, table and tests as `9feb4a8`): 83 rows, 37 matched by an exact first-cell subject; 19 PEP 594 modules, 3 matched; the old gate misses 47 row and 16 module deletions. An earlier partial note that said 40/43 and 0/19 counted PEP 594 subjects as row matches.
 
-The [probe report](../reviews/00021-probe-python-rulings-v2-build.md) lists the rulings and checks. For a clean run, deactivate any virtual environment and unset `PYTEST_DISABLE_PLUGIN_AUTOLOAD`. See [cycle 2, R3 and R4](../reviews/00021-probe-python-rulings-v2-review-2.md#decisions). Release stays attended.
-
-- [ ] 00015-probe-compat-table-rows-v1.md
-- [ ] 00025-pin-central-install-to-release-tag-v1.md
-- [ ] 00026-ship-ruling-delivery-hook-v1.md
-- [ ] 00032-probe-compat-alternatives-v1.md
-
-The harvest scan finds candidates. Read the surrounding lines to distinguish shortcuts from quoted examples and release headers.
-
-The [cycle 1 review](../reviews/00018-harden-overengineering-skills-v2-review-1.md) records the test sweep and the actual reviewers. This interactive run has no loop metrics. Kiro ran Claude Opus 5.5 at high effort for the report's Fable slot.
-
-Check the saved lane against completed work on re-entry. Phase 0 once reset a full review to fast-track for 00016. See the [backlog review](../audit-results/backlog-review-2026-12-27.md) and [roadmap](../audit-results/evolution-roadmap-2026-12-22.md) for scope and release order.
+Facts that shape 00015 (checked 2026-12-30 on uv-managed 3.11.18, 3.12.16, 3.13.18, 3.14.10, 3.15.2): `typing.Hashable`, `typing.Sized` and `shutil.rmtree(onerror=)` raise no `DeprecationWarning` on any of them; `typing.ByteString` warns only on 3.15; `tarfile.extract()` without a filter warns on 3.12 and 3.13 only (3.14 made `data` the default); `msilib`, `nis`, `ossaudiodev` and `spwd` are absent on every macOS build. CI runs on Ubuntu, so a platform module can differ there.
 
 ## Related context
 
-Repo and portfolio returned the same v1 reviews in the 00018 and 00023 checkouts.
-
-- Review 1 line 19 (0.0164 and 0.0161) identifies the original review.
-- Review 2 line 19 (0.0159 and 0.0156) identifies the rework review.
-- Review 2 line 30 (0.0154) names the reviewed PRD.
-
-Topic was “00023 add shell patterns skill Correct the shell-patterns EXIT trap”. Portfolio stale/dead counts were memory 21/0, transcripts 1/28110, findings 0/0, PRDs 5/1111, discovery 0/0, code 191/718 and decisions 0/0. Harvest could not parse records without frontmatter, including the build notes, triage and scratch task review.
+- Repo and portfolio returned the same top hits: `dev/bin/verify_compat_probes.py:389-404` (`_parse_compat_table_boundaries`, 0.0164) and the 00007 cycle 2 review, line 116 (0.0161, also in three worktrees): "Prose can stand in for a moved table row". It is the origin of the exact-token and every-section boundary rules that 00015 builds on.
+- Topic was "compat coverage Probe every compat-table row". `engram status --scope portfolio` printed only scope names, no stale/dead counts. Harvest could not parse `202612130934-triage.md` (no frontmatter).
 
 ## GitHub State
 
-- 2026-12-29 22:08 CET. No open issues, pull requests or GitHub Releases. Active remote branches were master and the feature branches for 00018, 00021 and 00023.
-- Lint and CodeQL passed on master. Commit 3fef7b2 fixed the ShellCheck SC2016 failure from 9567ff0.
-Repo and portfolio returned the same hits for "00018 harden overengineering skills Correct the harvest-debt scan and ledger rules".
-
-- 00018 v1 review 1, line 18 (0.0164, worktree 0.0161) and line 29 (0.0156) cover the first scan changes.
-- 00018 v1 review 2, line 30 (0.0159, worktree 0.0154) identifies the false ledger rule and missed markers.
-- Portfolio stale/dead counts were memory 21/0, transcripts 1/28110, findings 0/0, PRDs 5/1093 and code 187/718. Harvest could not parse the empty 00017 audit or the 202612130934 triage without frontmatter.
-
-## GitHub State
-
-- 2026-12-29: 0 open issues, 0 open PRs, master and the 00021 branch active on origin. Lint and CodeQL passed on master. No GitHub Release.
+- 2026-12-30 10:20 CET. No open issues, pull requests or GitHub Releases. Active remote branches: master and `support/backlog-review`. `feature/compat-coverage` is local only.
+- Lint and CodeQL passed on master (2026-12-29). The last master failure was ShellCheck SC2016 at 9567ff0, fixed by 3fef7b2.
+- CI (`.github/workflows/lint.yml`) runs `dev/bin/release-checks`, ShellCheck on a fixed list of scripts, and each `dev/tests/*.test.sh` on ubuntu-latest. A new test script is not linted until it joins that list.
 - Master is not protected.
 
 ## Project Health
