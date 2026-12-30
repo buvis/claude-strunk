@@ -2,7 +2,7 @@
 
 Scope: Implement PRD 00026. Build only. Merge to master happens in the attended release (main plan step 4).
 
-Split from the [main plan](../../../../../support-backlog-review/docs/dev/project-management/plans/next-support-backlog-review.md) (branch support/backlog-review). Do not push or release here.
+Split from the main plan (next-support-backlog-review.md) (branch support/backlog-review). Do not push or release here.
 
 >>> 1. [ ] Implement 00026 ruling delivery in the attended release sitting
    run: prd 00026
