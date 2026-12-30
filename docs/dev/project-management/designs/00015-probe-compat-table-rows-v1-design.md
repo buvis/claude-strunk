@@ -1,6 +1,6 @@
 # Design: Probe every compat-table row (00015)
 
-PRD: `docs/dev/project-management/prds/wip/00015-probe-compat-table-rows-v1.md`. Baseline revision: `7988ee7` (gate, table and tests are byte-identical to `9feb4a8`).
+PRD: `docs/dev/project-management/prds/done/00015-probe-compat-table-rows-v1.md`. Baseline revision: `7988ee7` (gate, table and tests are byte-identical to `9feb4a8`).
 
 ## Architecture fit
 

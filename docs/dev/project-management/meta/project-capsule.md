@@ -29,8 +29,10 @@ Generated: 2026-12-22 (full catchup 2026-12-30)
 ## Active Work
 
 ### Batch 202612301004 (branch `feature/compat-coverage`, worktree lane of `support/backlog-review`)
-- [ ] [00015-probe-compat-table-rows-v1.md](../prds/wip/00015-probe-compat-table-rows-v1.md): full lane, build session. Gate-only: no `skills/`, `hooks/` or `.claude-plugin/` change, no push, no release.
-- 00032 (alternatives) waits on 00015 in `done/` (its `eligibility:` line). 00026 in backlog, 00025 on hold.
+- [x] [00015-probe-compat-table-rows-v1.md](../prds/done/00015-probe-compat-table-rows-v1.md) (2 cycles). Gate-only: no `skills/`, `hooks/` or `.claude-plugin/` change, no push, no release.
+- [ ] [00032-probe-compat-alternatives-v1.md](../prds/backlog/00032-probe-compat-alternatives-v1.md): its `eligibility:` line (00015 in `done/`) now holds. 00026 in backlog, 00025 on hold.
+
+Observations: the review ran on Kiro claude-opus-5.5 lanes because native Claude and Copilot were quota-held. The table defects in [the baseline record](../audit-results/compat-row-coverage-baseline.md#table-defects-found) need the attended release (parent plan step 4).
 
 Recount at `7988ee7` (same gate, table and tests as `9feb4a8`): 83 rows, 37 matched by an exact first-cell subject; 19 PEP 594 modules, 3 matched; the old gate misses 47 row and 16 module deletions. An earlier partial note that said 40/43 and 0/19 counted PEP 594 subjects as row matches.
 
