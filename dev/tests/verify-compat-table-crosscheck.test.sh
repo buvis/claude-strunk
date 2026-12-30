@@ -100,46 +100,99 @@ else
 fi
 
 # --- 7. item listing gives one stable identity per row and PEP 594 module ---
-items=$(python3 "$probes" --list-items) || true
+# The 19 PEP 594 modules of the real table, in line order.
+pep594_section='Removed in 3.13 / PEP 594'
+expected_pep594=$'aifc\naudioop\ncgi\ncgitb\nchunk\ncrypt\nimghdr\nmailcap\nmsilib\nnis\nnntplib\nossaudiodev\npipes\nsndhdr\nspwd\nsunau\ntelnetlib\nuu\nxdrlib'
+
+# Prints the PEP 594 labels of the listing "$1", in listing order.
+pep594_labels() {
+  awk -F'\t' -v s="$pep594_section" '$1 == s { print $2 }' <<<"$1"
+}
+
+# Rows from several sections. Labels are the full first cell: trailing text
+# after a backticked token stays, and a label without backticks is kept.
+expected_rows=(
+  $'Added in 3.12 / New syntax\t`type X = int` (PEP 695)'
+  $'Added in 3.12 / New syntax\tf-string comments in multiline'
+  $'Added in 3.12 / Removed modules (existed in 3.11, gone in 3.12)\t`imp`'
+  $'Added in 3.12 / Behavioral differences\tInvalid escape `"\\d"`'
+  $'Added in 3.14 / New modules\t`annotationlib`'
+)
+
+items_exit=0
+items=$(python3 "$probes" --list-items) || items_exit=$?
 item_count=$(wc -l <<<"$items" | tr -d ' ')
-if [ "$item_count" -eq 102 ] \
+missing_rows=0
+for row in "${expected_rows[@]}"; do
+  grep -Fxq "$row" <<<"$items" || missing_rows=$((missing_rows + 1))
+done
+if [ "$items_exit" -eq 0 ] && [ "$item_count" -eq 102 ] && [ "$missing_rows" -eq 0 ] \
   && grep -Fxq $'Removed in 3.13 / PEP 594\taifc' <<<"$items" \
-  && grep -Fxq $'Added in 3.14 / New modules\t`annotationlib`' <<<"$items"; then
+  && [ "$(pep594_labels "$items")" = "$expected_pep594" ]; then
   pass=$((pass + 1))
 else
-  fail_test "--list-items prints 102 stable section and label identities"
+  fail_test "--list-items prints 102 stable section and label identities (exit $items_exit, $item_count items, $missing_rows expected rows missing)"
+  printf '%s\n' "$items" >&2
+fi
+
+# --- 7b. the listing reads the table given by --table -----------------------
+# The copy of case 4 has the `imp` row deleted: one item fewer, and its
+# identity is gone.
+deleted_exit=0
+deleted_out=$(python3 "$probes" --list-items --table "$deleted_row" 2>&1) || deleted_exit=$?
+deleted_count=$(printf '%s\n' "$deleted_out" | grep -c . || true)
+if [ "$deleted_exit" -eq 0 ] && [ "$deleted_count" -eq 101 ] \
+  && ! grep -Fxq "${expected_rows[2]}" <<<"$deleted_out"; then
+  pass=$((pass + 1))
+else
+  fail_test "--list-items --table lists the given table, not the default (exit $deleted_exit, $deleted_count items)"
+  printf '%s\n' "$deleted_out" >&2
 fi
 
 # --- 8. every PEP 594 module line contributes items --------------------------
 # A copy with the module line printed twice lists the 19 modules twice
-# (83 rows + 38 = 121), so a second line cannot hide behind the first. The
-# first, a middle and the last module each appear twice. A near-miss line
-# that does not start with the marker adds nothing.
+# (83 rows + 38 = 121), so a second line cannot hide behind the first. A
+# second line with other modules lists those modules. Near-miss lines that
+# do not start with the exact marker add nothing.
 pep594_twice="$tmp_dir/pep594-twice.md"
 sed '/^PEP 594 "dead battery" modules: /p' "$real_table" >"$pep594_twice"
 twice_out=$(python3 "$probes" --list-items --table "$pep594_twice" 2>/dev/null) || true
 twice_count=$(printf '%s\n' "$twice_out" | grep -c . || true)
-twice_aifc=$(printf '%s\n' "$twice_out" | grep -Fxc $'Removed in 3.13 / PEP 594\taifc' || true)
-twice_nis=$(printf '%s\n' "$twice_out" | grep -Fxc $'Removed in 3.13 / PEP 594\tnis' || true)
-twice_xdrlib=$(printf '%s\n' "$twice_out" | grep -Fxc $'Removed in 3.13 / PEP 594\txdrlib' || true)
-if [ "$twice_count" -eq 121 ] && [ "$twice_aifc" -eq 2 ] \
-  && [ "$twice_nis" -eq 2 ] && [ "$twice_xdrlib" -eq 2 ]; then
+if [ "$twice_count" -eq 121 ] \
+  && [ "$(pep594_labels "$twice_out")" = "$expected_pep594"$'\n'"$expected_pep594" ]; then
   pass=$((pass + 1))
 else
-  fail_test "a second PEP 594 module line lists its modules again (got $twice_count items, aifc $twice_aifc, nis $twice_nis, xdrlib $twice_xdrlib)"
+  fail_test "a second PEP 594 module line lists its modules again (got $twice_count items)"
   printf '%s\n' "$twice_out" >&2
 fi
 
+other_line=$(printf 'PEP 594 "dead battery" modules: \x60foo\x60, \x60bar\x60.')
+pep594_other="$tmp_dir/pep594-other.md"
+awk -v extra="$other_line" '{ print } /^PEP 594 "dead battery" modules: / { print extra }' \
+  "$real_table" >"$pep594_other"
+other_exit=0
+other_out=$(python3 "$probes" --list-items --table "$pep594_other" 2>&1) || other_exit=$?
+other_count=$(printf '%s\n' "$other_out" | grep -c . || true)
+if [ "$other_exit" -eq 0 ] && [ "$other_count" -eq 104 ] \
+  && [ "$(pep594_labels "$other_out")" = "$expected_pep594"$'\nfoo\nbar' ]; then
+  pass=$((pass + 1))
+else
+  fail_test "a second PEP 594 line with other modules lists those modules (exit $other_exit, $other_count items)"
+  printf '%s\n' "$other_out" >&2
+fi
+
+near_line=$(printf 'PEP 594 note: \x60json\x60.')
 near_miss="$tmp_dir/pep594-near-miss.md"
-sed '/^PEP 594 "dead battery" modules: /{p;s/^/Not /;}' "$real_table" >"$near_miss"
+awk -v extra="$near_line" '{ print } /^PEP 594 "dead battery" modules: / { print "Not " $0; print extra }' \
+  "$real_table" >"$near_miss"
 near_exit=0
 near_out=$(python3 "$probes" --list-items --table "$near_miss" 2>&1) || near_exit=$?
 near_count=$(printf '%s\n' "$near_out" | grep -c . || true)
-near_aifc=$(printf '%s\n' "$near_out" | grep -Fxc $'Removed in 3.13 / PEP 594\taifc' || true)
-if [ "$near_exit" -eq 0 ] && [ "$near_count" -eq 102 ] && [ "$near_aifc" -eq 1 ]; then
+if [ "$near_exit" -eq 0 ] && [ "$near_count" -eq 102 ] \
+  && [ "$(pep594_labels "$near_out")" = "$expected_pep594" ]; then
   pass=$((pass + 1))
 else
-  fail_test "a line that only contains the PEP 594 marker adds no items (exit $near_exit, $near_count items, aifc $near_aifc)"
+  fail_test "a line that only contains the PEP 594 marker adds no items (exit $near_exit, $near_count items)"
   printf '%s\n' "$near_out" >&2
 fi
 
