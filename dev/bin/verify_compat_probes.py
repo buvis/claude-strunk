@@ -850,26 +850,117 @@ def parse_table_items(table_text):
     return items
 
 
+_BEHAVIOR_REASON = (
+    "behavior row: excluded from probes by the PRD 00015 scope decision; "
+    "probing it needs a runtime behavior probe, not a name, import, compile "
+    "or warning probe"
+)
+_BUILD_DEPENDENT_REASON = (
+    "build-dependent module, absent on uv CPython 3.11.18 and 3.12.16 for "
+    "macOS (checked 2026-12-30), so local absence cannot prove the 3.13 removal"
+)
+
+# Table items with no probe, each with a one-line reason (PRD 00015).
+EXEMPT_ITEMS = {
+    **{
+        (section, label): _BEHAVIOR_REASON
+        for section, labels in (
+            (
+                "Added in 3.12 / Behavioral differences",
+                (
+                    "`isinstance()` with runtime protocols",
+                    "Comprehension in traceback",
+                    "`locals()` in comprehension",
+                    "`__set_name__` exception",
+                    r'Invalid escape `"\d"`',
+                ),
+            ),
+            (
+                "Added in 3.14 / Behavioral changes",
+                (
+                    "Annotations evaluation",
+                    "`asyncio.get_event_loop()` with no current loop",
+                    "`multiprocessing` default start method on Linux/non-macOS Unix",
+                    "`ProcessPoolExecutor` default start method (Linux/non-macOS Unix)",
+                    "`functools.partial` in class body",
+                    "`typing.Union` / `types.UnionType` identity",
+                    "`repr(Union[int, str])`",
+                ),
+            ),
+        )
+        for label in labels
+    },
+    (_S12_DEPRECATED, "`typing.Hashable`"): (
+        "documentation-only deprecation: no DeprecationWarning on attribute "
+        "access or isinstance on uv CPython 3.12.16 to 3.15.2 (checked 2026-12-30)"
+    ),
+    (_S12_DEPRECATED, "`typing.Sized`"): (
+        "documentation-only deprecation: no DeprecationWarning on attribute "
+        "access or isinstance on uv CPython 3.12.16 to 3.15.2 (checked 2026-12-30)"
+    ),
+    (_S12_DEPRECATED, "`sys.last_type/value/traceback`"): (
+        "documentation-only deprecation: sys has no module __getattr__, and "
+        "reading sys.last_type after an error in python -i -I raises no warning "
+        'under simplefilter("error") on 3.12.16 and 3.15.2 (checked 2026-12-30)'
+    ),
+    (_S12_DEPRECATED, "`shutil.rmtree(onerror=...)`"): (
+        "documentation-only deprecation: no DeprecationWarning when onerror is "
+        "passed or called, and the shutil.rmtree source has no warn call, on "
+        "3.12.16 to 3.15.2 (checked 2026-12-30)"
+    ),
+    **{
+        (_S13_PEP594, name): _BUILD_DEPENDENT_REASON
+        for name in ("msilib", "nis", "ossaudiodev", "spwd")
+    },
+}
+
+
+def _row_line(item, reason):
+    return f"row[{item[0]}|{item[1]}]: {reason}"
+
+
 def validate_row_coverage(assertions, exempt, table_path):
-    items = set(parse_table_items(table_path.read_text()))
-    errors = []
-    covered = set()
+    """Check that every table item has a probe or an exemption, and that
+    every probe row names a table item whose first cell carries the
+    probe's subject."""
+    listed = parse_table_items(table_path.read_text())
+    items = set(listed)
+    keyless = []
+    found = set()
+    probed = set()
     for entry in assertions:
-        for item in entry.get("rows", ()):
+        if "rows" not in entry:
+            keyless.append(f"probe {entry['id']} has no rows list")
+            continue
+        subject = entry["subject"]
+        for item in entry["rows"]:
             if item not in items:
-                errors.append(f"row[{item[0]}|{item[1]}]: probe {entry['id']} names no table item")
-            covered.add(item)
-    for item in exempt:
-        if item not in items:
-            errors.append(f"row[{item[0]}|{item[1]}]: exemption names no table item")
-        if item in covered:
-            errors.append(f"row[{item[0]}|{item[1]}]: exemption is stale; item is probed")
-    for item in sorted(items - covered - set(exempt)):
-        errors.append(f"row[{item[0]}|{item[1]}]: item has no probe or exemption")
+                found.add((*item, f"probe {entry['id']} names no table item"))
+            elif f"`{subject}`" in item[1] or subject == item[1]:
+                probed.add(item)
+            else:
+                found.add(
+                    (*item, f"probe {entry['id']} subject {subject} is not in the first cell"),
+                )
+    for item in items:
+        if item in probed and item in exempt:
+            found.add((*item, "exemption is stale; item is probed"))
+        elif item not in probed and item not in exempt:
+            found.add((*item, "item has no probe or exemption"))
+        if listed.count(item) > 1:
+            found.add((*item, "duplicate item"))
+    return sorted(keyless) + [_row_line(f[:2], f[2]) for f in sorted(found)]
+
+
+def validate_exemptions(exempt, items):
+    """Check that every exemption names a table item and has a one-line reason."""
+    found = set()
     for item, reason in exempt.items():
-        if not reason.strip() or "\n" in reason:
-            errors.append(f"row[{item[0]}|{item[1]}]: exemption reason must be one nonblank line")
-    return errors
+        if item not in items:
+            found.add((*item, "exemption is stale; names no table item"))
+        if not isinstance(reason, str) or not reason.strip() or "\n" in reason or "\r" in reason:
+            found.add((*item, "exemption reason must be one nonblank line"))
+    return [_row_line(f[:2], f[2]) for f in sorted(found)]
 
 
 def validate_against_compat_table(assertions, table_path):
@@ -918,7 +1009,11 @@ if __name__ == "__main__":
         for section, label in parse_table_items(args.table.read_text()):
             print(f"{section}\t{label}")
         sys.exit(0)
-    table_errors = validate_against_compat_table(ASSERTIONS, args.table)
+    table_errors = (
+        validate_against_compat_table(ASSERTIONS, args.table)
+        + validate_row_coverage(ASSERTIONS, EXEMPT_ITEMS, args.table)
+        + validate_exemptions(EXEMPT_ITEMS, parse_table_items(args.table.read_text()))
+    )
     for line in table_errors:
         print(f"TABLE MISMATCH: {line}")
 
