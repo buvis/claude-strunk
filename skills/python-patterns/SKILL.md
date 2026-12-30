@@ -20,7 +20,7 @@ Pick a side. These are the rulings, not a tutorial.
 
 ## Naming (PEP 8)
 
-**Never name a `.py` file in kebab-case.** `my-script.py` is not importable (`import my-script` is a `SyntaxError`). Kebab-case belongs only in the `pyproject.toml` distribution name and the CLI command, both of which map to a `snake_case` module.
+**Never name a `.py` file in kebab-case.** `import my-script` is a `SyntaxError`, though `importlib.import_module("my-script")` can load `my-script.py`. Use kebab-case for the `pyproject.toml` distribution name and CLI command, and map both to a `snake_case` module.
 
 ## Traps
 
@@ -30,8 +30,8 @@ def bad(items=[]): ...
 def good(items=None):
     items = [] if items is None else items
 
-# __slots__ kills __dict__ and dynamic attributes — use only on fixed,
-# memory-sensitive classes you won't extend.
+# Without an inherited or declared __dict__, __slots__ blocks dynamic attributes.
+# Use only on fixed, memory-sensitive classes you won't extend.
 
 # __double_leading is name-mangled to _Class__double_leading.
 # Surprises you in subclasses, pickling, and monkey-patching.
@@ -43,10 +43,12 @@ Avoid `from module import *`. Use `isinstance`, never `type(x) ==`.
 
 ## Toolchain
 
-**ruff** to format, sort imports and lint (`ruff format`, `ruff check --fix`). Type annotations on every function signature — no exceptions for "obvious" returns.
+**ruff** to format, sort imports and lint (`ruff format`, `ruff check --extend-select I --fix`). Type annotations on every function signature — no exceptions for "obvious" returns.
 
 ## Security
 
 - Read secrets with `os.environ["API_KEY"]`, never `.get()` — a missing secret must raise `KeyError` at startup, not surface as `None` at request time.
 - `python-dotenv` loads a local `.env` in development only. Never commit one.
 - `bandit -r src/` for static security analysis.
+
+<!-- facts checked: 2026-12-29 -->

@@ -1,0 +1,138 @@
+[
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The hand-kept tuple of 26 probe names repeats every definition, and a new `probe_*` function left out of it would silently never run. Replace the tuple with `[f for name, f in globals().items() if name.startswith(\"probe_\")]`, which keeps the current definition order.",
+    "file": "dev/tests/ruling_probes.py:541",
+    "reason": "Single-voice. The current tuple includes all 26 probes. Automatic discovery changes the design for a hypothetical new probe."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "`check_compat_row` implements HTML-comment hiding a second time, with a `hidden` flag next to the `awk` program in `check_ruling`. Move the `awk` program into a `visible_lines` function, feed the section loop from `done < <(visible_lines \"$file\")`, and drop the flag logic.",
+    "file": "dev/tests/rulings.test.sh:355",
+    "reason": "Single-voice. The section scan tracks headings and the separate literal guard checks the complete text. Both skip comments."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The inventory is not checked for completeness. `check_ruling` only confirms that the listed lines still exist. A new false bullet, table row or sixth quick-reference row outside a guarded block passes. Removing a probe from the run tuple at `dev/tests/ruling_probes.py:541` also leaves its text guard green. The PRD front matter requires the probe set to equal the skill text.",
+    "file": "dev/tests/rulings.test.sh:39",
+    "reason": "Single-voice. The PRD covers current lines and edits to guarded text. A future inventory generator is outside this PRD."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "I found no numbered \"probed\" / \"taste, no probe\" list in the files I read. Nothing there separates what ran from what is only date-stamped for historical clauses such as \"since 3.10\" and \"older pytest skips it\". Each skill has only a bare `facts checked` date. I could not list `docs/`, so the list may be in a task report there.",
+    "file": "N/A",
+    "reason": "Single-voice. The build report lists both skills by line and dates the historical checks. Blake had no access to that report."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "Pytest still searches ancestors of the scratch directory for configuration and conftest files. A caller that sets TMPDIR inside a project can change the supposedly unconfigured runs. The reported outside-checkout run tests a different working directory only.",
+    "file": "dev/tests/ruling_probes.py:35",
+    "reason": "Single-voice. Reproduced with TMPDIR under an unrelated pyproject.toml containing --bad-flag. Pytest exited 4. The normal outside-checkout run passes. The decision gate excludes a single medium finding from rework."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The probe runner stops at the first failing probe, so one broken fact hides every later probe's result. On failure it prints a raw traceback, not the `FAIL <name>: <assertion>` line that contract 2 asks for. `dev/bin/verify_compat_probes.py` already has the per-entry try/except loop to copy.",
+    "file": "dev/tests/ruling_probes.py:540",
+    "reason": "Single-voice. Contract 2 requires a named assertion or exception. The traceback gives the probe name and exception. The summary is optional."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "The diff rewrites intake discoveries 00015, 00025 and 00026 and the project capsule. None of these belong to PRD 00021. The plan's `Scope:` says \"Finish PRD 00021 v2\". This is possible scope creep on the feature branch.",
+    "file": "docs/dev/project-management/intake/new/00025-decide-install-channel/discovery.md",
+    "reason": "The three intake commits came from master via b24a5f3. The capsule belongs to Autopilot catchup. Neither needs a product edit."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "Nothing was executed because every Bash call was rejected in this run, and no `Test gate` block was supplied. These are unverified: script and `release-checks` exit 0, the under-60s run time, the scratch-copy mutation checks, the three probe inversions and their report, and whether earlier assertions were preserved. The findings come from reading the code, and B4, B15 and B16 fail for lack of evidence.",
+    "file": "dev/tests/rulings.test.sh",
+    "reason": "Single-voice. The run log and build report supply the verification and scratch evidence intentionally withheld from Blake."
+  },
+  {
+    "cycle": 1,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "`check_compat_row` calls `check_ruling` after its own scoped loop has already matched the exact row and skipped HTML comments. The extra `rg -x` and block check repeat work the loop has done.",
+    "file": "dev/tests/rulings.test.sh:376",
+    "reason": "Single-voice. The PRD explicitly requires rg -F -x -q for each row in addition to the heading check."
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "I found no disposition list numbering each ruling line of both skills as \"probed\" or \"taste, no probe\", with both Ruff cases and a split between what ran and what needs a dated facts check. Neither test file holds it and the `docs/dev/project-management/` paths I tried do not exist here. A task report outside this tree could hold it, but I could not search non-code files.",
+    "file": "N/A",
+    "reason": "Single-voice. The build report lists both skills, the Ruff matrix and the dated historical sources. Blake had no access to it."
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "medium",
+    "issue": "A caller's activated venv can defeat the \"no version pins\" intent. `uv run --no-project` uses `VIRTUAL_ENV` as its base and, as I understand uv, reuses packages there that already satisfy an unpinned `--with`. An old pytest would then be probed and a newer one would not turn the check red. The script neither unsets `VIRTUAL_ENV` nor passes `--isolated`. I did not reproduce this.",
+    "file": "dev/tests/rulings.test.sh:55",
+    "reason": "Single-voice. A scratch virtual environment with pytest 8.4.0 selected that version instead of 9.2.0. The command has no explicit pins. This limits what the gate detects in an active environment."
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The environment cleanup unsets `PYTEST_ADDOPTS` and `PYTEST_PLUGINS` but not `PYTEST_DISABLE_PLUGIN_AUTOLOAD`. A caller who sets it stops pytest-asyncio and pytest-cov from loading, which gives a false red.",
+    "file": "dev/tests/rulings.test.sh:54",
+    "reason": "Single-voice. Reproduced with PYTEST_DISABLE_PLUGIN_AUTOLOAD=1. Pytest rejected --cov and the script reported 151 passed and 1 failed. The normal environment passes."
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "`pytest-cov`, `python-dotenv` and `bandit` are dependencies the PRD does not name (it names pytest, pytest-asyncio and the existing Ruff probe). They do serve the coverage, dotenv and bandit rulings.",
+    "file": "dev/tests/rulings.test.sh:55",
+    "reason": "Single-voice. The design names these tools to exercise coverage, dotenv and Bandit. Each runs in the temporary environment."
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The Ruff probe also asserts what plain `ruff check --fix` does under `--isolated` (it sorts imports). No skill line states this, so a change in Ruff's default rules would turn the release gate red while every ruling stays true.",
+    "file": "dev/tests/ruling_probes.py:502",
+    "reason": "Single-voice. The PRD requires preserving existing assertions. The isolated Ruff control predates this change."
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The parametrize ruling tells readers to pass `ids=` for object and tuple params, but no run shows that their automatic ids are unreadable. The probe supplies `ids=` for both, so the premise could become false while the probe stays green.",
+    "file": "dev/tests/ruling_probes.py:185",
+    "reason": "Single-voice. Line 26 directs users to choose explicit object and tuple IDs. It claims automatic readable IDs only for str, int and bool."
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The nice-to-have \"N probes, 0 failures\" line is missing. All 26 Python probes count as a single pass in the shell summary.",
+    "file": "dev/tests/rulings.test.sh:58",
+    "reason": "Single-voice. The summary is optional. The runner prints 26 probe names and the shell counts their combined result."
+  },
+  {
+    "cycle": 2,
+    "disposition": "discarded",
+    "severity": "low",
+    "issue": "The default-cleanup probe pins pytest's exact retention count of 3. `runs[-3:]` must all exist and `runs[0]` must be gone after four runs. The skill only says \"auto-cleanup\", so a future pytest that keeps more or fewer directories would turn the gate red with the ruling still true.",
+    "file": "dev/tests/ruling_probes.py:179",
+    "reason": "Single-voice. The four-run check implements the cleanup test requested in cycle 1. A change to the default count will require a new check."
+  }
+]
