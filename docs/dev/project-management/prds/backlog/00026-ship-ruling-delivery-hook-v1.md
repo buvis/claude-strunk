@@ -1,4 +1,5 @@
 ---
+eligibility: test -f docs/dev/project-management/prds/done/00023-add-shell-patterns-skill-v2.md # link-ok: 00023 moves here on integration
 default_model: opus
 model_tier_rationale: concurrency (one delivery per skill across simultaneous calls) and an invented state contract; both decide correctness
 ---
@@ -6,6 +7,8 @@ model_tier_rationale: concurrency (one delivery per skill across simultaneous ca
 # Ship ruling delivery by file type in the plugin
 
 Source: `docs/dev/project-management/intake/processed/00026-ship-ruling-delivery-hook/discovery.md`
+
+Host contract: [Claude Code hooks reference](https://code.claude.com/docs/en/hooks#pretooluse) and [common input fields](https://code.claude.com/docs/en/hooks#common-input-fields). Match MultiEdit when the host emits a file-path event for it. Cover that event with a fixture.
 
 ## Overview
 
@@ -50,7 +53,7 @@ Send each skill at most once per `(session_id, agent_id)`.
 
 #### Feature: Delivery state
 - **Description**: Record which skills an agent already received.
-- **Inputs**: `session_id`, `agent_id` (absent means the parent), the due skill names. (unverified library claim)
+- **Inputs**: `session_id`, `agent_id` (absent means the parent), the due skill names. A present non-string agent ID is malformed. (unverified library claim)
 - **Outputs**: the skills still pending.
 - **Behavior**: the state lives in writable per-user storage: `$CLAUDE_PLUGIN_DATA` when set, else a private per-user directory under the system temp directory (mode 0700, owned by the current user). A selected location that is not writable is a failure. Reading state, choosing the pending skills, reading their bodies and saving state happen under one exclusive lock per `(session_id, agent_id)`, so two simultaneous first calls deliver a skill once in total. State is saved before anything is printed. State has no date pruning, so delivery does not repeat across midnight. Each subagent has its own set.
 
@@ -132,13 +135,19 @@ docs/
 - **Responsibility**: describe the shipped behavior.
 - **Exports**: none.
 
+### Module: Shell skill premise
+- **Location**: `skills/shell-patterns/SKILL.md` (read only)
+- **Maps to capability**: Run safely
+- **Responsibility**: verify the reviewed EXIT-trap correction from PRD 00023 v2 before implementation.
+- **Exports**: none.
+
 ## Dependency Graph
 
 ### Foundation Layer (Phase 0)
-- **Premise check**: no dependencies. Confirms `skills/shell-patterns/SKILL.md` carries the EXIT-trap correction before shell delivery is enabled.
+- **Shell skill premise**: confirms the EXIT-trap correction after PRD 00023 v2 reaches `done/`.
 
 ### Core Layer (Phase 1)
-- **Delivery hook**: Depends on [Premise check].
+- **Delivery hook**: Depends on [Shell skill premise].
 - **Hook registration**: Depends on [Delivery hook].
 
 ### Integration Layer (Phase 2)
@@ -151,16 +160,15 @@ docs/
 **Goal**: Do not ship default delivery of an uncorrected shell skill.
 
 **Tasks**:
-- [ ] Premise: `skills/shell-patterns/SKILL.md` holds the bash 3.2 EXIT-trap correction (`finished=''`). Re-check at execution with `rg -c "finished=''" skills/shell-patterns/SKILL.md`. A count of 0, or a missing file, means: do not map `.sh` and `.bash`, remove them from the Feature text you implement, and report it (no deletion, no forcing) (no deps) - Acceptance: the count is 1 or more, or the report names the skip.
+- [ ] Verify the integrated shell correction (no deps) - Acceptance: `rg -qF "finished=''" skills/shell-patterns/SKILL.md` exits 0. Stop and report drift if the check fails.
 
-**Exit Criteria**: the shell mapping decision is recorded in the task result.
+**Exit Criteria**: the shell premise check passes.
 
 ### Phase 1: Core
 **Goal**: A working hook that is registered.
 
 **Tasks**:
-- [ ] Write `hooks/deliver_rulings.py` per the Functional Decomposition: extension map, test-path rule, lock-then-read-state-then-read-bodies-then-save-then-print, exit 0 on every path (depends on: Phase 0) - Acceptance: `dev/tests/delivery.test.sh` cases "map", "once" and "failure" pass.
-- [ ] Add the `PreToolUse` entry to `hooks/hooks.json` (depends on: the hook task) - Acceptance: `jq -e '.hooks.PreToolUse[0].matcher == "Read|Edit|Write|MultiEdit"' hooks/hooks.json` exits 0, and `dev/bin/check-catalog` exits 0. (unverified library claim)
+- [ ] Add `hooks/deliver_rulings.py`, register it in `hooks/hooks.json` and ship `dev/tests/delivery.test.sh` with the cases in Test Strategy. Use the command extraction and assertion patterns in `dev/tests/hooks.test.sh` (depends on: Phase 0) - Acceptance: the test script passes, a hook that prints on every call fails the "once" case, the matcher is `Read|Edit|Write|MultiEdit`, and `dev/bin/check-catalog` exits 0. (unverified library claim)
 
 **Exit Criteria**: the registered command prints a Python section for a first `Edit` of `app.py`. (unverified library claim)
 
@@ -168,8 +176,7 @@ docs/
 **Goal**: Tests, gate and documentation.
 
 **Tasks**:
-- [ ] Write `dev/tests/delivery.test.sh` with the cases in Test Strategy, using the `check`, `contains`, `lacks` helpers and the command-from-`hooks.json` pattern of `dev/tests/hooks.test.sh` (depends on: Phase 1) - Acceptance: `dev/tests/delivery.test.sh` exits 0, and a hook that prints on every call makes the "once" case fail.
-- [ ] Add `dev/tests/delivery.test.sh` to `dev/bin/release-checks` (depends on: the test task) - Acceptance: `rg -c "dev/tests/delivery.test.sh" dev/bin/release-checks` prints 2 or more (the header comment and the call).
+- [ ] Add `dev/tests/delivery.test.sh` to `dev/bin/release-checks` (depends on: Phase 1) - Acceptance: `rg -c "dev/tests/delivery.test.sh" dev/bin/release-checks` prints 2 or more (the header comment and the call).
 - [ ] Update `README.md` (hook paragraph), add the `CHANGELOG.md` `Added` entry, update `docs/invariants.md` row 9 (depends on: Phase 1) - Acceptance: `rg -c "STRUNK_NO_DELIVERY" README.md CHANGELOG.md` finds both files, and `dev/bin/check-catalog` exits 0.
 
 **Exit Criteria**: `dev/bin/release-checks` exits 0. The release itself is attended and is not a task of this PRD.

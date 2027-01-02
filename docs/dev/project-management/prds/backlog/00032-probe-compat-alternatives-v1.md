@@ -1,5 +1,5 @@
 ---
-eligibility: test -f docs/dev/project-management/prds/done/00015-probe-compat-table-rows-v1.md
+eligibility: test -f docs/dev/project-management/prds/done/00015-probe-compat-table-rows-v1.md # link-ok: 00015 moves here on integration
 default_model: opus
 model_tier_rationale: invents the alternative manifest contract and the version-mark check, both consumed by the release gate
 ---
@@ -27,7 +27,7 @@ The owner at release time. The gate must fail when an alternative that the skill
 #### Feature: Alternative extraction
 - **Description**: List the code choices of every Alternative cell.
 - **Inputs**: the table text and the item parser from PRD 00015.
-- **Outputs**: per item, the ordered backticked spans of each column whose header ends in `alternative` (case-insensitive: `Alternative`, `3.11 alternative`, `pre-3.13 alternative`), plus the `3.N+ only` mark found in the cell text by `3\.(\d+)\+ only`. The Behavioral tables have no Alternative column and keep their PRD 00015 exemptions. Cells split on unescaped `|`; `\|` inside a span is one pipe.
+- **Outputs**: per item, the ordered backticked spans of each column whose header ends in `alternative` (case-insensitive: `Alternative`, `3.11 alternative`, `pre-3.13 alternative`). Bind a `3.N+ only` mark to the span immediately before the parenthesis that begins with the mark. The later fallback spans are unmarked. A mark with no matching span is an error. The Behavioral tables keep their PRD 00015 exemptions. Cells split on unescaped `|`; `\|` inside a span is one pipe.
 - **Behavior**: nothing in the Markdown is executed.
 
 #### Feature: Manifest check
@@ -75,6 +75,12 @@ docs/
 - **Responsibility**: falsify each rule against a table copy passed with `--table`.
 - **Exports**: a script that exits non-zero on failure.
 
+### Module: release verification
+- **Location**: `dev/bin/verify-compat`, `docs/invariants.md`
+- **Maps to capability**: Runtime evidence
+- **Responsibility**: retain the five-interpreter matrix and report alternative coverage in invariant 1.
+- **Exports**: the existing matrix command.
+
 ## Dependency Graph
 
 ### Foundation Layer (Phase 0)
@@ -87,6 +93,7 @@ No dependencies in this PRD; PRD 00015 is a precondition (eligibility).
 
 ### Integration Layer (Phase 2)
 - **regression tests**: Depends on [alternative probes (manifest, check, runs)]
+- **release verification**: Depends on [regression tests]
 
 ## Implementation Phases
 
@@ -94,7 +101,7 @@ No dependencies in this PRD; PRD 00015 is a precondition (eligibility).
 **Goal**: read the column.
 
 **Tasks**:
-- [ ] Add `parse_alternative_cells` (no deps) - Acceptance: a test in `dev/tests/verify-compat-table-crosscheck.test.sh` extracts the spans of the `shutil.rmtree(onerror=...)` row as `shutil.rmtree(onexc=...)` with mark 3.12, and of a `\|` cell (`bytes \| bytearray`) as one span.
+- [ ] Add `parse_alternative_cells` (no deps) - Acceptance: a test in `dev/tests/verify-compat-table-crosscheck.test.sh` extracts `shutil.rmtree(onexc=...)` with mark 3.12 and `onerror=` with no mark from the same cell, and reads `bytes \| bytearray` as one span.
 
 **Exit Criteria**: extraction covers every table with an alternative column.
 
@@ -102,9 +109,8 @@ No dependencies in this PRD; PRD 00015 is a precondition (eligibility).
 **Goal**: the manifest, the text check and the runs.
 
 **Tasks**:
-- [ ] Write `ALTERNATIVES` for every extracted span, grouped by `##` section, three commits at most (depends on: Phase 0) - Acceptance: `python3 dev/bin/verify_compat_probes.py --check-table-only` exits 0.
-- [ ] Add `validate_alternatives` and wire it into the main block (depends on: Phase 0) - Acceptance: the same command exits 0, and a copy with one span changed exits 1.
-- [ ] Add the matrix runs and the four special probes (depends on: Phase 0) - Acceptance: `uv run --python 3.11 --no-project --with typing_extensions==4.16.0 dev/bin/verify_compat_probes.py` and the same on 3.12 and 3.15 print no `FAIL`.
+- [ ] Add `ALTERNATIVES` for every extracted span, grouped by `##` section, and wire `validate_alternatives` into the main block together (depends on: Phase 0) - Acceptance: `python3 dev/bin/verify_compat_probes.py --check-table-only` exits 0, and a copy with one span changed exits 1.
+- [ ] Add the matrix runs and the four special probes (depends on: manifest and validation) - Acceptance: `uv run --python 3.11 --no-project --with typing_extensions==4.16.0 dev/bin/verify_compat_probes.py` and the same on 3.12 and 3.15 exit 0 and print no `FAIL`.
 
 **Exit Criteria**: the real table passes table-only and the matrix prints no `FAIL` on 3.11, 3.12 and 3.15.
 
@@ -113,7 +119,7 @@ No dependencies in this PRD; PRD 00015 is a precondition (eligibility).
 
 **Tasks**:
 - [ ] Add crosscheck cases (depends on: Phase 1) - Acceptance: `dev/tests/verify-compat-table-crosscheck.test.sh` exits 0. Cases: the three mark removals; `ts` dropped; a mark moved to `3.13+ only`; a changed span with the feature row intact; an added span with no manifest entry; a manifest span missing from the cell; an exemption whose reason is blank. Each names its claim.
-- [ ] Update `docs/invariants.md` row 1 (depends on: the task above) - Premise: it still reads `Compat alternatives with no probe: PRD 00032.` Remove only that gap text and refresh the probe count. Acceptance: `rg -c "PRD 00032" docs/invariants.md` prints 0.
+- [ ] Update `docs/invariants.md` row 1 (depends on: the task above) - Premise: it still reads `Compat alternatives with no probe: PRD 00032.` Remove only that gap text and refresh the probe count. Acceptance: `! rg -qF "Compat alternatives with no probe: PRD 00032." docs/invariants.md`.
 
 **Exit Criteria**: `dev/bin/verify-compat` and `dev/bin/release-checks` exit 0, and `git diff --stat origin/master -- skills .claude-plugin hooks` is empty. No release is needed.
 

@@ -34,7 +34,7 @@ Every data row and every PEP 594 module is an item with a stable key. The gate c
 #### Feature: Row coverage check
 - **Description**: Fail when an item is unaccounted for, or an account has no item.
 - **Inputs**: items from the parser, `ASSERTIONS` (each with a `rows` list), `EXEMPT_ITEMS`.
-- **Outputs**: one `TABLE MISMATCH: row[<section>|<label>]: <reason>` line per error (guess).
+- **Outputs**: one `TABLE MISMATCH: row[<section>|<label>]: <reason>` line per error.
 - **Behavior**: an item is probed when some assertion lists it in `rows` and that assertion's `subject` is a backticked token in the first cell, or equals the whole label for a plain-text row. Errors: a table item that is neither probed nor exempt; a `rows` or `EXEMPT_ITEMS` entry whose item is not in the table; an item both probed and exempt (stale exemption); an exemption with a blank reason or a reason of more than one line. Existing subject and boundary checks stay as they are.
 
 ### Capability: Probes and exemptions
@@ -98,20 +98,26 @@ docs/
 - **Responsibility**: falsify each new rule against a copy of the table passed with `--table`. Keep the existing heading, interpreter and unknown-flag cases effective.
 - **Exports**: scripts that exit non-zero on failure.
 
+### Module: evidence records
+- **Location**: `docs/dev/project-management/audit-results/compat-row-coverage-baseline.md`, `docs/invariants.md`
+- **Maps to capability**: Evidence
+- **Responsibility**: record the baseline, list the checked exemption facts for the attended skill stamp, and update invariant 1.
+- **Exports**: none.
+
 ## Dependency Graph
 
 ### Foundation Layer (Phase 0)
 No dependencies - built first.
 
-- **baseline record**: counts and the probe or exempt split.
+- **evidence records (baseline)**: counts and the probe or exempt split.
 - **compat probes (parser)**: `parse_table_items` and `--list-items`.
 
 ### Core Layer (Phase 1)
-- **compat probes (coverage, probes, exemptions)**: Depends on [baseline record, compat probes (parser)]
+- **compat probes (coverage, probes, exemptions)**: Depends on [evidence records (baseline), compat probes (parser)]
 
 ### Integration Layer (Phase 2)
 - **regression tests**: Depends on [compat probes (coverage, probes, exemptions)]
-- **invariants record**: Depends on [regression tests]
+- **evidence records (closeout)**: Depends on [regression tests]
 
 ## Implementation Phases
 
@@ -119,7 +125,7 @@ No dependencies - built first.
 **Goal**: know the numbers and list the items.
 
 **Tasks**:
-- [ ] Write the baseline record (no deps) - Acceptance: `rg -c "^\| (Markdown data rows|PEP 594 modules)" docs/dev/project-management/audit-results/compat-row-coverage-baseline.md` prints 2, and the file names the revision from `git rev-parse --short HEAD`.
+- [ ] Write the baseline record (no deps) - Acceptance: `rg -c "^\| (Markdown data rows|PEP 594 modules)" docs/dev/project-management/audit-results/compat-row-coverage-baseline.md` prints 2, and the file names the revision measured before the first edit.
 - [ ] Add `parse_table_items` and `--list-items` (no deps) - Acceptance: `python3 dev/bin/verify_compat_probes.py --list-items` prints 102 lines on the table at `9feb4a8` (83 rows plus 19 modules; if the recount in the baseline differs, that sum), and `dev/tests/verify-compat-table-crosscheck.test.sh` still exits 0.
 
 **Exit Criteria**: the baseline file exists and the item list matches its counts.
@@ -128,7 +134,7 @@ No dependencies - built first.
 **Goal**: every item is probed or exempt, and the gate enforces it.
 
 **Tasks**:
-- [ ] Add `rows` to the existing assertions and `validate_row_coverage` with the error rules above (depends on: Phase 0) - Acceptance: `dev/tests/verify-compat-table-crosscheck.test.sh` has a case that adds one unprobed row to a table copy and sees `TABLE MISMATCH: row[` named for it.
+- [ ] Add `rows` to the existing assertions and `validate_row_coverage` with the error rules above. Add the unprobed-row regression in the same task (depends on: Phase 0) - Acceptance: a case in `dev/tests/verify-compat-table-crosscheck.test.sh` adds one unprobed row to a table copy and sees `TABLE MISMATCH: row[` named for it. Run the new case against the old gate and the completed Phase 1 gate.
 - [ ] Add probes for each reachable unmatched item (depends on: Phase 0) - Acceptance: `uv run --python 3.11 --no-project dev/bin/verify_compat_probes.py` and the same on 3.15 with `--with typing_extensions==4.16.0` print no `FAIL`.
 - [ ] Add `EXEMPT_ITEMS` and `validate_exemptions`; wire both checks into the main block before the `--check-table-only` exit (depends on: Phase 0) - Acceptance: `python3 dev/bin/verify_compat_probes.py --check-table-only` exits 0 on the real table.
 
@@ -142,7 +148,7 @@ No dependencies - built first.
 - [ ] Repoint the hardcoded boundary case in `dev/tests/verify-compat-probes.test.sh` only if it breaks (depends on: Phase 1) - Premise: `rg -c "boundary" dev/tests/verify-compat-probes.test.sh` is recorded first. Acceptance: `dev/tests/verify-compat-probes.test.sh` exits 0 with the same number of falsifying cases, never fewer.
 - [ ] Add `dev/tests/sweep-compat-table.test.sh` and run it once (depends on: Phase 1) - Acceptance: it exits 0.
 - [ ] Update `docs/invariants.md` row 1 (depends on: the three tasks above) - Edit only the probe count (the number of `ASSERTIONS` entries, measured with `python3 -c`) and replace `Compat rows with no probe: intake 00015.` with `Compat alternatives with no probe: PRD 00032.` Acceptance: `rg -c "PRD 00032" docs/invariants.md` prints 1.
-- [ ] Record the SKILL.md stamp (depends on: Phase 1) - The exemption facts need a `facts checked` date in `skills/check-python-compat/SKILL.md`, which is a `skills/` edit and so needs an attended release (invariants 7 and 8). Do not edit `skills/`. Write `docs/dev/project-management/intake/new/<next free number>-stamp-compat-exemptions/idea.md` naming each exempt fact. Acceptance: that file exists.
+- [ ] Record evidence for the attended skill stamp (depends on: Phase 1) - Acceptance: the baseline record lists every exempt fact with its evidence and check date under `## Exemption evidence`. The worktree plan places the `facts checked` edit in `skills/check-python-compat/SKILL.md` with the attended release.
 
 **Exit Criteria**: `dev/bin/verify-compat` and `dev/bin/release-checks` exit 0, and `git diff --stat origin/master -- skills .claude-plugin hooks` is empty. No release is needed: the change is gate-only.
 
